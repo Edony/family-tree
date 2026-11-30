@@ -1,0 +1,40 @@
+/* ------------------------------------------------------------------
+   Concept B · The Living Room
+   Modern and light: soft rounded cards, a friendly sans serif and
+   one calm green. Everything is scoped to .concept-b.
+   ------------------------------------------------------------------ */
+
+.concept-b {
+  --b-bg: #f6f5f0; /* the room */
+  --b-card: #ffffff; /* cards */
+  --b-ink: #1d2927; /* text */
+  --b-muted: #5b6a67; /* secondary text */
+  --b-line: #e3e5df; /* borders */
+  --b-accent: #2f6b5e; /* the one accent colour */
+  --b-accent-deep: #25564b;
+  --b-accent-soft: #e2efe9;
+}
+
+@theme inline {
+  --color-b-bg: var(--b-bg);
+  --color-b-card: var(--b-card);
+  --color-b-ink: var(--b-ink);
+  --color-b-muted: var(--b-muted);
+  --color-b-line: var(--b-line);
+  --color-b-accent: var(--b-accent);
+  --color-b-accent-deep: var(--b-accent-deep);
+  --color-b-accent-soft: var(--b-accent-soft);
+  --font-b-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --shadow-b-card: 0 1px 2px rgb(29 41 39 / 0.04), 0 12px 32px -16px rgb(29 41 39 / 0.16);
+  --shadow-b-float: 0 2px 4px rgb(29 41 39 / 0.06), 0 18px 40px -12px rgb(29 41 39 / 0.25);
+}
+
+@layer components {
+  /* Hide the scrollbar of the horizontal chip rows, they still scroll. */
+  .concept-b .b-scroll {
+    scrollbar-width: none;
+  }
+  .concept-b .b-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}

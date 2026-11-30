@@ -1,0 +1,79 @@
+/* ------------------------------------------------------------------
+   Concept D · The Heirloom
+   Heritage and home: deep forest green, warm cream, soft earth tones
+   and a thread of gold. Everything is scoped to .concept-d.
+   ------------------------------------------------------------------ */
+
+.concept-d {
+  --d-forest: #1f3b2d; /* deep forest green: bands, buttons, headings */
+  --d-forest-deep: #162c21; /* darker green for hover and the footer */
+  --d-cream: #f6f1e4; /* the page */
+  --d-ivory: #fcf9f1; /* cards */
+  --d-sand: #ebe2cf; /* soft earth panels */
+  --d-clay: #a8623f; /* warm earth, used very sparingly */
+  --d-ink: #22302a; /* text */
+  --d-soft: #586157; /* secondary text */
+  --d-line: #d9cfb9; /* hairlines */
+  --d-gold: #b08d4a; /* thin lines and ornaments */
+  --d-gold-deep: #7d5f24; /* gold that is readable as small text on cream */
+  --d-gold-light: #d9bf87; /* gold that is readable on forest green */
+}
+
+@theme inline {
+  --color-d-forest: var(--d-forest);
+  --color-d-forest-deep: var(--d-forest-deep);
+  --color-d-cream: var(--d-cream);
+  --color-d-ivory: var(--d-ivory);
+  --color-d-sand: var(--d-sand);
+  --color-d-clay: var(--d-clay);
+  --color-d-ink: var(--d-ink);
+  --color-d-soft: var(--d-soft);
+  --color-d-line: var(--d-line);
+  --color-d-gold: var(--d-gold);
+  --color-d-gold-deep: var(--d-gold-deep);
+  --color-d-gold-light: var(--d-gold-light);
+  --font-d-display: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
+  --font-d-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --shadow-d-card: 0 1px 2px rgb(31 59 45 / 0.05), 0 16px 32px -20px rgb(31 59 45 / 0.3);
+}
+
+@layer components {
+  /* Small spaced capitals for dates and labels. */
+  .concept-d .d-caps {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-weight: 600;
+  }
+
+  /* The arch: photographs framed like a doorway or a window at home. */
+  .concept-d .d-arch {
+    border-radius: 50% 50% 12px 12px / 38% 38% 12px 12px;
+    overflow: hidden;
+  }
+
+  /* A thin gold line that follows the arch a little way outside it. */
+  .concept-d .d-arch-frame {
+    position: relative;
+  }
+  .concept-d .d-arch-frame::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    border: 1px solid var(--d-gold);
+    border-radius: 50% 50% 18px 18px / 38% 38% 18px 18px;
+    pointer-events: none;
+  }
+
+  /* The same idea for ordinary rectangular photographs. */
+  .concept-d .d-frame {
+    position: relative;
+  }
+  .concept-d .d-frame::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    border: 1px solid var(--d-gold);
+    border-radius: 24px;
+    pointer-events: none;
+  }
+}

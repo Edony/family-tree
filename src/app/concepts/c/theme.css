@@ -1,0 +1,66 @@
+/* ------------------------------------------------------------------
+   Concept C · The Gallery
+   Photo first: edge to edge pictures on a warm, dark background,
+   with quiet type and one candlelight accent. Scoped to .concept-c.
+   ------------------------------------------------------------------ */
+
+.concept-c {
+  --c-bg: #14110f; /* the dark room */
+  --c-raise: #201c19; /* raised surfaces */
+  --c-line: #3a342e; /* hairlines */
+  --c-ink: #f5efe6; /* text */
+  --c-muted: #b8ad9f; /* secondary text */
+  --c-accent: #e9b872; /* candlelight */
+  --c-accent-ink: #1a1408; /* text on the accent */
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-c-bg: var(--c-bg);
+  --color-c-raise: var(--c-raise);
+  --color-c-line: var(--c-line);
+  --color-c-ink: var(--c-ink);
+  --color-c-muted: var(--c-muted);
+  --color-c-accent: var(--c-accent);
+  --color-c-accent-ink: var(--c-accent-ink);
+  --font-c-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer components {
+  /* Small, widely spaced capitals for dates and labels. */
+  .concept-c .c-label {
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  /* Darkens the lower part of a photo so text on top stays readable. */
+  .concept-c .c-scrim {
+    background: linear-gradient(
+      to top,
+      rgb(20 17 15 / 0.92) 0%,
+      rgb(20 17 15 / 0.55) 32%,
+      rgb(20 17 15 / 0.08) 62%,
+      rgb(20 17 15 / 0.35) 100%
+    );
+  }
+
+  /* A stronger version for full-height sections with a lot of text. */
+  .concept-c .c-scrim-deep {
+    background: linear-gradient(
+      to top,
+      rgb(20 17 15 / 0.96) 0%,
+      rgb(20 17 15 / 0.72) 40%,
+      rgb(20 17 15 / 0.25) 75%,
+      rgb(20 17 15 / 0.45) 100%
+    );
+  }
+
+  .concept-c .c-scroll {
+    scrollbar-width: none;
+  }
+  .concept-c .c-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}

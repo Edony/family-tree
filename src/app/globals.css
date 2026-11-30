@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* Each concept keeps its own theme tokens in its own file. */
+@import "./concepts/a/theme.css";
+@import "./concepts/b/theme.css";
+@import "./concepts/c/theme.css";
+@import "./concepts/d/theme.css";
+
+@theme inline {
+  /* Neutral font for the overview page and the review bar only. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  /* Height of the fixed concept switcher bar. */
+  --proto-bar: 44px;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: #ffffff;
+  color: #1c1917;
+}
