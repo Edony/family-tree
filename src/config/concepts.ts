@@ -1,6 +1,6 @@
 /** The design concepts and the five page types every concept shows. */
 
-export type ConceptId = "a" | "b" | "c" | "d";
+export type ConceptId = "a" | "b" | "c" | "d" | "e";
 export type PageId = "landing" | "home" | "timeline" | "memory" | "tree";
 
 export interface Concept {
@@ -16,6 +16,8 @@ export interface Concept {
   preview: { background: string; ink: string; accent: string };
   /** Optional line shown on the overview, e.g. why this concept was added. */
   note?: string;
+  /** The pages this concept has so far. Leave out when it has all five. */
+  pages?: PageId[];
 }
 
 export const concepts: Concept[] = [
@@ -68,6 +70,20 @@ export const concepts: Concept[] = [
     preview: { background: "#1f3b2d", ink: "#f6f1e4", accent: "#d9bf87" },
     note: "Added after the client's feedback on colour and feel",
   },
+  {
+    id: "e",
+    letter: "E",
+    name: "The Thread",
+    summary: "One golden thread through the generations",
+    description:
+      "A family film playing softly behind changing words, photographs pinned to a clothesline that sways as you scroll, and a gold thread that ties sixty-five years of memories together. Emotional first, quiet everywhere else.",
+    typography: "Playfair Display, Hanken Grotesk, Caveat and Pinyon Script",
+    navigation: "Three tabs inside: Home, Timeline and Family tree (a bar at the bottom on the phone)",
+    swatches: ["#0e1f17", "#173a2a", "#f3ecdf", "#a9653f", "#c9a45c"],
+    preview: { background: "#0e1f17", ink: "#f3ecdf", accent: "#e2c98f" },
+    note: "New direction: landing page, then Home, Timeline and Family tree inside",
+    pages: ["landing", "home", "timeline", "tree"],
+  },
 ];
 
 export const pages: { id: PageId; label: string }[] = [
@@ -77,6 +93,18 @@ export const pages: { id: PageId; label: string }[] = [
   { id: "memory", label: "Memory" },
   { id: "tree", label: "Family tree" },
 ];
+
+/** The pages a concept has built so far. */
+export function conceptPages(id: ConceptId): { id: PageId; label: string }[] {
+  const concept = concepts.find((c) => c.id === id);
+  if (!concept?.pages) return pages;
+  return pages.filter((page) => concept.pages!.includes(page.id));
+}
+
+/** True when the concept has this page type. */
+export function conceptHasPage(id: ConceptId, page: PageId): boolean {
+  return conceptPages(id).some((p) => p.id === page);
+}
 
 /** Builds the URL of a page inside a concept. */
 export function conceptHref(concept: ConceptId, page: PageId = "landing", memoryId?: string): string {
@@ -88,7 +116,7 @@ export function conceptHref(concept: ConceptId, page: PageId = "landing", memory
 
 /** Reads the concept and page type back out of a pathname. */
 export function parseConceptPath(pathname: string): { concept: ConceptId; page: PageId; rest: string } | null {
-  const match = pathname.match(/^\/concepts\/([abcd])(\/.*)?$/);
+  const match = pathname.match(/^\/concepts\/([a-e])(\/.*)?$/);
   if (!match) return null;
   const rest = match[2] ?? "";
   const segment = rest.split("/")[1] ?? "";

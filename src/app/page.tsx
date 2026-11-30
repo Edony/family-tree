@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
-import { conceptHref, concepts, pages } from "@/config/concepts";
+import { conceptHref, conceptPages, concepts } from "@/config/concepts";
 
 /** The overview: every concept, a short description of each, and a way in. */
 export default function OverviewPage() {
@@ -11,11 +11,11 @@ export default function OverviewPage() {
           {brand.name} &middot; design exploration
         </p>
         <h1 className="mt-3 max-w-3xl text-[2.25rem] font-semibold leading-[1.1] tracking-tight sm:text-[3.25rem]">
-          Four directions for a private family home
+          Five directions for a private family home
         </h1>
         <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-stone-600">
-          Each concept shows the same five pages with the same fictional family, so they can be compared side by
-          side. Start on a landing page, then use the dark bar at the top to switch concept while staying on the
+          Concepts A to D show the same five pages with the same fictional family, so they can be compared side by
+          side. Concept E is a new direction with a landing page and three pages inside: Home, Timeline and Family tree. Start on a landing page, then use the dark bar at the top to switch concept while staying on the
           same page.
         </p>
 
@@ -76,7 +76,7 @@ export default function OverviewPage() {
                   Open concept {concept.letter}
                 </Link>
                 <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
-                  {pages.map((page) => (
+                  {conceptPages(concept.id).map((page) => (
                     <li key={page.id}>
                       <Link
                         href={conceptHref(concept.id, page.id)}
