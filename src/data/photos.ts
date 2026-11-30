@@ -7,7 +7,8 @@
  * an optional CSS object-position that keeps faces in view when a photo is
  * cropped to a different shape.
  *
- * The pictures come from Wikimedia Commons under open licences. They show
+ * The pictures come from Wikimedia Commons under open licences, and a few
+ * from Unsplash under the Unsplash License. They show
  * real people who have nothing to do with this product, so they must be
  * replaced with the client's own or properly licensed photography before
  * anything goes public. Credits and licences are kept next to each photo.
@@ -197,13 +198,13 @@ const library = {
   },
   wedding1992: {
     src: "/photos/wedding1992.jpg",
-    alt: "A bride and groom walking with their families on a summer evening",
+    alt: "A bride and groom standing with their family on the wedding day, black and white",
     width: 1800,
-    height: 1178,
-    focus: "45% 40%",
-    credit: "Fortepan, photo 84914",
-    license: "CC BY-SA 3.0",
-    source: "https://commons.wikimedia.org/wiki/File:Colorful,_bride,_groom,_Soviet_Union_Fortepan_84914.jpg",
+    height: 2788,
+    focus: "50% 35%",
+    credit: "Adriana Saraceanu",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/wedding-portrait-of-a-family-with-five-people-SnGUcY648lQ",
   },
   sofia1995: {
     src: "/photos/sofia1995.jpg",
@@ -216,13 +217,13 @@ const library = {
   },
   workshop2003: {
     src: "/photos/workshop2003.jpg",
-    alt: "An older man shaping wood by hand in a sunlit workshop",
+    alt: "An older man with grey hair, working on a piece of carved wood with his hands",
     width: 1800,
-    height: 1200,
-    focus: "55% 40%",
-    credit: "NPS staff",
-    license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:George_Washington_Birthplace_National_Monument,_Virginia_(0bd0bf31-3539-4797-89d5-2a67518657dc).jpg",
+    height: 1125,
+    focus: "45% 40%",
+    credit: "Vivek",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/a-person-cutting-food-on-a-table-bgtoruICsE8",
   },
   anniversary2013: {
     src: "/photos/anniversary2013.jpg",
@@ -245,13 +246,13 @@ const library = {
   },
   afternoon2019: {
     src: "/photos/afternoon2019.jpg",
-    alt: "Goldfinches at a bird feeder seen through a window",
-    width: 1600,
-    height: 2133,
-    focus: "30% 88%",
-    credit: "peganum from Small Dole, England",
-    license: "CC BY-SA 2.0",
-    source: "https://commons.wikimedia.org/wiki/File:Goldfinches_outside_the_window_(17110006092).jpg",
+    alt: "An older man with white hair sitting at home in a dark red cardigan, hands folded",
+    width: 1800,
+    height: 2718,
+    focus: "50% 40%",
+    credit: "Pietro Schellino",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/man-in-red-and-black-jacket-sitting-on-black-couch-4GZhfxdVML4",
   },
   tomatoes2022: {
     src: "/photos/tomatoes2022.jpg",
@@ -274,22 +275,23 @@ const library = {
   },
   table2025: {
     src: "/photos/table2025.jpg",
-    alt: "A wooden table seen from above, full of plates and hands reaching for food",
+    alt: "A family of three generations sharing a meal at the table, passing the dishes and laughing",
     width: 1800,
-    height: 1202,
-    credit: "Shixart1985",
-    license: "CC BY 2.0",
-    source: "https://commons.wikimedia.org/wiki/File:A_family_shares_a_comforting_meal.jpg",
+    height: 1200,
+    focus: "50% 40%",
+    credit: "National Cancer Institute",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/group-of-person-eating-indoors-cfGG0niafjc",
   },
   birthday2026: {
     src: "/photos/birthday2026.jpg",
-    alt: "A birthday cake covered in lit candles",
+    alt: "An older woman smiling beside a tall birthday cake with balloons behind her",
     width: 1800,
-    height: 1404,
+    height: 1350,
     focus: "50% 35%",
-    credit: "Francesca Cesa Bianchi, Milano",
-    license: "CC BY-SA 3.0 it",
-    source: "https://commons.wikimedia.org/wiki/File:Italy_-_birthday_cake_with_candles_4.jpg",
+    credit: "PoloX Hernandez",
+    license: "Unsplash License",
+    source: "https://unsplash.com/photos/woman-wearing-purple-floral-long-sleeved-dress-besides-4-layer-cake-itGcCnMWPpQ",
   },
   childReading: {
     src: "/photos/childReading.jpg",

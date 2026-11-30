@@ -31,7 +31,25 @@ Concept D was added after the client described the feel they want: warm, emotion
 clean, modern and timeless, with forest greens, cream, earthy tones and subtle gold. Concepts A to C
 are unchanged, so the four can still be compared.
 
-Each concept shows the same five pages:
+### Concept E · The Thread
+
+A new direction that does not build on A to D. Forest green, warm cream, soft earth tones and a
+thread of gold. The parts of the landing page fade into each other instead of sitting in bands.
+
+- **Landing** (`/concepts/e`): a timeline wheel on forest green (the memory in the middle opens up
+  large, with the words of whoever was there underneath), the family album (photos flying between
+  two piles), a roll of film ending in an old camera, a short timeline on a gold thread, Grandma's
+  handwritten apple cake recipe on old paper, and the invitation. Every button leads inside.
+- **Inside** (`/concepts/e/home`, `/timeline`, `/tree`): three tabs (a bar at the bottom on the
+  phone). Home has the timeline wheel, a sealed letter from Dad, "On this day" and the latest
+  memories. Timeline groups every memory by decade, with a filter by person. Family tree is a drawn
+  tree with everyone in oval portrait frames; tap a person to see their photographs.
+
+**The camera video:** put an `.mp4` at `public/videos/family-home-video.mp4` (or change
+`filmRoll.video` in `src/app/concepts/e/_components/content.ts`). Until then the camera shows the
+photographs from the film. All copy for concept E lives in that same `content.ts`.
+
+Concepts A to D each show the same five pages:
 
 | Page | Route (replace `a` with `b`, `c` or `d`) |
 |---|---|
@@ -84,7 +102,8 @@ concept's components.
 
 ## About the placeholder photos
 
-The photos come from Wikimedia Commons under open licences (public domain, CC0, CC BY, CC BY-SA).
+The photos come from Wikimedia Commons under open licences (public domain, CC0, CC BY, CC BY-SA),
+and five from Unsplash under the Unsplash License.
 Credit, licence and source page are recorded next to each photo in `src/data/photos.ts`. They show
 real people who have nothing to do with this product, so they are for internal design review only
 and must be replaced with the client's own or properly licensed photography before anything is

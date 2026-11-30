@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { conceptHref, concepts, pages, parseConceptPath } from "@/config/concepts";
+import { conceptHasPage, conceptHref, conceptPages, concepts, parseConceptPath } from "@/config/concepts";
 import type { PageId } from "@/config/concepts";
 
 /**
@@ -15,6 +15,7 @@ export function ConceptSwitcher() {
   const router = useRouter();
   const current = parseConceptPath(pathname);
   if (!current) return null;
+  const pages = conceptPages(current.concept);
 
   return (
     <div className="fixed inset-x-0 top-0 z-[100] flex h-[var(--proto-bar)] items-center gap-3 bg-neutral-950 px-3 font-sans text-[13px] text-neutral-300 sm:px-4">
@@ -33,7 +34,11 @@ export function ConceptSwitcher() {
           return (
             <Link
               key={concept.id}
-              href={`/concepts/${concept.id}${current.rest}`}
+              href={
+                conceptHasPage(concept.id, current.page)
+                  ? `/concepts/${concept.id}${current.rest}`
+                  : conceptHref(concept.id)
+              }
               aria-current={active ? "page" : undefined}
               title={`Concept ${concept.letter}: ${concept.name}`}
               className={`rounded-full px-3 py-1 font-semibold transition-colors ${
