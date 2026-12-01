@@ -11,11 +11,11 @@ export default function OverviewPage() {
           {brand.name} &middot; design exploration
         </p>
         <h1 className="mt-3 max-w-3xl text-[2.25rem] font-semibold leading-[1.1] tracking-tight sm:text-[3.25rem]">
-          Five directions for a private family home
+          Six directions for a private family home
         </h1>
         <p className="mt-5 max-w-2xl text-[18px] leading-relaxed text-stone-600">
           Concepts A to D show the same five pages with the same fictional family, so they can be compared side by
-          side. Concept E is a new direction with a landing page and three pages inside: Home, Timeline and Family tree. Start on a landing page, then use the dark bar at the top to switch concept while staying on the
+          side. Concept E is a new direction with a landing page and three pages inside: Home, Timeline and Family tree. Concept F, the newest, has the same: a landing page plus Home, Timeline and Family tree. Start on a landing page, then use the dark bar at the top to switch concept while staying on the
           same page.
         </p>
 
