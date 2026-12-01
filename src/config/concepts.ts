@@ -1,6 +1,6 @@
 /** The design concepts and the five page types every concept shows. */
 
-export type ConceptId = "a" | "b" | "c" | "d" | "e";
+export type ConceptId = "a" | "b" | "c" | "d" | "e" | "f";
 export type PageId = "landing" | "home" | "timeline" | "memory" | "tree";
 
 export interface Concept {
@@ -84,6 +84,20 @@ export const concepts: Concept[] = [
     note: "New direction: landing page, then Home, Timeline and Family tree inside",
     pages: ["landing", "home", "timeline", "tree"],
   },
+  {
+    id: "f",
+    letter: "F",
+    name: "The Old House",
+    summary: "Real photographs of a real old house",
+    description:
+      "Old-time browns, off-white linen and a real old house: a hallway wall of old frames with the family's own photographs in them, the guestbook on the hall table writing itself, the real chest in the attic with the old prints from inside it, and the old house key laid on linen at the end.",
+    typography: "IM Fell DW Pica, Sorts Mill Goudy, Special Elite and La Belle Aurore",
+    navigation: "A linen header with the rooms in words, ruled off like a printed page (at the bottom on the phone)",
+    swatches: ["#26170f", "#3a2418", "#5b3a22", "#b8893f", "#f2ece1"],
+    preview: { background: "#3a2418", ink: "#f6eedc", accent: "#e0bf7a" },
+    note: "Newest: old-time browns, landing page and the three rooms inside",
+    pages: ["landing", "home", "timeline", "tree"],
+  },
 ];
 
 export const pages: { id: PageId; label: string }[] = [
@@ -116,7 +130,7 @@ export function conceptHref(concept: ConceptId, page: PageId = "landing", memory
 
 /** Reads the concept and page type back out of a pathname. */
 export function parseConceptPath(pathname: string): { concept: ConceptId; page: PageId; rest: string } | null {
-  const match = pathname.match(/^\/concepts\/([a-e])(\/.*)?$/);
+  const match = pathname.match(/^\/concepts\/([a-f])(\/.*)?$/);
   if (!match) return null;
   const rest = match[2] ?? "";
   const segment = rest.split("/")[1] ?? "";

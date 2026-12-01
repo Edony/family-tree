@@ -49,6 +49,33 @@ thread of gold. The parts of the landing page fade into each other instead of si
 `filmRoll.video` in `src/app/concepts/e/_components/content.ts`). Until then the camera shows the
 photographs from the film. All copy for concept E lives in that same `content.ts`.
 
+### Concept F · The Old House
+
+A new direction in old-time browns with off-white linen, built on real photographs of a real old
+house (Unsplash License; credits in `src/app/concepts/f/_components/content.ts`).
+
+**Landing** (`/concepts/f`):
+
+- **The hallway:** a real wall of old frames, with the family's own photographs hanging in them.
+  Each one opens its story.
+- **The guestbook:** a real book open on the hall table. The family's entries write themselves onto
+  its pages when it comes into view.
+- **The chest:** the real chest in the attic, in the sun, with dust turning slowly in the light.
+  Beside it lie three old prints from inside; pick one up to read what is written about it.
+- **The key:** the old house key laid on linen, with the invitation, and a linen footer.
+
+Positions are in % of each photo, so the family's pictures stay inside the real frames at any screen
+size. Every button leads inside.
+
+**Inside** (`/concepts/f/home`, `/timeline`, `/tree`): a linen header ruled off with a fine double
+line, like the top of a printed page, with the rooms in words only (the room you are in in italic,
+with a small brass point under it; at the bottom on the phone). The rooms are on off-white linen. Home has who is in the house, "On this
+day" as a mounted print, a letter from Dad that opens with the old key, this week's question and
+what is new in the house. Timeline is the family ledger: every memory in one ruled book, decade by
+decade, with the year in the red margin; pick a face to see only theirs, and open any entry in
+place. Family tree is a "Family Record" page like the one at the front of an old family book; pick
+anyone to read about them and the memories they are in.
+
 Concepts A to D each show the same five pages:
 
 | Page | Route (replace `a` with `b`, `c` or `d`) |
