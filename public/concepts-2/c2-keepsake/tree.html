@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keepsake · Family Tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Homemade+Apple&family=Reenie+Beanie&display=swap">
+<style>
+/* =====================================================================
+   KEEPSAKE — Concept II design foundation (shared by all four pages)
+   Layout idea: a writing desk and a biscuit tin of keepsakes. Pages are
+   aged paper; content arrives as real objects (letters, envelopes,
+   stamps, recipe cards, album pages, film strips, prints with corners).
+   Handwriting is an accent only; reading text stays in a book serif.
+   ===================================================================== */
+
+:root{
+  /* paper & ink */
+  --paper:#F2E8D5;      /* writing paper */
+  --paper-2:#E9DCC3;    /* older sheet */
+  --paper-3:#DDC9A7;    /* toned edge, card stock */
+  --kraft:#C49E6E;      /* envelopes, kraft board */
+  --ink:#2B2019;        /* letterpress black-brown */
+  --sepia:#6E4F37;      /* secondary text */
+  --faded:#9A8167;      /* captions, meta */
+  --rule:#CFBB98;       /* ruled lines, dividers */
+  --rust:#A44E2E;       /* stamps, seals, primary action */
+  --rust-deep:#7E3820;
+  --fountain:#2F4468;   /* blue-black fountain-pen ink */
+  --album:#2B221C;      /* black album page */
+  --album-2:#3A2E26;
+  --chalk:#EFE5D3;      /* white pencil on album pages */
+  --film:#1D1611;       /* film base */
+  --film-edge:#E39A4B;  /* edge print on negatives */
+  --sage:#8E9271;       /* pressed-leaf accent, used rarely */
+
+  /* type */
+  --f-display:"IM Fell English","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-caps:"IM Fell English SC","IM Fell English",Georgia,serif;
+  --f-body:"Libre Caslon Text","Iowan Old Style",Georgia,serif;
+  --f-typed:"Courier Prime","Courier New",ui-monospace,monospace;
+  --f-hand:"Homemade Apple","Segoe Script","Bradley Hand",cursive;
+  --f-pencil:"Reenie Beanie","Segoe Print","Bradley Hand",cursive;
+
+  /* texture: paper grain as an inline SVG */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .16 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+
+  --gutter:max(16px,env(safe-area-inset-left,0px));
+  --gutter-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background-color:var(--paper);color:var(--ink);
+  background-image:var(--grain),var(--fibre);
+  font:400 17px/1.7 var(--f-body);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px dashed var(--rust);outline-offset:3px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance;color:var(--ink)}
+p{margin:0}
+
+/* ---------- type helpers ---------- */
+.caps{font-family:var(--f-caps);letter-spacing:.06em;text-transform:lowercase;font-size:1.05em}
+.label{font:400 12px/1.3 var(--f-typed);letter-spacing:.14em;text-transform:uppercase;color:var(--sepia)}
+.typed{font-family:var(--f-typed)}
+.hand{font-family:var(--f-hand);color:var(--fountain);font-weight:400;line-height:1.9}
+.pencil{font-family:var(--f-pencil);color:var(--sepia);font-size:1.35em;line-height:1.05}
+.ital{font-family:var(--f-display);font-style:italic}
+
+/* ---------- surfaces ---------- */
+.sheet{ /* a single sheet of writing paper */
+  background-color:var(--paper);background-image:var(--grain);
+  box-shadow:0 1px 0 rgba(43,32,25,.06),0 14px 30px -18px rgba(43,32,25,.45);
+  position:relative;
+}
+.sheet.lined{
+  background-image:var(--grain),repeating-linear-gradient(to bottom,transparent 0 33px,rgba(47,68,104,.16) 33px 34px);
+  background-position:0 0,0 18px;
+}
+.sheet.margin::before{content:"";position:absolute;top:0;bottom:0;left:54px;width:1px;background:rgba(164,78,46,.35)}
+.aged{background-color:var(--paper-2);background-image:var(--grain),var(--fibre)}
+.edge-toned{box-shadow:inset 0 0 60px rgba(150,110,60,.22),0 14px 30px -18px rgba(43,32,25,.45)}
+
+/* deckled / torn bottom edge for sections */
+.torn-bottom{ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 14px) no-repeat, radial-gradient(9px 7px at 50% 0,#000 98%,transparent) bottom/17px 14px repeat-x;
+              mask:linear-gradient(#000 0 0) top/100% calc(100% - 14px) no-repeat, radial-gradient(9px 7px at 50% 0,#000 98%,transparent) bottom/17px 14px repeat-x }
+
+/* ---------- photographs ---------- */
+.print{ /* a photographic print with white border */
+  background:#F7F1E4;padding:10px 10px 12px;position:relative;
+  box-shadow:0 1px 1px rgba(43,32,25,.12),0 10px 22px -12px rgba(43,32,25,.55);
+}
+.print img{width:100%;height:100%;object-fit:cover}
+.print.deckle{ /* scalloped border, 1950s */
+  -webkit-mask:radial-gradient(5px at 5px 5px,transparent 98%,#000) -5px -5px/10px 10px round;
+}
+.print figcaption,.print .cap{font-family:var(--f-pencil);font-size:21px;line-height:1.05;color:var(--sepia);padding-top:8px}
+.old{filter:sepia(.42) contrast(.94) saturate(.8) brightness(1.02)}
+.older{filter:sepia(.7) contrast(.9) saturate(.6) brightness(1.03)}
+.tilt-l{transform:rotate(-2.2deg)} .tilt-r{transform:rotate(1.8deg)} .tilt-s{transform:rotate(-.8deg)}
+
+/* photo corners: add class .corners to a positioned wrapper */
+.corners{position:relative}
+.corners::after{content:"";position:absolute;inset:-4px;pointer-events:none;
+  --c:var(--album);
+  background:
+    linear-gradient(135deg,var(--c) 0 50%,transparent 50%) top left/26px 26px no-repeat,
+    linear-gradient(225deg,var(--c) 0 50%,transparent 50%) top right/26px 26px no-repeat,
+    linear-gradient(45deg,var(--c) 0 50%,transparent 50%) bottom left/26px 26px no-repeat,
+    linear-gradient(315deg,var(--c) 0 50%,transparent 50%) bottom right/26px 26px no-repeat;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.25));
+}
+.corners.kraft::after{--c:#8C6A45}
+.corners.cream::after{--c:#E9DCC3}
+
+/* tape */
+.tape{position:absolute;width:96px;height:28px;background:rgba(236,224,196,.72);
+  box-shadow:0 1px 2px rgba(43,32,25,.15);backdrop-filter:blur(.5px);z-index:2;
+  -webkit-mask:linear-gradient(90deg,transparent 0 2px,#000 2px calc(100% - 2px),transparent 0),
+               repeating-linear-gradient(0deg,#000 0 3px,transparent 3px 4px);
+}
+
+/* ---------- album page ---------- */
+.album{
+  background-color:var(--album);color:var(--chalk);
+  background-image:var(--grain),radial-gradient(120% 90% at 50% 40%,var(--album-2),var(--album) 70%);
+}
+.album .pencil,.album .cap{color:var(--chalk);opacity:.92}
+.album .label{color:#BCA88C}
+
+/* ---------- film strip ---------- */
+.film{
+  --h:12px;position:relative;background:var(--film);padding:calc(var(--h) + 16px) 0;
+  overflow:hidden;
+}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:var(--h);
+  background:repeating-linear-gradient(90deg,transparent 0 9px,#EADCC4 9px 21px,transparent 21px 30px);
+  -webkit-mask:repeating-linear-gradient(90deg,transparent 0 9px,#000 9px 21px,transparent 21px 30px);
+  border-radius:2px;opacity:.9}
+.film::before{top:8px} .film::after{bottom:8px}
+.film .frames{display:flex;gap:14px;width:max-content}
+.film .frame{position:relative;flex:none;height:210px;aspect-ratio:3/2;background:#000;overflow:hidden;border-radius:3px}
+.film .frame img{width:100%;height:100%;object-fit:cover;filter:sepia(.35) saturate(.85) contrast(.95)}
+.film .edge{position:absolute;left:8px;right:8px;font:700 10px/1 var(--f-typed);letter-spacing:.12em;color:var(--film-edge);opacity:.85;white-space:nowrap}
+.film .edge.top{top:calc(var(--h) + 1px)} .film .edge.bot{bottom:calc(var(--h) + 1px)}
+@keyframes film-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.film.rolling .frames{animation:film-roll 90s linear infinite}
+.film.rolling:hover .frames{animation-play-state:paused}
+
+/* ---------- postal objects ---------- */
+.envelope{
+  position:relative;background-color:var(--paper-3);background-image:var(--grain),var(--fibre);
+  box-shadow:0 12px 26px -16px rgba(43,32,25,.6);
+}
+.envelope.flap::before{ /* closed flap */
+  content:"";position:absolute;inset:0 0 auto 0;height:55%;
+  background:linear-gradient(to bottom right,transparent 49.6%,rgba(110,79,55,.25) 50%,transparent 50.6%) left/50% 100% no-repeat,
+             linear-gradient(to bottom left,transparent 49.6%,rgba(110,79,55,.25) 50%,transparent 50.6%) right/50% 100% no-repeat;
+}
+.airmail{border:8px solid transparent;border-image:repeating-linear-gradient(135deg,var(--rust) 0 12px,var(--paper) 12px 24px,var(--fountain) 24px 36px,var(--paper) 36px 48px) 8}
+
+.stamp{ /* perforated postage stamp; put an <img> or text inside */
+  --s:6px;display:inline-block;padding:9px;background:#F8F2E6;position:relative;
+  -webkit-mask:radial-gradient(circle at center,transparent 2.6px,#000 3px) -3px -3px/var(--s) var(--s) round,linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat;
+  -webkit-mask-composite:source-over;
+  mask:radial-gradient(circle at center,transparent 2.6px,#000 3px) -3px -3px/var(--s) var(--s) round,linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(43,32,25,.25));
+}
+.stamp .face{border:1px solid rgba(43,32,25,.25);position:relative;overflow:hidden}
+.stamp .face img{width:100%;height:100%;object-fit:cover;filter:sepia(.5) saturate(.8)}
+.stamp .val{position:absolute;left:5px;bottom:3px;font:700 13px/1 var(--f-display);color:#F8F2E6;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
+.postmark{ /* circular date stamp */
+  width:118px;height:118px;border-radius:50%;border:2px solid currentColor;color:rgba(126,56,32,.78);
+  display:grid;place-items:center;text-align:center;position:relative;transform:rotate(-12deg);
+  font:700 11px/1.25 var(--f-typed);letter-spacing:.1em;text-transform:uppercase;mix-blend-mode:multiply;
+}
+.postmark::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid currentColor}
+.postmark .d{font-size:13px;letter-spacing:.06em}
+.cancel{ /* wavy cancellation lines next to a postmark */
+  width:150px;height:44px;color:rgba(126,56,32,.6);
+  background:radial-gradient(circle at 10px -6px,transparent 12px,currentColor 12.5px 14px,transparent 14.5px) 0 0/20px 11px repeat-x;
+  background-size:20px 11px;mix-blend-mode:multiply;
+  -webkit-mask:linear-gradient(90deg,#000 70%,transparent);
+}
+
+.seal{ /* wax seal */
+  width:64px;height:64px;border-radius:47% 53% 50% 50%/52% 48% 52% 48%;
+  background:radial-gradient(circle at 35% 30%,#C2653F,var(--rust) 45%,var(--rust-deep) 100%);
+  box-shadow:0 2px 0 rgba(0,0,0,.15),0 6px 12px -4px rgba(80,30,10,.5),inset 0 0 0 5px rgba(0,0,0,.08);
+  display:grid;place-items:center;color:#F2D2BC;font:400 24px/1 var(--f-display);font-style:italic;
+}
+
+/* ---------- recipe card ---------- */
+.recipe{
+  position:relative;background-color:#F7F0E1;background-image:var(--grain),
+    repeating-linear-gradient(to bottom,transparent 0 29px,rgba(47,68,104,.2) 29px 30px);
+  background-position:0 0,0 74px;
+  box-shadow:0 1px 1px rgba(43,32,25,.12),0 18px 30px -18px rgba(43,32,25,.55);
+  padding:28px 32px 30px 40px;
+}
+.recipe::before{content:"";position:absolute;left:0;right:0;top:66px;height:2px;background:rgba(164,78,46,.55)}
+.recipe .stain{position:absolute;width:150px;height:150px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,transparent 58%,rgba(150,95,40,.16) 61%,rgba(150,95,40,.05) 66%,transparent 70%);}
+.recipe .splash{position:absolute;width:60px;height:40px;border-radius:50%;background:rgba(160,110,50,.09);filter:blur(2px)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:2px;
+  font:400 15px/1 var(--f-typed);letter-spacing:.06em;text-decoration:none;cursor:pointer;border:1px solid transparent;
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.btn-primary{background:var(--rust);color:#FBF3E6;box-shadow:0 2px 0 var(--rust-deep)}
+.btn-primary:hover{background:var(--rust-deep)}
+.btn-ghost{border-color:currentColor;color:var(--ink);background:transparent}
+.btn-ghost:hover{background:rgba(43,32,25,.06)}
+.link{font:400 14px/1 var(--f-typed);letter-spacing:.06em;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px}
+
+/* ---------- ornaments ---------- */
+.rule-orn{display:flex;align-items:center;gap:14px;color:var(--faded)}
+.rule-orn::before,.rule-orn::after{content:"";flex:1;height:1px;background:currentColor;opacity:.6}
+.rule-double{height:5px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+
+/* ---------- review bar (same on every page) ---------- */
+.review{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;
+  display:flex;align-items:center;gap:2px;flex-wrap:wrap;max-width:calc(100vw - 28px);
+  background:#F7F0E1;border:1px solid var(--rule);padding:6px 8px;box-shadow:0 10px 24px -12px rgba(43,32,25,.55);
+  font:400 12px/1 var(--f-typed);letter-spacing:.04em}
+.review b{font:italic 400 14px/1 var(--f-display);letter-spacing:0;padding:0 10px 0 6px;color:var(--rust-deep)}
+.review a{text-decoration:none;padding:7px 9px;color:var(--sepia)}
+.review a:hover{color:var(--ink)}
+.review a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+.review .sep{width:1px;height:18px;background:var(--rule);margin:0 4px}
+@media (max-width:560px){.review b{display:none}.review a{padding:7px 6px}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   PAGE — Family Record (tree)
+   Layout: letterhead shell with index-card tabs; a family-bible title;
+   an engraved, pannable record sheet beside an index card for the
+   selected person.
+   ===================================================================== */
+:root{
+  --gilt:#B39062;
+  --shell-h:auto;
+}
+
+/* ===== Keepsake app shell: letterhead + index-card tabs ===== */
+.lh{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;background-color:var(--paper-2);background-image:var(--grain),var(--fibre);border-bottom:1px solid var(--rule);box-shadow:0 8px 18px -16px rgba(43,32,25,.5)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:61;background:var(--paper-2)}
+.lh-in{max-width:1360px;margin:0 auto;padding:16px var(--gutter-r) 0 var(--gutter);display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand tabs tools";align-items:end;gap:0 36px}
+.brand{grid-area:brand;display:flex;align-items:center;gap:14px;text-decoration:none;padding-bottom:14px}
+.brand .seal{width:44px;height:44px;font-size:21px;flex:none}
+.brand .nm{display:block;font:400 27px/1 var(--f-display);color:var(--ink)}
+.brand .fam{display:block;font:400 14px/1.2 var(--f-caps);letter-spacing:.08em;color:var(--sepia);margin-top:4px}
+.tabs{grid-area:tabs;display:flex;align-items:flex-end;gap:3px;margin-bottom:-1px;min-width:0}
+.tab{position:relative;display:block;padding:11px 20px 10px;font:400 14px/1 var(--f-typed);letter-spacing:.05em;color:var(--sepia);text-decoration:none;white-space:nowrap;
+  background-color:var(--paper-3);background-image:var(--grain);border:1px solid var(--rule);border-bottom:0;border-radius:7px 7px 0 0;transition:padding .2s ease,color .2s ease}
+.tab:nth-child(2){background-color:#D6C29D}.tab:nth-child(3){background-color:#D2C6A4}.tab:nth-child(4){background-color:#DAC3A6}
+.tab:hover{color:var(--ink);padding-top:14px}
+.tab[aria-current="page"]{background-color:var(--paper);color:var(--ink);padding-top:15px;z-index:2;box-shadow:0 1px 0 var(--paper)}
+.tab .ct{font-size:11px;color:var(--faded);margin-left:6px}
+.tools{grid-area:tools;display:flex;align-items:center;gap:16px;padding-bottom:12px}
+.search{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--sepia);padding:6px 2px;width:270px}
+.search svg{flex:none;color:var(--sepia)}
+.search input{border:0;background:transparent;font:400 14px/1.2 var(--f-typed);color:var(--ink);width:100%;min-width:0;outline:none}
+.search input::placeholder{color:var(--faded)}
+.search:focus-within{border-color:var(--rust)}
+.tools .btn{min-height:42px;padding:0 18px;font-size:14px}
+.me{display:block;width:40px;height:50px;border-radius:50%;overflow:hidden;border:2px solid #F7F0E1;box-shadow:0 2px 6px rgba(43,32,25,.35);flex:none}
+.me img{width:100%;height:100%;object-fit:cover}
+.icon-btn{display:none;width:42px;height:42px;place-items:center;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:2px}
+@media (max-width:1180px){.search{width:200px}.lh-in{gap:0 22px}}
+@media (max-width:980px){
+  .lh-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand tools" "tabs tabs";padding-top:12px}
+  .brand{padding-bottom:10px}
+  .search{display:none}.icon-btn{display:grid}
+  .tabs{overflow-x:auto;scrollbar-width:none;padding-top:4px}
+  .tabs::-webkit-scrollbar{display:none}
+}
+@media (max-width:560px){
+  .brand .seal{width:36px;height:36px;font-size:17px}.brand .nm{font-size:22px}.brand .fam{font-size:12px}
+  .tools{gap:10px}.tools .btn .t{display:none}.tools .btn{padding:0 13px}
+  .tab{padding:10px 13px 9px;font-size:13px}.tab[aria-current="page"]{padding-top:13px}.tab .ct{display:none}
+}
+
+/* ---------- page ---------- */
+.page{max-width:1440px;margin:0 auto;padding-left:max(28px,var(--gutter));padding-right:max(28px,var(--gutter-r));padding-block:26px 90px}
+
+.title{display:grid;justify-items:center;text-align:center;gap:6px;padding-block:0 20px}
+.title .orn{display:flex;align-items:center;gap:14px;width:min(560px,100%);color:var(--gilt)}
+.title .orn::before,.title .orn::after{content:"";flex:1;height:5px;border-top:1px solid currentColor;border-bottom:1px solid currentColor;opacity:.8}
+.title .orn svg{width:46px;height:16px}
+.title h1{font-size:clamp(38px,4vw,54px);letter-spacing:.01em}
+.title .sub{font:italic 400 clamp(20px,1.8vw,25px)/1.2 var(--f-display);color:var(--sepia)}
+.title .meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;font:400 12.5px/1.4 var(--f-typed);letter-spacing:.12em;text-transform:uppercase;color:var(--sepia)}
+.title .meta span+span::before{content:"·";margin-right:22px;color:var(--faded)}
+
+.work{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:28px;align-items:start}
+.work>*{min-width:0}
+.toolbar>*{min-width:0}
+
+/* record sheet */
+.record{position:relative;background-color:var(--paper-2);background-image:var(--grain),var(--fibre);
+  box-shadow:inset 0 0 80px rgba(150,110,60,.22),0 16px 34px -22px rgba(43,32,25,.6);padding:10px}
+.record::before{content:"";position:absolute;inset:8px;border:1px solid rgba(110,79,55,.45);pointer-events:none;z-index:3}
+.record::after{content:"";position:absolute;inset:13px;border:1px solid rgba(110,79,55,.22);pointer-events:none;z-index:3}
+
+.toolbar{position:relative;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 18px 12px;border-bottom:1px dashed rgba(110,79,55,.35);margin:6px 6px 0}
+.tool-group{display:flex;align-items:center;border:1px solid var(--rule);background:rgba(247,240,225,.75)}
+.tool-group button{appearance:none;border:0;background:transparent;font:400 13px/1 var(--f-typed);color:var(--ink);padding:9px 10px;cursor:pointer;letter-spacing:.04em;display:inline-flex;align-items:center;gap:7px}
+.tool-group button:hover{background:rgba(43,32,25,.06)}
+.tool-group button+button,.tool-group .pct{border-left:1px solid var(--rule)}
+.tool-group .pct{font:400 13px/1 var(--f-typed);padding:9px 10px;min-width:56px;text-align:center;color:var(--sepia)}
+.tool-group button svg{width:14px;height:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.find{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:rgba(247,240,225,.75);padding:0 10px;min-height:37px;flex:1 1 160px;max-width:200px}
+.find svg{width:14px;height:14px;color:var(--sepia);flex:none}
+.find input{border:0;background:transparent;outline:none;flex:1;min-width:0;font:400 13.5px/1 var(--f-typed);color:var(--ink)}
+.find input::placeholder{color:var(--faded)}
+.toolbar .spacer{flex:1}
+
+.stage{position:relative;z-index:1;overflow:auto;height:clamp(520px,calc(100vh - 330px),860px);cursor:grab;margin:0 6px 0;
+  scrollbar-color:var(--kraft) transparent;scrollbar-width:thin;overscroll-behavior:contain}
+.stage.dragging{cursor:grabbing;user-select:none}
+.sizer{position:relative}
+.world{position:absolute;left:0;top:0;transform-origin:0 0}
+.world svg.lines{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+
+.gen-label{position:absolute;left:30px;width:126px;display:grid;gap:4px}
+.gen-label .rn{font:400 50px/.9 var(--f-display);color:var(--ink)}
+.gen-label .gn{font:400 15px/1 var(--f-caps);letter-spacing:.1em;color:var(--sepia)}
+.gen-label .yr{font:400 12px/1 var(--f-typed);letter-spacing:.06em;color:var(--faded)}
+
+.node{position:absolute;width:120px;display:grid;justify-items:center;gap:0;text-align:center;
+  background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit;transition:opacity .25s ease}
+.node .ov{width:84px;height:104px;border-radius:50%;overflow:hidden;background:var(--paper-3);
+  box-shadow:0 0 0 3px #F5EDDC,0 0 0 4px var(--gilt),0 0 0 6px #F5EDDC,0 0 0 6.6px rgba(110,79,55,.45),0 8px 14px -6px rgba(43,32,25,.5);
+  transition:box-shadow .2s ease}
+.node .ov img{width:100%;height:100%;object-fit:cover;filter:sepia(.2) saturate(.9)}
+.node[data-gen="1"] .ov img,.node.bw .ov img{filter:sepia(.72) contrast(.92) saturate(.6) brightness(1.03)}
+.node .nm{margin-top:15px;font:400 17px/1.1 var(--f-display);max-width:124px}
+.node .nee{font:italic 400 14px/1.2 var(--f-display);color:var(--sepia);margin-top:1px}
+.node .dt{margin-top:5px;font:400 11.5px/1 var(--f-typed);letter-spacing:.05em;color:var(--sepia);display:inline-flex;align-items:center;gap:5px}
+.node .dt svg{width:13px;height:13px;color:var(--sage)}
+.node:hover .ov{box-shadow:0 0 0 3px #F5EDDC,0 0 0 4px var(--rust),0 0 0 6px #F5EDDC,0 0 0 6.6px rgba(110,79,55,.45),0 10px 18px -6px rgba(43,32,25,.55)}
+.node.sel .ov{box-shadow:0 0 0 3px #F5EDDC,0 0 0 5px var(--rust),0 0 0 7px #F5EDDC,0 0 0 7.6px var(--rust-deep),0 10px 18px -6px rgba(43,32,25,.55)}
+.node.sel .nm{color:var(--rust-deep)}
+.node.faded{opacity:.32}
+.node.match .nm{background:linear-gradient(transparent 60%,rgba(196,158,110,.45) 60%)}
+.node:focus-visible{outline:2px dashed var(--rust);outline-offset:6px}
+
+.you{position:absolute;pointer-events:none}
+.you-word{position:absolute;font:400 17px/1 var(--f-hand);color:var(--rust);transform:rotate(-10deg);pointer-events:none}
+
+.legend{position:relative;z-index:4;display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding:12px 18px 14px;margin:0 6px 6px;border-top:1px dashed rgba(110,79,55,.35);
+  font:400 12px/1.3 var(--f-typed);letter-spacing:.06em;color:var(--sepia)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+.legend .hint{margin-left:auto;color:var(--faded)}
+
+/* ---------- index card ---------- */
+.icard-wrap{position:sticky;top:18px}
+.icard{position:relative;background-color:#F7F0E1;background-image:var(--grain),repeating-linear-gradient(to bottom,transparent 0 29px,rgba(47,68,104,.17) 29px 30px);
+  background-position:0 0,0 62px;box-shadow:0 1px 1px rgba(43,32,25,.12),0 20px 34px -20px rgba(43,32,25,.6);padding:18px 24px 24px 30px;
+  max-height:clamp(560px,calc(100vh - 210px),980px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rule) transparent}
+.icard::before{content:"";position:absolute;left:0;right:0;top:52px;height:2px;background:rgba(164,78,46,.55)}
+.icard .stain{position:absolute;right:-30px;bottom:40px;width:170px;height:170px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,transparent 58%,rgba(150,95,40,.13) 61%,rgba(150,95,40,.04) 66%,transparent 70%)}
+.ic-head{display:flex;justify-content:space-between;align-items:center;height:34px;margin-bottom:22px}
+.ic-head .label{font-size:11px}
+.ic-top{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:center}
+.ic-oval{width:104px;height:128px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #F5EDDC,0 0 0 4px var(--gilt),0 8px 16px -8px rgba(43,32,25,.55)}
+.ic-oval img{width:100%;height:100%;object-fit:cover}
+.ic-top h2{font-size:31px;line-height:1.02}
+.ic-top .nee{font:italic 400 17px/1.3 var(--f-display);color:var(--sepia);margin-top:4px}
+.ic-top .dates{font:400 12.5px/1.4 var(--f-typed);letter-spacing:.06em;color:var(--sepia);margin-top:8px}
+.ic-note{font-size:15px;line-height:30px;margin:18px 0 6px;transform:rotate(-1.2deg);transform-origin:left}
+.ic-facts{display:grid;grid-template-columns:86px minmax(0,1fr);margin:8px 0 0;font-size:15px;line-height:30px}
+.ic-facts dt{font:400 11px/30px var(--f-typed);letter-spacing:.12em;text-transform:uppercase;color:var(--faded)}
+.ic-facts dd{margin:0;min-width:0}
+.ic-facts .who{appearance:none;border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;border-bottom:1px solid rgba(164,78,46,.45);line-height:1.25}
+.ic-facts .who:hover{color:var(--rust-deep);border-bottom-color:var(--rust)}
+.ic-facts .none{color:var(--faded);font-style:italic}
+.ic-sub{font:400 15px/30px var(--f-caps);letter-spacing:.1em;color:var(--sepia);margin-top:18px;display:flex;justify-content:space-between;align-items:baseline}
+.ic-sub a{font:400 11.5px/1 var(--f-typed);letter-spacing:.06em;text-transform:none;color:var(--sepia)}
+.ic-mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.ic-mem figure{margin:0;background:#FBF6EC;padding:5px 5px 6px;box-shadow:0 1px 1px rgba(43,32,25,.12),0 8px 14px -8px rgba(43,32,25,.5)}
+.ic-mem figure:nth-child(1){transform:rotate(-2deg)} .ic-mem figure:nth-child(2){transform:rotate(1.4deg)} .ic-mem figure:nth-child(3){transform:rotate(-.8deg)}
+.ic-mem img{width:100%;aspect-ratio:1/1;object-fit:cover;filter:sepia(.25) saturate(.88)}
+.ic-mem figcaption{font:400 16px/1 var(--f-pencil);color:var(--sepia);padding-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic-let{display:grid;gap:10px;margin-top:8px}
+.env{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:var(--ink)}
+.env .e{position:relative;width:52px;height:36px;background-color:var(--paper-3);background-image:var(--grain);box-shadow:0 4px 8px -4px rgba(43,32,25,.55)}
+.env .e::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49%,rgba(110,79,55,.35) 50%,transparent 51%) left/50% 70% no-repeat,linear-gradient(to bottom left,transparent 49%,rgba(110,79,55,.35) 50%,transparent 51%) right/50% 70% no-repeat}
+.env .e::after{content:"";position:absolute;left:50%;top:44%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--rust)}
+.env.open .e::after{background:transparent;border:1px dashed var(--faded)}
+.env .t{font-size:14.5px;line-height:1.35}
+.env .t small{display:block;font:400 11.5px/1.4 var(--f-typed);letter-spacing:.05em;color:var(--sepia)}
+.ic-empty{font-size:14.5px;color:var(--faded);font-style:italic;line-height:30px}
+.ic-actions{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;margin-top:24px;padding-top:16px;border-top:1px dashed rgba(110,79,55,.35)}
+.ic-actions .btn{min-height:40px;padding:0 16px;font-size:13.5px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .work{grid-template-columns:minmax(0,1fr) 330px}
+}
+@media (max-width:960px){
+  .work{grid-template-columns:1fr}
+  .icard-wrap{position:static}
+  .icard{max-height:none}
+  .stage{height:560px}
+}
+@media (max-width:640px){
+  .page{padding-left:var(--gutter);padding-right:var(--gutter-r)}
+  .title .meta span+span::before{display:none}
+  .toolbar{padding:12px 10px}
+  .find{max-width:none;flex-basis:100%}
+  .seg{width:100%}
+  .seg button{white-space:normal;text-align:left;line-height:1.3;flex:1}
+  .seg button+button{flex:0 0 auto}
+  .stage{height:480px}
+  .legend .hint{margin-left:0}
+  .icard{padding:16px 18px 22px 20px}
+  .ic-top{grid-template-columns:84px minmax(0,1fr)}
+  .ic-oval{width:84px;height:104px}
+  .ic-top h2{font-size:26px}
+}
+
+/* realistic wax seal (see wax-seal.html) */
+.wax{display:block;overflow:visible}
+.wax-letter{font:italic 400 72px/1 var(--f-display);text-anchor:middle;dominant-baseline:central;fill:#A12E24;filter:url(#wax-emboss)}
+.brand .wax{width:50px;height:50px;flex:none;transform:rotate(-8deg)}
+@media (max-width:560px){.brand .wax{width:40px;height:40px}}
+
+/* review bar: bottom centre, clear of the viewer's own corner controls */
+.review{left:50% !important;right:auto !important;transform:translateX(-50%) !important;bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;max-width:calc(100vw - 32px) !important}
+
+/* expanded menu, utilities and log out */
+button.tab{appearance:none;-webkit-appearance:none;margin:0;cursor:pointer;text-align:left}
+.tabs{gap:2px}
+.tab{padding:11px 15px 10px;font-size:13.5px}
+.tab .ct{margin-left:5px}
+.tools{gap:14px}
+.util,.logout{display:inline-flex;align-items:center;gap:6px;padding:6px 2px;border:0;background:transparent;font:400 12.5px/1 var(--f-typed);letter-spacing:.04em;color:var(--sepia);text-decoration:none;cursor:pointer;white-space:nowrap}
+.util:hover,.logout:hover{color:var(--ink)}
+.logout{padding-left:14px;border-left:1px solid var(--rule)}
+.util svg,.logout svg{flex:none}
+@media (max-width:1320px){.util span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:560px){.util{display:none}.logout span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.logout{padding-left:10px}}
+
+/* ===== round n2: header on two rows, more tabs, invite popup ===== */
+.lh-in{grid-template-columns:minmax(0,1fr) auto !important;grid-template-areas:"brand tools" "tabs tabs" !important;align-items:center !important;row-gap:10px !important;padding-top:14px !important}
+.brand{padding-bottom:0 !important}
+.tools{padding-bottom:0 !important}
+.tabs{overflow-x:auto;scrollbar-width:none;padding-top:4px;align-items:flex-end}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:11px 18px 10px;font-size:13.5px}
+.tab:nth-child(5){background-color:#D9C7A3}.tab:nth-child(6){background-color:#CFC3A2}.tab:nth-child(7){background-color:#DCCAA9}.tab:nth-child(8){background-color:#D3BE9B}.tab:nth-child(9){background-color:#D8C4A0}
+.tab[aria-current="page"]{background-color:var(--paper) !important}
+.invite-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--sepia);border-radius:2px;background:transparent;font:400 12.5px/1 var(--f-typed);letter-spacing:.05em;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background-color .2s ease,color .2s ease}
+.invite-btn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media (max-width:560px){.invite-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.invite-btn{padding:8px 10px}}
+
+.inv{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.inv[hidden]{display:none !important}
+.inv-back{position:absolute;inset:0;background:rgba(43,32,25,.55);opacity:0;transition:opacity .25s ease}
+.inv.open .inv-back{opacity:1}
+.inv-card{position:relative;width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background-color:#F7F0E1;background-image:var(--grain),repeating-linear-gradient(to bottom,transparent 0 31px,rgba(47,68,104,.12) 31px 32px);background-position:0 0,0 92px;
+  box-shadow:0 2px 0 rgba(43,32,25,.08),0 30px 60px -24px rgba(43,32,25,.7);padding:30px 34px 28px;transform:translateY(14px) rotate(-.6deg);opacity:0;transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .25s ease}
+.inv-card::before{content:"";position:absolute;left:0;right:0;top:112px;height:2px;background:rgba(164,78,46,.5)}
+.inv.open .inv-card{transform:none;opacity:1}
+.inv-card h2{font-size:32px;margin:0 0 6px}
+.inv-card .inv-sub{font-family:var(--f-pencil);font-size:22px;color:var(--sepia);margin:0 0 34px}
+.inv-x{position:absolute;right:12px;top:12px;width:36px;height:36px;border:0;background:transparent;font:400 24px/1 var(--f-display);color:var(--sepia);cursor:pointer;border-radius:50%}
+.inv-x:hover{background:rgba(43,32,25,.08);color:var(--ink)}
+.inv-f{display:grid;gap:7px;margin-bottom:18px}
+.inv-f label,.inv-f .lbl{font:400 11.5px/1.2 var(--f-typed);letter-spacing:.14em;text-transform:uppercase;color:var(--sepia)}
+.inv-f input,.inv-f select,.inv-f textarea{width:100%;font:400 15px/1.4 var(--f-body);color:var(--ink);background:rgba(255,253,247,.75);border:1px solid var(--rule);border-radius:2px;padding:10px 12px;outline:none}
+.inv-f input:focus,.inv-f select:focus,.inv-f textarea:focus{border-color:var(--rust);background:#FFFDF7}
+.inv-f textarea{min-height:84px;resize:vertical;font-family:var(--f-hand);font-size:14px;line-height:1.9;color:var(--fountain)}
+.inv-emails{display:grid;gap:8px}
+.inv-add{justify-self:start;border:0;background:transparent;padding:2px 0;font:400 13px/1 var(--f-typed);color:var(--rust-deep);cursor:pointer;border-bottom:1px solid currentColor}
+.inv-link{display:flex;gap:8px;align-items:stretch}
+.inv-link input{flex:1;min-width:0;font:400 13px/1.3 var(--f-typed);color:var(--sepia)}
+.inv-link button{flex:none;border:1px solid var(--sepia);background:transparent;padding:0 14px;font:400 12.5px/1 var(--f-typed);color:var(--ink);cursor:pointer;border-radius:2px}
+.inv-link button:hover{background:var(--ink);color:var(--paper)}
+.inv-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.inv-ok{font:400 13px/1.4 var(--f-typed);color:#4D5B37}
+.inv-ok[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){.inv-back,.inv-card{transition:none}}
+
+/* ===== round p2: centred tabs + profile menu ===== */
+.tabs>:first-child{margin-left:auto}
+.tabs>:last-child{margin-right:auto}
+.pf{position:relative;display:flex;align-items:center}
+.pf-btn{padding:0;cursor:pointer;background:transparent;transition:box-shadow .2s ease,transform .2s ease}
+.pf-btn:hover,.pf-btn[aria-expanded="true"]{box-shadow:0 0 0 2px #F7F0E1,0 0 0 3.5px var(--rust),0 2px 6px rgba(43,32,25,.35)}
+.pf-btn:focus-visible{outline:2px dashed var(--rust);outline-offset:4px}
+.pf-menu{position:absolute;right:-8px;top:calc(100% + 14px);z-index:120;min-width:232px;padding:6px 0 8px;
+  background-color:#F7F0E1;background-image:var(--grain);border:1px solid var(--rule);
+  box-shadow:0 1px 1px rgba(43,32,25,.1),0 20px 36px -18px rgba(43,32,25,.6);transform:rotate(.35deg);transform-origin:top right}
+.pf-menu::before{content:"";position:absolute;right:22px;top:-7px;width:12px;height:12px;background:#F7F0E1;border-left:1px solid var(--rule);border-top:1px solid var(--rule);transform:rotate(45deg)}
+.pf-head{display:grid;gap:4px;padding:12px 18px 14px;border-bottom:1px solid var(--rule);margin-bottom:6px}
+.pf-name{font:400 20px/1.1 var(--f-display);color:var(--ink)}
+.pf-role{font:400 10.5px/1.3 var(--f-typed);letter-spacing:.14em;text-transform:uppercase;color:var(--faded)}
+.pf-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 18px;border:0;background:transparent;font:400 13px/1 var(--f-typed);letter-spacing:.04em;color:var(--sepia);text-decoration:none;cursor:pointer;text-align:left}
+.pf-item svg{flex:none}
+.pf-item:hover,.pf-item:focus-visible{background:rgba(43,32,25,.06);color:var(--ink);outline:none}
+.pf-menu hr{border:0;border-top:1px solid var(--rule);margin:6px 0}
+.pf-item.out{color:var(--rust-deep)}
+@media (prefers-reduced-motion:no-preference){.pf-menu:not([hidden]){animation:pf-in .18s ease-out}}
+@keyframes pf-in{from{opacity:0;transform:translateY(-4px) rotate(.35deg)}to{opacity:1;transform:rotate(.35deg)}}
+@media (max-width:560px){.pf-menu{right:-4px;min-width:210px}}
+</style>
+</head>
+<body>
+<svg class="wax-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- irregular poured-wax edge -->
+    <filter id="wax-pour" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="11" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- glossy, rounded wax surface lit from the top left -->
+    <filter id="wax-gloss" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="h"/>
+      <feSpecularLighting in="h" surfaceScale="6" specularConstant="1.05" specularExponent="26" lighting-color="#FFE3CF" result="spec">
+        <fePointLight x="40" y="10" z="140"/>
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+      <feDiffuseLighting in="h" surfaceScale="4" diffuseConstant="1.15" lighting-color="#fff" result="diff">
+        <feDistantLight azimuth="225" elevation="52"/>
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.05" k2="0" k3="0" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in" result="litIn"/>
+      <feComposite in="litIn" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0"/>
+    </filter>
+    <!-- the pressed (recessed) face of the seal -->
+    <filter id="wax-press" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="-5" diffuseConstant="1.1" lighting-color="#fff" result="diff">
+        <feDistantLight azimuth="225" elevation="48"/>
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.1" k2="0" k3="0" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <!-- raised letter / emblem inside the recess -->
+    <filter id="wax-emboss" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="h"/>
+      <feSpecularLighting in="h" surfaceScale="3" specularConstant=".9" specularExponent="18" lighting-color="#FFD9C2" result="spec">
+        <fePointLight x="40" y="10" z="120"/>
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+      <feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1.2" lighting-color="#fff" result="diff">
+        <feDistantLight azimuth="225" elevation="50"/>
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.15" k2="0" k3="0" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in" result="litIn"/>
+      <feComposite in="litIn" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0"/>
+    </filter>
+    <filter id="wax-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <radialGradient id="wax-fill" cx="42%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#B4372C"/>
+      <stop offset=".55" stop-color="#93231C"/>
+      <stop offset="1" stop-color="#6E1813"/>
+    </radialGradient>
+    <radialGradient id="wax-face" cx="50%" cy="50%" r="55%">
+      <stop offset="0" stop-color="#8E211A"/>
+      <stop offset="1" stop-color="#7A1B15"/>
+    </radialGradient>
+
+    <symbol id="wax-body" viewBox="0 0 200 200" overflow="visible">
+      <!-- contact shadow on the paper -->
+      <ellipse cx="104" cy="110" rx="80" ry="76" fill="rgba(60,25,10,.45)" filter="url(#wax-shadow)"/>
+      <!-- poured wax with drips -->
+      <g filter="url(#wax-gloss)">
+        <g filter="url(#wax-pour)" fill="url(#wax-fill)">
+          <circle cx="100" cy="100" r="76"/>
+          <ellipse class="drip" cx="156" cy="134" rx="24" ry="15" transform="rotate(28 156 134)"/>
+          <ellipse class="drip" cx="54" cy="158" rx="15" ry="10" transform="rotate(-35 54 158)"/>
+          <circle class="drip" cx="166" cy="70" r="9"/>
+        </g>
+      </g>
+      <!-- pressed face: recessed disc with a beaded border -->
+      <g filter="url(#wax-press)">
+        <circle cx="100" cy="100" r="54" fill="url(#wax-face)"/>
+      </g>
+      <g filter="url(#wax-emboss)" fill="#86201A">
+        <circle cx="100" cy="100" r="47" fill="none" stroke="#86201A" stroke-width="2.4"/>
+        <circle cx="100" cy="100" r="50.5" fill="none" stroke="#86201A" stroke-width="1.6" stroke-dasharray="1.6 4.2"/>
+        <path d="M100 141c-3-5-7-6-12-6 4 4 8 6 12 6zm0 0c3-5 7-6 12-6-4 4-8 6-12 6z"/>
+        <path d="M100 59c-3 5-7 6-12 6 4-4 8-6 12-6zm0 0c3 5 7 6 12 6-4-4-8-6-12-6z"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+
+<header class="lh">
+  <div class="lh-in">
+    <a class="brand" href="dashboard.html" aria-label="Family Tree, the Bennetts, home">
+      <svg class="wax" viewBox="0 0 200 200" aria-hidden="true"><use href="#wax-body"/><text class="wax-letter" x="100" y="100">B</text></svg>
+      <span><span class="nm">Family Tree</span><span class="fam">the bennetts · since 1919</span></span>
+    </a>
+    <nav class="tabs" aria-label="Main">
+      <a class="tab" href="dashboard.html">Home</a>
+      <a class="tab" href="timeline.html">Timeline<span class="ct">214</span></a>
+      <a class="tab" href="tree.html" aria-current="page">Family Tree<span class="ct">19</span></a>
+      <button class="tab" type="button">Albums</button>
+      <button class="tab" type="button">Stories</button>
+      <button class="tab" type="button">Letters<span class="ct">5</span></button>
+      <button class="tab" type="button">Events</button>
+      <button class="tab" type="button">Map</button>
+      <button class="tab" type="button">Voice memories</button>
+    </nav>
+    <div class="tools">
+      <button class="invite-btn" type="button" data-open-invite aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6M19 8v6M16 11h6"/></svg><span>Invite family</span></button>
+      <div class="pf">
+        <button class="me pf-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="pf-menu" aria-label="Clara Bennett, account menu"><img src="../assets/photos/p-mother.jpg" alt=""></button>
+        <div class="pf-menu" id="pf-menu" role="menu" aria-label="Account" hidden>
+          <div class="pf-head"><span class="pf-name">Clara Bennett</span><span class="pf-role">Keeper of the archive</span></div>
+          <button class="pf-item" type="button" role="menuitem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Settings</span></button>
+          <button class="pf-item" type="button" role="menuitem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.9"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>Help</span></button>
+          <hr>
+          <a class="pf-item out" role="menuitem" href="landing.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg><span>Log out</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="title">
+    <div class="orn" aria-hidden="true"><svg viewBox="0 0 46 16" fill="none" stroke="currentColor" stroke-width="1"><path d="M23 2l4 6-4 6-4-6z"/><circle cx="10" cy="8" r="1.6" fill="currentColor"/><circle cx="36" cy="8" r="1.6" fill="currentColor"/></svg></div>
+    <h1>The Bennetts &amp; the Clarkes</h1>
+    <p class="sub">Four generations, from Canterbury and Whitstable</p>
+    <p class="meta"><span>19 people</span><span>4 generations</span><span>6 marriages</span><span>since 1919</span></p>
+  </section>
+
+  <div class="work">
+    <section class="record" aria-label="Family tree">
+      <div class="toolbar">
+        <div class="tool-group" role="group" aria-label="Zoom">
+          <button type="button" id="zOut" aria-label="Zoom out"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7h10" stroke-linecap="round"/></svg></button>
+          <span class="pct" id="zPct" aria-live="polite">100%</span>
+          <button type="button" id="zIn" aria-label="Zoom in"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 2v10M2 7h10" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="tool-group">
+          <button type="button" id="zFit"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 5V1.5H5M9 1.5h3.5V5M12.5 9v3.5H9M5 12.5H1.5V9"/></svg>Fit</button>
+          <button type="button" id="findMe"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="7" cy="7" r="4.5"/><circle cx="7" cy="7" r="1.4" fill="currentColor"/></svg>Find me</button>
+        </div>
+        <label class="find" for="findRel">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5" stroke-linecap="round"/></svg>
+          <input id="findRel" type="search" placeholder="Find a relative" autocomplete="off">
+        </label>
+        <span class="spacer"></span>
+        <div class="tool-group seg" role="group" aria-label="Who to show">
+          <button type="button" id="modeDesc" aria-pressed="false">Descendants of Arthur &amp; Peggy</button>
+          <button type="button" id="modeAll" aria-pressed="true">Everyone</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage" tabindex="0" aria-label="Family tree canvas. Drag to move around.">
+        <div class="sizer" id="sizer">
+          <div class="world" id="world"></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><svg width="30" height="12" viewBox="0 0 30 12" fill="none" stroke="#6E4F37" stroke-width="1.2"><path d="M1 2v5h28v5"/></svg>Parent and child</span>
+        <span><svg width="22" height="14" viewBox="0 0 22 14" fill="none" stroke="#B39062" stroke-width="1.2"><circle cx="8" cy="7" r="5"/><circle cx="14" cy="7" r="5"/></svg>Married, with year</span>
+        <span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8E9271" stroke-width="1.1" stroke-linecap="round"><path d="M3 12C5 8 8 5 12 2M6 8.5C5 7 5 5.6 6 4.4c1 1.2 1 2.8 0 4.1zM8.6 6c1.4-.7 2.8-.6 3.8.3-1.2.8-2.6.8-3.8-.3z"/></svg>Remembered</span>
+        <span><svg width="26" height="16" viewBox="0 0 26 16" fill="none" stroke="#A44E2E" stroke-width="1.4" stroke-linecap="round"><path d="M3 9C2 3 14 0 22 4s0 11-9 10S2 7 7 3"/></svg>You</span>
+        <span class="hint">Drag to move · click a portrait to open its card</span>
+      </div>
+    </section>
+
+    <aside class="icard-wrap" aria-label="Selected person">
+      <article class="icard" id="icard" aria-live="polite">
+        <span class="stain" aria-hidden="true"></span>
+        <div class="ic-head"><span></span><span class="label" id="icGen">Generation III</span></div>
+        <div class="ic-top">
+          <div class="ic-oval"><img id="icImg" src="../assets/photos/p-mother.jpg" alt=""></div>
+          <div>
+            <h2 id="icName">Clara Bennett</h2>
+            <p class="nee" id="icNee">née Moreau</p>
+            <p class="dates" id="icDates">Born 6 May 1982</p>
+          </div>
+        </div>
+        <p class="hand ic-note" id="icNote">Started this tree with Peggy's shoebox.</p>
+        <dl class="ic-facts" id="icFacts"></dl>
+        <h3 class="ic-sub">Memories <a href="timeline.html" id="icMemLink">See all</a></h3>
+        <div class="ic-mem" id="icMem"></div>
+        <h3 class="ic-sub">Letters</h3>
+        <div class="ic-let" id="icLet"></div>
+        <div class="ic-actions">
+          <a class="link" href="timeline.html" id="icTimeline">Open in the timeline</a>
+          <button class="btn btn-ghost" type="button">Edit this card</button>
+        </div>
+      </article>
+    </aside>
+  </div>
+</main>
+
+<div class="inv" id="invite" hidden>
+  <div class="inv-back" data-close-invite></div>
+  <div class="inv-card" role="dialog" aria-modal="true" aria-labelledby="inv-h">
+    <button class="inv-x" type="button" data-close-invite aria-label="Close">&times;</button>
+    <h2 id="inv-h">Invite family</h2>
+    <p class="inv-sub">the more hands, the fuller the album</p>
+    <form id="inv-form" novalidate>
+      <div class="inv-f">
+        <span class="lbl" id="inv-em-l">Email</span>
+        <div class="inv-emails" id="inv-emails" aria-labelledby="inv-em-l">
+          <input id="inv-em-1" type="email" placeholder="hannah.tran@example.com" autocomplete="off" aria-label="Email address 1">
+        </div>
+        <button class="inv-add" type="button" id="inv-add">+ Add another</button>
+      </div>
+      <div class="inv-f">
+        <label for="inv-role">They can</label>
+        <select id="inv-role">
+          <option>Can view</option>
+          <option selected>Can add memories</option>
+          <option>Can edit the tree</option>
+        </select>
+      </div>
+      <div class="inv-f">
+        <label for="inv-note">A note from you</label>
+        <textarea id="inv-note">Come and help us fill in Grandma's side. Bring the shoebox! — Clara</textarea>
+      </div>
+      <div class="inv-f">
+        <label for="inv-url">Or share a link</label>
+        <div class="inv-link">
+          <input id="inv-url" type="text" readonly value="familytree.app/join/bennetts-7Q4K">
+          <button type="button" id="inv-copy">Copy invite link</button>
+        </div>
+      </div>
+      <div class="inv-foot">
+        <p class="inv-ok" id="inv-ok" role="status" hidden>Invitations ready to send.</p>
+        <button class="btn btn-primary" type="submit">Send invitations</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+/* ===== Invite family popup ===== */
+(function(){
+  var box=document.getElementById('invite'); if(!box) return;
+  var card=box.querySelector('.inv-card'), last=null, n=1;
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function focusables(){return [].slice.call(card.querySelectorAll('button,input,select,textarea,a[href]')).filter(function(e){return !e.disabled&&e.offsetParent!==null;});}
+  function open(){last=document.activeElement; box.hidden=false; requestAnimationFrame(function(){box.classList.add('open');}); setTimeout(function(){var f=document.getElementById('inv-em-1'); if(f) f.focus();},reduce?0:60); document.addEventListener('keydown',onKey);}
+  function close(){box.classList.remove('open'); document.removeEventListener('keydown',onKey); setTimeout(function(){box.hidden=true;},reduce?0:260); if(last&&last.focus) last.focus(); if(location.hash==='#invite') history.replaceState(null,'',location.pathname+location.search);}
+  function onKey(e){
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){var f=focusables(); if(!f.length) return; var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}
+      else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+  }
+  [].forEach.call(document.querySelectorAll('[data-open-invite]'),function(b){b.addEventListener('click',open);});
+  [].forEach.call(box.querySelectorAll('[data-close-invite]'),function(b){b.addEventListener('click',close);});
+  document.getElementById('inv-add').addEventListener('click',function(){ if(n>=5) return; n++;
+    var i=document.createElement('input'); i.type='email'; i.id='inv-em-'+n; i.placeholder='another.relative@example.com'; i.autocomplete='off'; i.setAttribute('aria-label','Email address '+n);
+    document.getElementById('inv-emails').appendChild(i); i.focus(); });
+  document.getElementById('inv-copy').addEventListener('click',function(){
+    var u=document.getElementById('inv-url'), b=this;
+    function done(t){b.textContent=t; setTimeout(function(){b.textContent='Copy invite link';},1800);}
+    try{ navigator.clipboard.writeText(u.value).then(function(){done('Copied');},function(){u.focus();u.select();done('Press Ctrl+C');}); }
+    catch(err){ u.focus(); u.select(); done('Press Ctrl+C'); }
+  });
+  document.getElementById('inv-form').addEventListener('submit',function(e){e.preventDefault(); document.getElementById('inv-ok').hidden=false;});
+  if(location.hash==='#invite') open();
+})();
+</script>
+
+<nav class="review" aria-label="Concept pages">
+  <b>Concept II · Keepsake</b>
+  <a target="_self" href="landing.html">Landing</a>
+  <a target="_self" href="dashboard.html">Dashboard</a>
+  <a target="_self" href="timeline.html">Timeline</a>
+  <a target="_self" href="tree.html" aria-current="page">Tree</a>
+  <span class="sep" aria-hidden="true"></span>
+  <a target="_self" href="/collection-2">All concepts</a>
+</nav>
+
+<script>
+(function(){
+  const P = "../assets/photos/";
+  const people = {
+    arthur:{n:"Arthur Bennett",short:"Arthur Bennett",g:1,x:445,b:"1921",d:"1998",born:"2 Feb 1921, Canterbury",img:"p-ggpa.jpg",note:"Made the oak table we still eat at.",sp:"peggy",m:"14 Jun 1946",ch:["ruth","thomas"],desc:true,
+      mem:[["v-wedding-dance.jpg","Wedding, 1946"],["v-family-trees.jpg","Aunt Lou's, 1952"],["v-man-girl.jpg","With Ruth, 1958"]]},
+    peggy:{n:"Margaret Bennett",short:"Peggy Bennett",nee:"Ross",g:1,x:581,b:"1924",d:"2011",born:"11 Oct 1924, Canterbury",img:"p-ggma.jpg",note:"Kept every letter, tied up with ribbon.",sp:"arthur",m:"14 Jun 1946",ch:["ruth","thomas"],desc:true,
+      mem:[["v-wedding-dance.jpg","Wedding, 1946"],["v-family-trees.jpg","Aunt Lou's, 1952"],["letters-wood.jpg","Her letters"]],
+      let:[{t:"To my great-grandchildren",s:"Written 2009 · opened 2013",open:true}]},
+    edmund:{n:"Edmund Clarke",short:"Edmund Clarke",g:1,x:763,b:"1919",d:"1987",born:"28 Jul 1919, Whitstable",img:"p-ggpa2.jpg",note:"Taught half of Whitstable to spell.",sp:"ada",m:"1948",ch:["eleanor"],
+      mem:[["v-man-child.jpg","Whitstable, 1961"],["v-couple.jpg","Summer, 1988"]]},
+    ada:{n:"Ada Clarke",short:"Ada Clarke",nee:"Hollis",g:1,x:899,b:"1922",d:"2009",born:"5 Apr 1922, Faversham",img:"v-woman.jpg",note:"Kept the recipe tin.",sp:"edmund",m:"1948",ch:["eleanor"],
+      mem:[["v-couple.jpg","Her garden, 1988"],["letter-pen.jpg","Recipe book"],["v-man-child.jpg","Whitstable, 1961"]]},
+    samuel:{n:"Samuel Haddad",short:"Samuel Haddad",g:2,x:230,b:"1947",born:"1947, Beirut",img:"p-grandpa2.jpg",note:"Tells the best stories about Beirut.",sp:"ruth",m:"1976",ch:["leila"],
+      mem:[["picnic.jpg","Picnic, 2018"]]},
+    ruth:{n:"Ruth Haddad",short:"Ruth Haddad",nee:"Bennett",g:2,x:366,b:"1953",d:"2020",born:"19 Jan 1953, Canterbury",img:"p-grandma2.jpg",bw:true,note:"Laughed louder than anyone in the room.",sp:"samuel",m:"1976",par:["arthur","peggy"],ch:["leila"],desc:true,
+      mem:[["v-man-girl.jpg","With her father, 1958"],["v-family-trees.jpg","Aunt Lou's, 1952"]]},
+    thomas:{n:"Thomas Bennett",short:"Thomas Bennett",g:2,x:659,b:"1949",born:"12 Aug 1949, Canterbury",img:"p-grandpa.jpg",note:"Still whistles in the workshop.",sp:"eleanor",m:"21 Sep 1974",par:["arthur","peggy"],ch:["daniel","hannah"],desc:true,
+      mem:[["v-wedding-car.jpg","Wedding, 1974"],["grandpa-girl.jpg","With Lucy, 2019"],["dad-boy.jpg","With Oliver"]],
+      let:[{t:"To Lucy",s:"Opens 9 Apr 2031 · when she turns 18"}]},
+    eleanor:{n:"Eleanor Bennett",short:"Eleanor Bennett",nee:"Clarke",g:2,x:795,b:"1951",born:"30 Nov 1951, Whitstable",img:"p-grandma.jpg",note:"Makes Ada's crumble every September.",sp:"thomas",m:"21 Sep 1974",par:["edmund","ada"],ch:["daniel","hannah"],
+      mem:[["v-wedding-car.jpg","Wedding, 1974"],["v-woman-children.jpg","Herne Bay, 1985"],["garden-walk.jpg","Her 75th, 2026"]],
+      let:[{t:"To all the grandchildren",s:"Opens 24 Dec 2026 · in 23 days"}]},
+    leila:{n:"Leila Haddad",short:"Leila Haddad",g:3,x:298,b:"1980",born:"1980, London",img:"p-cousin.jpg",note:"Tagging every one of Mum's photographs.",par:["samuel","ruth"],desc:true,
+      mem:[["picnic.jpg","Picnic, 2018"],["toast.jpg","Christmas, 2025"]]},
+    clara:{n:"Clara Bennett",short:"Clara Bennett",nee:"Moreau",g:3,x:448,b:"1982",born:"6 May 1982, Lyon",img:"p-mother.jpg",note:"Started this tree with Peggy's shoebox.",sp:"daniel",m:"2012",ch:["lucy","oliver","rose"],me:true,
+      mem:[["porch-family.jpg","First lunch, 2011"],["mother-baby.jpg","Lucy, 2013"],["beach-family.jpg","Camber, 2024"]],
+      let:[{t:"To Rose",s:"Opens 14 Mar 2029 · her 6th birthday"}]},
+    daniel:{n:"Daniel Bennett",short:"Daniel Bennett",g:3,x:584,b:"1979",born:"3 Mar 1979, Canterbury",img:"p-father.jpg",note:"Drew the plans for the garden room.",sp:"clara",m:"2012",par:["thomas","eleanor"],ch:["lucy","oliver","rose"],desc:true,
+      mem:[["v-couple-baby.jpg","Born, 1979"],["porch-family.jpg","Sunday lunch, 2011"],["father-son-beach.jpg","With Oliver"]],
+      let:[{t:"To Oliver",s:"Opens 2 Sep 2027 · first day at secondary school"}]},
+    hannah:{n:"Hannah Tran",short:"Hannah Tran",nee:"Bennett",g:3,x:870,b:"1984",born:"17 Jun 1984, Herne Bay",img:"p-aunt.jpg",note:"Brings the camera to every lunch.",sp:"minh",m:"2009",par:["thomas","eleanor"],ch:["theo","mia","noah"],desc:true,
+      mem:[["v-woman-children.jpg","Herne Bay, 1985"],["dinner.jpg","Sunday lunch, 2026"]]},
+    minh:{n:"Minh Tran",short:"Minh Tran",g:3,x:1006,b:"1983",born:"1983, Hanoi",img:"p-uncle.jpg",note:"In charge of the barbecue, always.",sp:"hannah",m:"2009",ch:["theo","mia","noah"],
+      mem:[["dinner.jpg","Sunday lunch, 2026"],["toast.jpg","Christmas, 2025"]]},
+    lucy:{n:"Lucy Bennett",short:"Lucy Bennett",g:4,x:380,b:"2013",born:"9 Apr 2013, Canterbury",img:"p-girl.jpg",note:"Wants to be a vet. Or a pilot.",par:["daniel","clara"],desc:true,
+      mem:[["mother-baby.jpg","Born, 2013"],["grandpa-girl.jpg","With Grandpa, 2019"],["beach-family.jpg","Camber, 2024"]],
+      let:[{t:"From Grandpa Thomas",s:"Opens 9 Apr 2031"},{t:"From Grandma Eleanor",s:"Opens 24 Dec 2026"}]},
+    oliver:{n:"Oliver Bennett",short:"Oliver Bennett",g:4,x:516,b:"2016",born:"2016, Canterbury",img:"p-boy.jpg",note:"Grew three courgettes in 2021.",par:["daniel","clara"],desc:true,
+      mem:[["mom-child.jpg","2016"],["boy-garden.jpg","His patch, 2021"],["father-son-beach.jpg","Camber, 2024"]],
+      let:[{t:"From Dad",s:"Opens 2 Sep 2027"},{t:"From Grandma Eleanor",s:"Opens 24 Dec 2026"}]},
+    rose:{n:"Rose Bennett",short:"Rose Bennett",g:4,x:652,b:"2023",born:"14 Mar 2023, Canterbury",img:"p-baby.jpg",note:"Our smallest. Happiest in the garden.",par:["daniel","clara"],desc:true,
+      mem:[["grandma-baby.jpg","Born, 2023"],["dad-baby.jpg","With Grandpa"]],
+      let:[{t:"From Mum",s:"Opens 14 Mar 2029 · 6th birthday"},{t:"From Grandma Eleanor",s:"Opens 24 Dec 2026"}]},
+    theo:{n:"Theo Tran",short:"Theo Tran",g:4,x:802,b:"2011",born:"2011, London",img:"p-boy2.jpg",note:"Plays the piano at Christmas.",par:["hannah","minh"],desc:true,
+      mem:[["toast.jpg","Christmas, 2025"],["lawn.jpg","Summer, 2022"]],
+      let:[{t:"From Grandma Eleanor",s:"Opens 24 Dec 2026"}]},
+    mia:{n:"Mia Tran",short:"Mia Tran",g:4,x:938,b:"2019",born:"2019, London",img:"p-girl2.jpg",note:"Collects shells at Camber Sands.",par:["hannah","minh"],desc:true,
+      mem:[["mother-child-lake.jpg","By the water, 2023"]],
+      let:[{t:"From Grandma Eleanor",s:"Opens 24 Dec 2026"}]},
+    noah:{n:"Noah Tran",short:"Noah Tran",g:4,x:1074,b:"2024",born:"2024, London",img:"p-baby2.jpg",note:"The newest member of the family.",par:["hannah","minh"],desc:true,
+      mem:[["garden-walk.jpg","Grandma's 75th"]],
+      let:[{t:"From Grandma Eleanor",s:"Opens 24 Dec 2026"}]}
+  };
+  // fill in parents for spouses' children where missing
+  Object.entries(people).forEach(([id,p])=>{ (p.ch||[]).forEach(c=>{ const k=people[c]; k.par=k.par||[]; if(!k.par.includes(id)) k.par.push(id); }); });
+
+  const ROMAN=["","I","II","III","IV"], GEN_YEARS=["","1919 – 1924","1947 – 1953","1979 – 1984","2011 – 2024"];
+  const TIER=[0,30,252,474,696], NODE_DY=24, W=1184, H=930, OV_CY=52; // oval centre within node
+  const world=document.getElementById('world'), sizer=document.getElementById('sizer'), stage=document.getElementById('stage');
+  world.style.width=W+'px'; world.style.height=H+'px';
+  const top=p=>TIER[p.g]+NODE_DY;
+  const svgNS="http://www.w3.org/2000/svg";
+
+  // lines
+  const svg=document.createElementNS(svgNS,'svg'); svg.setAttribute('class','lines'); svg.setAttribute('width',W); svg.setAttribute('height',H);
+  let d="", decor="";
+  // tier rules + border ornaments
+  for(let g=2;g<=4;g++){ const y=TIER[g]-4; decor+=`<line x1="30" x2="${W-30}" y1="${y}" y2="${y}" stroke="#B39062" stroke-opacity=".45" stroke-dasharray="1 5" stroke-linecap="round"/>`; }
+  [[24,16],[W-24,16],[24,H-16],[W-24,H-16]].forEach(([x,y])=>{decor+=`<path d="M${x-6} ${y}l6-6 6 6-6 6z" fill="none" stroke="#B39062" stroke-width="1"/>`});
+  const done=new Set();
+  Object.entries(people).forEach(([id,p])=>{
+    if(p.sp && !done.has(p.sp)){
+      done.add(id);
+      const s=people[p.sp]; const a=Math.min(p.x,s.x), b=Math.max(p.x,s.x), y=top(p)+OV_CY, mid=(a+b)/2;
+      d+=`M${a+46} ${y}H${b-46}`;
+      decor+=`<rect x="${mid-12}" y="${y-8}" width="24" height="16" fill="#E9DCC3"/><circle cx="${mid-4}" cy="${y}" r="6" fill="none" stroke="#B39062" stroke-width="1.2"/><circle cx="${mid+4}" cy="${y}" r="6" fill="none" stroke="#B39062" stroke-width="1.2"/>`;
+      decor+=`<text x="${mid}" y="${y+24}" text-anchor="middle" font-family="Courier Prime, Courier New, monospace" font-size="10.5" letter-spacing=".4" fill="#6E4F37">${String(p.m).slice(-4)}</text>`;
+      const kids=(p.ch||[]).map(c=>people[c]);
+      if(kids.length){
+        const busY=TIER[kids[0].g]+NODE_DY-20, startY=y+34;
+        d+=`M${mid} ${startY}V${busY}`;
+        const xs=kids.map(k=>k.x).concat(mid), mn=Math.min(...xs), mx=Math.max(...xs);
+        if(mx>mn) d+=`M${mn} ${busY}H${mx}`;
+        kids.forEach(k=>{ d+=`M${k.x} ${busY}V${top(k)-6}`; });
+      }
+    } else if(!p.sp){ done.add(id); }
+  });
+  svg.innerHTML=decor+`<path d="${d}" fill="none" stroke="#6E4F37" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  world.appendChild(svg);
+
+  // generation labels
+  for(let g=1;g<=4;g++){
+    const l=document.createElement('div'); l.className='gen-label'; l.style.top=(TIER[g]+40)+'px';
+    l.innerHTML=`<span class="rn">${ROMAN[g]}</span><span class="gn">generation</span><span class="yr">${GEN_YEARS[g]}</span>`;
+    world.appendChild(l);
+  }
+
+  // nodes
+  const leaf='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><path d="M3 12C5 8 8 5 12 2M6 8.5C5 7 5 5.6 6 4.4c1 1.2 1 2.8 0 4.1zM8.6 6c1.4-.7 2.8-.6 3.8.3-1.2.8-2.6.8-3.8-.3z"/></svg>';
+  const nodes={};
+  Object.entries(people).forEach(([id,p])=>{
+    const b=document.createElement('button'); b.type='button'; b.className='node'+(p.bw?' bw':''); b.dataset.gen=p.g; b.dataset.id=id;
+    b.style.left=(p.x-60)+'px'; b.style.top=top(p)+'px';
+    const dates=p.d?`${p.b} – ${p.d}`:`b. ${p.b}`;
+    b.innerHTML=`<span class="ov"><img src="${P+p.img}" alt="" loading="lazy"></span><span class="nm">${p.short}</span>${p.nee?`<span class="nee">née ${p.nee}</span>`:''}<span class="dt">${dates}${p.d?leaf:''}</span>`;
+    b.setAttribute('aria-label',`${p.n}${p.nee?', née '+p.nee:''}, ${p.d?p.b+' to '+p.d:'born '+p.b}`);
+    b.addEventListener('click',()=>select(id));
+    world.appendChild(b); nodes[id]=b;
+  });
+
+  // "you" mark around Clara
+  (function(){
+    const p=people.clara, cx=p.x, cy=top(p)+OV_CY;
+    const s=document.createElementNS(svgNS,'svg'); s.setAttribute('class','you'); s.setAttribute('width',W); s.setAttribute('height',H); s.style.left=0; s.style.top=0; s.style.overflow='visible';
+    s.innerHTML=`<path d="M${cx-58} ${cy+10}C${cx-64} ${cy-52} ${cx+40} ${cy-80} ${cx+58} ${cy-16}S${cx+18} ${cy+76} ${cx-36} ${cy+58}S${cx-70} ${cy-20} ${cx-30} ${cy-64}" fill="none" stroke="#A44E2E" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>`;
+    world.appendChild(s);
+    const w=document.createElement('span'); w.className='you-word'; w.textContent='you'; w.style.left=(cx-104)+'px'; w.style.top=(cy-80)+'px'; world.appendChild(w);
+  })();
+
+  // index card
+  const $=id=>document.getElementById(id);
+  const link=(id,first)=>`<button type="button" class="who" data-go="${id}">${first?people[id].short.split(' ')[0]:people[id].short}</button>`;
+  const list=(ids,first)=>ids.map(i=>link(i,first)).join(', ');
+  function select(id){
+    const p=people[id];
+    Object.values(nodes).forEach(n=>n.classList.remove('sel')); nodes[id].classList.add('sel');
+    $('icGen').textContent='Generation '+ROMAN[p.g];
+    $('icImg').src=P+p.img; $('icImg').style.filter=(p.g===1||p.bw)?'sepia(.72) contrast(.92) saturate(.6)':'sepia(.18) saturate(.92)';
+    $('icName').textContent=p.n;
+    $('icNee').textContent=p.nee?('née '+p.nee):(p.short!==p.n?'known as '+p.short.split(' ')[0]:'');
+    $('icNee').hidden=!$('icNee').textContent;
+    $('icDates').textContent=p.d?`${p.b} – ${p.d} · remembered`:`Born ${p.born.split(',')[0]}`;
+    $('icNote').textContent=p.note;
+    let f=`<dt>Born</dt><dd>${p.born}</dd>`;
+    if(p.d) f+=`<dt>Died</dt><dd>${p.d}</dd>`;
+    if(p.sp) f+=`<dt>Married</dt><dd>${link(p.sp)}, ${p.m}</dd>`;
+    f+=`<dt>Parents</dt><dd>${p.par&&p.par.length?list(p.par):'<span class="none">Not yet recorded</span>'}</dd>`;
+    if(p.ch&&p.ch.length) f+=`<dt>Children</dt><dd>${list(p.ch,true)}</dd>`;
+    const sib=p.par&&p.par.length?(people[p.par[0]].ch||[]).filter(c=>c!==id):[];
+    if(sib.length) f+=`<dt>${sib.length>1?'Siblings':'Sibling'}</dt><dd>${list(sib,true)}</dd>`;
+    $('icFacts').innerHTML=f;
+    $('icMem').innerHTML=(p.mem||[]).map(([img,c])=>`<figure><img src="${P+img}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')||'<p class="ic-empty">No memories yet.</p>';
+    $('icLet').innerHTML=(p.let&&p.let.length)?p.let.map(l=>`<a class="env${l.open?' open':''}" href="dashboard.html#letters"><span class="e" aria-hidden="true"></span><span class="t">${l.t}<small>${l.s}</small></span></a>`).join(''):'<p class="ic-empty">No letters yet. <a href="dashboard.html#letters">Write one</a></p>';
+    $('icTimeline').textContent=`Open ${p.short.split(' ')[0]} in the timeline`;
+  }
+  document.getElementById('icFacts').addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(b){select(b.dataset.go); centreOn(b.dataset.go);}});
+
+  // zoom / pan
+  let scale=1;
+  function apply(){ world.style.transform=`scale(${scale})`; sizer.style.width=(W*scale)+'px'; sizer.style.height=(H*scale)+'px'; $('zPct').textContent=Math.round(scale*100)+'%'; }
+  function setScale(s,keepCentre=true){
+    const cx=(stage.scrollLeft+stage.clientWidth/2)/scale, cy=(stage.scrollTop+stage.clientHeight/2)/scale;
+    scale=Math.max(.4,Math.min(1.6,s)); apply();
+    if(keepCentre){ stage.scrollLeft=cx*scale-stage.clientWidth/2; stage.scrollTop=cy*scale-stage.clientHeight/2; }
+  }
+  function fit(){ scale=Math.max(.4,Math.min(1,(stage.clientWidth-8)/W,(stage.clientHeight-8)/H)); apply(); stage.scrollLeft=(W*scale-stage.clientWidth)/2; stage.scrollTop=0; }
+  function centreOn(id){ const p=people[id]; stage.scrollTo({left:p.x*scale-stage.clientWidth/2,top:(top(p)+OV_CY)*scale-stage.clientHeight/2,behavior:'smooth'}); }
+  $('zIn').onclick=()=>setScale(scale+.1); $('zOut').onclick=()=>setScale(scale-.1); $('zFit').onclick=fit;
+  $('findMe').onclick=()=>{ if(scale<.8) setScale(.9,false); select('clara'); centreOn('clara'); };
+  let drag=null;
+  stage.addEventListener('pointerdown',e=>{ if(e.target.closest('.node')||e.button!==0) return; drag={x:e.clientX,y:e.clientY,l:stage.scrollLeft,t:stage.scrollTop}; stage.classList.add('dragging'); stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener('pointermove',e=>{ if(!drag) return; stage.scrollLeft=drag.l-(e.clientX-drag.x); stage.scrollTop=drag.t-(e.clientY-drag.y); });
+  const end=()=>{drag=null;stage.classList.remove('dragging')}; stage.addEventListener('pointerup',end); stage.addEventListener('pointercancel',end);
+
+  // find a relative
+  $('findRel').addEventListener('input',e=>{
+    const q=e.target.value.trim().toLowerCase(); let first=null;
+    Object.entries(people).forEach(([id,p])=>{
+      const hit=q && (p.n+' '+p.short+' '+(p.nee||'')+' '+p.b+' '+p.born).toLowerCase().includes(q);
+      nodes[id].classList.toggle('match',!!hit); nodes[id].classList.toggle('faded',!!q&&!hit);
+      if(hit&&!first) first=id;
+    });
+    if(!q) applyMode();
+    if(first){ select(first); centreOn(first); }
+  });
+
+  // view mode
+  let mode='all';
+  function applyMode(){
+    $('modeAll').setAttribute('aria-pressed',mode==='all'); $('modeDesc').setAttribute('aria-pressed',mode==='desc');
+    Object.entries(people).forEach(([id,p])=>nodes[id].classList.toggle('faded',mode==='desc'&&!p.desc));
+  }
+  $('modeAll').onclick=()=>{mode='all';$('findRel').value='';applyMode();};
+  $('modeDesc').onclick=()=>{mode='desc';$('findRel').value='';Object.values(nodes).forEach(n=>n.classList.remove('match'));applyMode();};
+
+  select('clara');
+  function init(){
+    if(window.innerWidth<700){ scale=.72; apply(); centreOn('clara'); stage.scrollTo({left:people.clara.x*scale-stage.clientWidth/2,top:(top(people.clara)-60)*scale}); }
+    else fit();
+  }
+  init();
+  let rt; window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{ if(window.innerWidth>=700) fit(); },150);});
+})();
+</script>
+<script>
+/* ===== profile menu (Settings / Help / Log out) ===== */
+(function(){
+  var b=document.querySelector('.pf-btn'), m=document.getElementById('pf-menu'); if(!b||!m) return;
+  function items(){return [].slice.call(m.querySelectorAll('.pf-item'));}
+  function open(focusFirst){ m.hidden=false; b.setAttribute('aria-expanded','true'); if(focusFirst){ var f=items()[0]; if(f) f.focus(); } }
+  function close(refocus){ m.hidden=true; b.setAttribute('aria-expanded','false'); if(refocus) b.focus(); }
+  b.addEventListener('click',function(e){ e.stopPropagation(); if(m.hidden) open(false); else close(false); });
+  b.addEventListener('keydown',function(e){ if(e.key==='ArrowDown'){ e.preventDefault(); open(true); } });
+  document.addEventListener('click',function(e){ if(!m.hidden && !m.contains(e.target) && !b.contains(e.target)) close(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !m.hidden){ close(true); } });
+  m.addEventListener('keydown',function(e){
+    var it=items(), i=it.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){ e.preventDefault(); it[(i+1)%it.length].focus(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); it[(i-1+it.length)%it.length].focus(); }
+    else if(e.key==='Home'){ e.preventDefault(); it[0].focus(); }
+    else if(e.key==='End'){ e.preventDefault(); it[it.length-1].focus(); }
+    else if(e.key==='Tab'){ close(false); }
+  });
+  /* inert items: Settings and Help do nothing */
+  m.querySelectorAll('button.pf-item').forEach(function(x){ x.addEventListener('click',function(){ close(true); }); });
+  if(location.hash==='#profile') open(false);
+})();
+</script>
+</body>
+</html>

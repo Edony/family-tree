@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Keepsake · Landing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Homemade+Apple&family=Reenie+Beanie&display=swap">
+<style>
+/* =====================================================================
+   KEEPSAKE — Concept II design foundation (shared by all four pages)
+   ===================================================================== */
+:root{
+  --paper:#F2E8D5;--paper-2:#E9DCC3;--paper-3:#DDC9A7;--kraft:#C49E6E;
+  --ink:#2B2019;--sepia:#6E4F37;--faded:#9A8167;--rule:#CFBB98;
+  --rust:#A44E2E;--rust-deep:#7E3820;--fountain:#2F4468;
+  --album:#2B221C;--album-2:#3A2E26;--chalk:#EFE5D3;
+  --film:#1D1611;--film-edge:#E39A4B;--sage:#8E9271;
+  --f-display:"IM Fell English","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-caps:"IM Fell English SC","IM Fell English",Georgia,serif;
+  --f-body:"Libre Caslon Text","Iowan Old Style",Georgia,serif;
+  --f-typed:"Courier Prime","Courier New",ui-monospace,monospace;
+  --f-hand:"Homemade Apple","Segoe Script","Bradley Hand",cursive;
+  --f-pencil:"Reenie Beanie","Segoe Print","Bradley Hand",cursive;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .16 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --gutter:max(16px,env(safe-area-inset-left,0px));
+  --gutter-r:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background-color:var(--paper);color:var(--ink);background-image:var(--grain),var(--fibre);font:400 17px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px dashed var(--rust);outline-offset:3px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.05;margin:0;text-wrap:balance;color:var(--ink)}
+p{margin:0}
+.caps{font-family:var(--f-caps);letter-spacing:.06em;text-transform:lowercase;font-size:1.05em}
+.label{font:400 12px/1.3 var(--f-typed);letter-spacing:.14em;text-transform:uppercase;color:var(--sepia)}
+.typed{font-family:var(--f-typed)}
+.hand{font-family:var(--f-hand);color:var(--fountain);font-weight:400;line-height:1.9}
+.pencil{font-family:var(--f-pencil);color:var(--sepia);font-size:1.35em;line-height:1.05}
+.ital{font-family:var(--f-display);font-style:italic}
+.sheet{background-color:var(--paper);background-image:var(--grain);box-shadow:0 1px 0 rgba(43,32,25,.06),0 14px 30px -18px rgba(43,32,25,.45);position:relative}
+.sheet.lined{background-image:var(--grain),repeating-linear-gradient(to bottom,transparent 0 33px,rgba(47,68,104,.16) 33px 34px);background-position:0 0,0 18px}
+.sheet.margin::before{content:"";position:absolute;top:0;bottom:0;left:54px;width:1px;background:rgba(164,78,46,.35)}
+.aged{background-color:var(--paper-2);background-image:var(--grain),var(--fibre)}
+.print{background:#F7F1E4;padding:10px 10px 12px;position:relative;box-shadow:0 1px 1px rgba(43,32,25,.12),0 10px 22px -12px rgba(43,32,25,.55)}
+.print img{width:100%;height:100%;object-fit:cover}
+.print figcaption,.print .cap{font-family:var(--f-pencil);font-size:21px;line-height:1.05;color:var(--sepia);padding-top:8px}
+.old{filter:sepia(.42) contrast(.94) saturate(.8) brightness(1.02)}
+.older{filter:sepia(.7) contrast(.9) saturate(.6) brightness(1.03)}
+.corners{position:relative}
+.corners::after{content:"";position:absolute;inset:-4px;pointer-events:none;--c:var(--album);
+  background:linear-gradient(135deg,var(--c) 0 50%,transparent 50%) top left/26px 26px no-repeat,linear-gradient(225deg,var(--c) 0 50%,transparent 50%) top right/26px 26px no-repeat,linear-gradient(45deg,var(--c) 0 50%,transparent 50%) bottom left/26px 26px no-repeat,linear-gradient(315deg,var(--c) 0 50%,transparent 50%) bottom right/26px 26px no-repeat;
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.25))}
+.corners.kraft::after{--c:#8C6A45}
+.corners.cream::after{--c:#E9DCC3}
+.tape{position:absolute;width:96px;height:28px;background:rgba(236,224,196,.72);box-shadow:0 1px 2px rgba(43,32,25,.15);z-index:2}
+.album{background-color:var(--album);color:var(--chalk);background-image:var(--grain),radial-gradient(120% 90% at 50% 40%,var(--album-2),var(--album) 70%)}
+.film{--h:12px;position:relative;background:var(--film);padding:calc(var(--h) + 16px) 0;overflow:hidden}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:var(--h);background:repeating-linear-gradient(90deg,transparent 0 9px,#EADCC4 9px 21px,transparent 21px 30px);border-radius:2px;opacity:.9}
+.film::before{top:8px}.film::after{bottom:8px}
+.film .frames{display:flex;gap:14px;width:max-content}
+.film .frame{position:relative;flex:none;height:210px;aspect-ratio:3/2;background:#000;overflow:hidden;border-radius:3px}
+.film .frame img{width:100%;height:100%;object-fit:cover;filter:sepia(.35) saturate(.85) contrast(.95)}
+@keyframes film-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.film.rolling .frames{animation:film-roll 90s linear infinite}
+.film.rolling:hover .frames{animation-play-state:paused}
+.envelope{position:relative;background-color:var(--paper-3);background-image:var(--grain),var(--fibre);box-shadow:0 12px 26px -16px rgba(43,32,25,.6)}
+.envelope.flap::before{content:"";position:absolute;inset:0 0 auto 0;height:55%;background:linear-gradient(to bottom right,transparent 49.6%,rgba(110,79,55,.25) 50%,transparent 50.6%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.6%,rgba(110,79,55,.25) 50%,transparent 50.6%) right/50% 100% no-repeat}
+.airmail{border:8px solid transparent;border-image:repeating-linear-gradient(135deg,var(--rust) 0 12px,var(--paper) 12px 24px,var(--fountain) 24px 36px,var(--paper) 36px 48px) 8}
+.stamp{--s:6px;display:inline-block;padding:9px;background:#F8F2E6;position:relative;
+  -webkit-mask:radial-gradient(circle at center,transparent 2.6px,#000 3px) -3px -3px/var(--s) var(--s) round,linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat;
+  mask:radial-gradient(circle at center,transparent 2.6px,#000 3px) -3px -3px/var(--s) var(--s) round,linear-gradient(#000 0 0) center/calc(100% - 10px) calc(100% - 10px) no-repeat;
+  filter:drop-shadow(0 2px 3px rgba(43,32,25,.25))}
+.stamp .face{border:1px solid rgba(43,32,25,.25);position:relative;overflow:hidden}
+.stamp .face img{width:100%;height:100%;object-fit:cover;filter:sepia(.5) saturate(.8)}
+.stamp .val{position:absolute;left:5px;bottom:3px;font:700 13px/1 var(--f-display);color:#F8F2E6;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.postmark{width:118px;height:118px;border-radius:50%;border:2px solid currentColor;color:rgba(126,56,32,.78);display:grid;place-items:center;text-align:center;position:relative;transform:rotate(-12deg);font:700 11px/1.25 var(--f-typed);letter-spacing:.1em;text-transform:uppercase;mix-blend-mode:multiply}
+.postmark::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px solid currentColor}
+.postmark .d{font-size:13px;letter-spacing:.06em}
+.recipe{position:relative;background-color:#F7F0E1;background-image:var(--grain),repeating-linear-gradient(to bottom,transparent 0 29px,rgba(47,68,104,.2) 29px 30px);background-position:0 0,0 74px;box-shadow:0 1px 1px rgba(43,32,25,.12),0 18px 30px -18px rgba(43,32,25,.55);padding:28px 32px 30px 40px}
+.recipe::before{content:"";position:absolute;left:0;right:0;top:66px;height:2px;background:rgba(164,78,46,.55)}
+.recipe .stain{position:absolute;width:150px;height:150px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 58%,rgba(150,95,40,.16) 61%,rgba(150,95,40,.05) 66%,transparent 70%)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:2px;font:400 15px/1 var(--f-typed);letter-spacing:.06em;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.btn-primary{background:var(--rust);color:#FBF3E6;box-shadow:0 2px 0 var(--rust-deep)}
+.btn-primary:hover{background:var(--rust-deep)}
+.btn-ghost{border-color:currentColor;color:var(--ink);background:transparent}
+.btn-ghost:hover{background:rgba(43,32,25,.06)}
+.link{font:400 14px/1 var(--f-typed);letter-spacing:.06em;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:3px}
+.review{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:2px;flex-wrap:wrap;max-width:calc(100vw - 28px);background:#F7F0E1;border:1px solid var(--rule);padding:6px 8px;box-shadow:0 10px 24px -12px rgba(43,32,25,.55);font:400 12px/1 var(--f-typed);letter-spacing:.04em}
+.review b{font:italic 400 14px/1 var(--f-display);letter-spacing:0;padding:0 10px 0 6px;color:var(--rust-deep)}
+.review a{text-decoration:none;padding:7px 9px;color:var(--sepia)}
+.review a:hover{color:var(--ink)}
+.review a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+.review .sep{width:1px;height:18px;background:var(--rule);margin:0 4px}
+@media (max-width:560px){.review b{display:none}.review a{padding:7px 6px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   LANDING — page-specific
+   ===================================================================== */
+.wrap{max-width:1280px;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter-r)}
+@media (min-width:760px){.wrap{padding-left:max(40px,env(safe-area-inset-left,0px));padding-right:max(40px,env(safe-area-inset-right,0px))}}
+section{position:relative}
+
+/* torn paper edges between grounds */
+.tear-top::before,.tear-bottom::after{content:"";position:absolute;left:0;right:0;height:16px;z-index:3;pointer-events:none;background-color:var(--paper);background-image:var(--grain)}
+.tear-top::before{background-color:var(--tear-top,var(--paper))}
+.tear-bottom::after{background-color:var(--tear-bot,var(--paper))}
+.tear-top::before{top:-1px;-webkit-mask:radial-gradient(10px 8px at 50% 0,#000 97%,transparent) 0 0/19px 16px repeat-x,radial-gradient(7px 6px at 50% 0,#000 97%,transparent) 7px 0/13px 12px repeat-x;mask:radial-gradient(10px 8px at 50% 0,#000 97%,transparent) 0 0/19px 16px repeat-x,radial-gradient(7px 6px at 50% 0,#000 97%,transparent) 7px 0/13px 12px repeat-x}
+.tear-bottom::after{bottom:-1px;-webkit-mask:radial-gradient(10px 8px at 50% 100%,#000 97%,transparent) 0 100%/19px 16px repeat-x,radial-gradient(7px 6px at 50% 100%,#000 97%,transparent) 7px 100%/13px 12px repeat-x;mask:radial-gradient(10px 8px at 50% 100%,#000 97%,transparent) 0 100%/19px 16px repeat-x,radial-gradient(7px 6px at 50% 100%,#000 97%,transparent) 7px 100%/13px 12px repeat-x}
+
+/* 1 · masthead (letterhead) */
+.mast{padding-block:22px 0}
+.mast-row{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand svg{width:40px;height:40px;color:var(--rust-deep);flex:none}
+.brand .nm{font:400 28px/1 var(--f-display);letter-spacing:.01em;white-space:nowrap}
+.brand .est{display:block;font:400 10.5px/1 var(--f-typed);letter-spacing:.2em;text-transform:uppercase;color:var(--faded);margin-top:6px}
+.nav{display:flex;gap:28px;font:400 14px/1 var(--f-typed);letter-spacing:.05em}
+.nav a{text-decoration:none;color:var(--sepia);padding-block:6px;border-bottom:1px solid transparent}
+.nav a:hover{color:var(--ink);border-bottom-color:currentColor}
+.mast-cta{display:flex;align-items:center;gap:20px}
+.mast-cta .btn{min-height:42px;padding:0 18px;font-size:14px}
+.mast-cta .login{font:400 14px/1 var(--f-typed);text-decoration:none;color:var(--ink)}
+.mast .rule-double{height:5px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);margin-top:20px}
+@media (max-width:980px){.nav{display:none}}
+@media (max-width:520px){.brand .est{display:none}.brand .nm{font-size:23px}.mast-cta .login{display:none}.mast-cta .btn{padding:0 14px;font-size:13px}}
+
+/* 2 · hero */
+.hero{padding-block:64px 200px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;align-items:center}
+@media (min-width:1000px){.hero-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:48px}}
+.hero h1{font-size:clamp(46px,6.3vw,94px);line-height:.98;letter-spacing:-.012em;margin:0 0 26px}
+.hero h1 em{font-style:italic;color:var(--rust-deep)}
+.hero .lede{font-size:19px;line-height:1.65;max-width:44ch;color:#3E2F24}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.hero .promise{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:30px;font:400 13px/1.4 var(--f-typed);letter-spacing:.04em;color:var(--sepia)}
+.hero .promise span::before{content:"✓";margin-right:7px;color:var(--rust)}
+
+.desk{position:relative;width:100%;max-width:620px;justify-self:center;aspect-ratio:620/700}
+.desk > *{position:absolute}
+.desk .env{left:-6%;bottom:-9%;width:58%;aspect-ratio:16/10;transform:rotate(-7deg);z-index:3;padding:5% 6%}
+.desk .env .addr{position:absolute;left:10%;bottom:16%;font:400 clamp(12px,1.25vw,16px)/2 var(--f-hand);color:var(--fountain)}
+.desk .env .stamp{position:absolute;right:7%;top:9%;width:20%}
+.desk .env .stamp .face{aspect-ratio:4/5}
+.desk .env .postmark{right:21%;top:4%;width:30%;height:auto;aspect-ratio:1;position:absolute;font-size:clamp(7px,.75vw,10px)}
+.desk .letter{right:0;top:0;width:70%;min-height:80%;transform:rotate(2.4deg);z-index:2;padding:9% 7% 8% 15%;
+  --lh:clamp(26px,2.4vw,34px);
+  background-image:var(--grain),repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 1px),rgba(47,68,104,.17) calc(var(--lh) - 1px) var(--lh));background-position:0 0,0 calc(var(--lh) * .55)}
+.desk .letter.margin::before{left:11%}
+.desk .letter .hand{font-size:clamp(12px,1.2vw,16.5px);line-height:var(--lh)}
+.desk .letter .when{text-align:right;margin-bottom:calc(var(--lh) * .5)}
+.desk .letter p+p{margin-top:calc(var(--lh) * .5)}
+.desk .letter .sig{font-size:clamp(18px,1.9vw,26px)}
+.desk .p-orchard{left:0;top:2%;width:44%;transform:rotate(-5deg);z-index:3}
+.desk .p-orchard .ph{aspect-ratio:4/3;overflow:hidden}
+.desk .p-orchard .tape{left:36%;top:-12px;transform:rotate(-4deg)}
+.desk .p-peggy{right:-2%;bottom:8%;width:23%;transform:rotate(7deg);z-index:4;padding:7px 7px 9px}
+.desk .p-peggy .ph{aspect-ratio:4/5;overflow:hidden}
+.desk .p-peggy .cap{font-size:clamp(15px,1.4vw,20px);text-align:center;padding-top:4px}
+.desk .sprig{left:44%;bottom:-2%;width:30%;z-index:0;transform:rotate(14deg);opacity:.9}
+.print .ph{background:#d8ccb7}
+
+/* 3 · film strip, sits across the hero/album boundary */
+.film-clip{overflow-x:clip;overflow-y:visible;margin-top:-140px;position:relative;z-index:6;padding-block:24px}
+.film-clip .film{transform:rotate(-1.6deg);margin-inline:-60px;box-shadow:0 22px 40px -22px rgba(20,12,6,.7)}
+.film .frame{height:clamp(130px,15vw,210px)}
+.film .edge{position:absolute;left:6px;font:700 10px/1 var(--f-typed);letter-spacing:.12em;color:var(--film-edge);opacity:.85;white-space:nowrap}
+.film .edge.top{top:-19px}
+.film .edge.bot{bottom:-19px}
+.film .frame-wrap{position:relative;flex:none}
+.film .dt{position:absolute;right:8px;bottom:6px;font:700 11px/1 var(--f-typed);letter-spacing:.08em;color:#F4B26B;text-shadow:0 0 6px rgba(255,140,40,.55)}
+
+/* 4 · the album (timeline): a book whose pages turn */
+.album-sec{background-color:#B99668;background-image:var(--grain),var(--fibre);margin-top:-118px;padding-block:190px 120px}
+.album-sec .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:center}
+@media (min-width:1000px){.album-sec .grid{grid-template-columns:minmax(0,.55fr) minmax(0,1.6fr);gap:56px}}
+.sec-h{font-size:clamp(38px,4.4vw,62px);line-height:1.02;margin:0 0 18px}
+.sec-h em{font-style:italic}
+.album-sec p.copy{color:#2E2219;font-size:17.5px;max-width:30ch;margin-bottom:26px}
+
+.book-area{position:relative;min-width:0}
+.book-tabs{display:flex;gap:6px;padding-left:5%;position:relative;z-index:0;flex-wrap:wrap}
+.book-tabs button{appearance:none;border:0;cursor:pointer;padding:8px 14px 14px;margin-bottom:-7px;background-color:var(--paper-3);background-image:var(--grain);
+  font:700 12px/1 var(--f-typed);letter-spacing:.06em;color:var(--sepia);border-radius:4px 4px 0 0;box-shadow:inset 0 -7px 8px -6px rgba(0,0,0,.28);transition:transform .25s ease,background-color .25s ease}
+.book-tabs button:hover{transform:translateY(-2px)}
+.book-tabs button[aria-pressed="true"]{background-color:#F3E7D0;color:var(--ink);transform:translateY(-5px)}
+.book-vp{position:relative;z-index:1;outline:none}
+.book-vp:focus-visible{outline:2px dashed var(--rust-deep);outline-offset:8px}
+.book{position:relative;width:100%;aspect-ratio:1.55;perspective:2600px;cursor:pointer;
+  border-radius:3px 4px 4px 3px;box-shadow:0 2px 0 #17110d,0 3px 0 #2a2019,0 34px 54px -26px rgba(20,12,6,.8)}
+.book .pg{position:absolute;top:0;bottom:0;width:50%;overflow:hidden}
+.book .pg-l{border-radius:3px 0 0 3px;box-shadow:inset -34px 0 40px -26px rgba(0,0,0,.75)}
+.book .pg-r{border-radius:0 3px 3px 0;box-shadow:inset 34px 0 40px -26px rgba(0,0,0,.75)}
+.book .base-l{left:0} .book .base-r{left:50%}
+.leaf{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:left center;transform-style:preserve-3d;
+  transition:transform .95s cubic-bezier(.645,.045,.355,1)}
+.leaf.flipped{transform:rotateY(-180deg)}
+.leaf .pg{width:100%;left:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.leaf .pg-l{transform:rotateY(180deg)}
+.book .pg::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;z-index:8}
+.leaf .pg-r::after{background:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.15) 55%,rgba(255,240,220,.06))}
+.leaf .pg-l::after{background:linear-gradient(270deg,rgba(0,0,0,.6),rgba(0,0,0,.15) 55%,rgba(255,240,220,.06))}
+.leaf.turning .pg::after{animation:page-shade .95s ease-in-out}
+@keyframes page-shade{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+.book .spine{position:absolute;top:0;bottom:0;left:50%;width:26px;transform:translateX(-50%);z-index:40;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 44%,rgba(255,255,255,.06) 50%,rgba(0,0,0,.3) 56%,transparent)}
+.book .pg > figure{position:absolute;margin:0}
+.book .print{padding:7px 7px 9px;background:#F4EDDD}
+.book .ph{overflow:hidden}
+.book .cap{position:absolute;font:400 clamp(15px,1.45vw,21px)/1.05 var(--f-pencil);color:var(--chalk);opacity:.93;max-width:44%}
+.book .folio{position:absolute;bottom:3.5%;font:400 11px/1 var(--f-typed);letter-spacing:.14em;color:#9C8A74}
+.book .pg-l .folio{left:8%} .book .pg-r .folio{right:8%}
+.book .curl{position:absolute;right:0;bottom:0;width:30px;height:30px;z-index:9;transition:width .25s ease,height .25s ease;
+  background:linear-gradient(315deg,#B99668 0 50%,#E9DCC3 50% 53%,#CDB894 62%,#A8946F 100%);box-shadow:-3px -3px 6px -2px rgba(0,0,0,.45)}
+.book:hover .leaf:not(.flipped) .curl{width:42px;height:42px}
+.book-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px}
+.book-nav button{appearance:none;width:42px;height:42px;border:1px solid rgba(43,32,25,.45);background:transparent;color:var(--ink);font:400 22px/1 var(--f-display);cursor:pointer;border-radius:2px}
+.book-nav button:hover:not(:disabled){background:rgba(43,32,25,.08)}
+.book-nav button:disabled{opacity:.3;cursor:default}
+.book-nav .where{font:400 13px/1.3 var(--f-typed);letter-spacing:.08em;color:#3E2F24;text-align:center}
+.book-nav .where .pencil{display:block;font-size:20px;color:#4A3424;letter-spacing:0;margin-top:2px}
+.book.instant .leaf,.book.instant{transition:none!important}
+@media (max-width:760px){
+  .book-vp{overflow:hidden}
+  .book{width:200%;transition:transform .95s cubic-bezier(.645,.045,.355,1)}
+  .book.on-right{transform:translateX(-50%)}
+  .book .cap{font-size:18px;max-width:46%}
+  .book-tabs button{padding:7px 10px 13px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){.leaf,.book{transition:none!important}.leaf.turning .pg::after{animation:none}}
+
+/* 5 · recipe (traditions) */
+.recipe-sec{padding-block:150px 210px;overflow-x:clip}
+.recipe-sec .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:72px;align-items:center}
+@media (min-width:1000px){.recipe-sec .grid{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:80px}}
+.card-wrap{position:relative;max-width:600px;justify-self:center;width:100%;padding-top:30px}
+.recipe{transform:rotate(-1.6deg);padding:24px clamp(18px,3vw,34px) 30px clamp(22px,3.4vw,44px);min-height:520px}
+.recipe .r-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-height:42px}
+.recipe .r-title{font:400 clamp(15px,1.55vw,21px)/1.5 var(--f-hand);white-space:nowrap;color:var(--fountain);margin-top:-4px}
+.recipe .r-src{position:absolute;right:26px;bottom:18px;font:400 10.5px/1.4 var(--f-typed);letter-spacing:.1em;text-transform:uppercase;color:var(--faded);text-align:right;white-space:nowrap}
+.recipe .r-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.78fr);gap:8px 22px;margin-top:20px}
+.recipe ul,.recipe ol{list-style:none;margin:0;padding:0}
+.recipe li,.recipe .serves{font:400 clamp(12px,1.12vw,14.5px)/30px var(--f-hand);color:var(--fountain);white-space:nowrap}
+.recipe .serves{color:var(--rust-deep)}
+.recipe .method{grid-column:1/-1;margin-top:0}
+.recipe .method li{white-space:normal}
+.recipe .note{font:400 clamp(19px,1.9vw,25px)/1.02 var(--f-pencil);color:#5C4433;transform:rotate(-5deg);align-self:start;margin-top:40px;padding:6px 4px;border-left:2px solid rgba(92,68,51,.25);padding-left:12px}
+.recipe .stain.s1{right:-46px;bottom:40px}
+.recipe .stain.s2{left:30%;top:-30px;width:90px;height:90px;opacity:.6}
+.recipe .blot{position:absolute;left:58%;top:150px;width:26px;height:18px;border-radius:50%;background:rgba(47,68,104,.18);filter:blur(1px);transform:rotate(20deg)}
+.card-wrap .p-ada{position:absolute;right:-46px;top:-96px;width:clamp(110px,15vw,158px);transform:rotate(6deg);z-index:4;padding:7px 7px 9px}
+.card-wrap .p-ada .ph{aspect-ratio:4/5;overflow:hidden}
+.card-wrap .p-ada .cap{text-align:center;font-size:19px;padding-top:4px}
+.card-wrap .p-ada .tape{left:22%;top:-12px;width:80px;transform:rotate(-8deg)}
+.card-wrap .lucy{position:absolute;left:-34px;bottom:-128px;width:clamp(140px,17vw,190px);transform:rotate(-6deg);z-index:4;padding:7px 7px 9px}
+.card-wrap .lucy .ph{aspect-ratio:1;overflow:hidden}
+.card-wrap .lucy .cap{font-size:19px;padding-top:4px}
+.recipe-sec .copy{font-size:17.5px;max-width:38ch;color:#3E2F24}
+.recipe-sec .copy+.copy{margin-top:16px}
+.handed{margin-top:34px}
+.handed .label{margin-bottom:18px}
+.chain{display:flex;align-items:flex-start;gap:0}
+.chain .who{display:grid;justify-items:center;gap:8px;text-align:center;width:112px}
+.chain .ov{width:64px;height:80px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--rule)}
+.chain .ov img{width:100%;height:100%;object-fit:cover}
+.chain .nm{font:400 18px/1.1 var(--f-display)}
+.chain .yr{font:400 11px/1 var(--f-typed);letter-spacing:.12em;color:var(--faded)}
+.chain .ln{flex:1;max-width:70px;height:1px;margin-top:40px;background:repeating-linear-gradient(90deg,var(--sepia) 0 4px,transparent 4px 8px);opacity:.6}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.kinds span{font:400 13px/1 var(--f-typed);letter-spacing:.04em;padding:8px 12px;border:1px solid var(--rule);color:var(--sepia);background:rgba(255,250,240,.35)}
+
+/* 6 · letters for later (dark desk) */
+.letters-sec{background-color:#2C231C;background-image:var(--grain),radial-gradient(70% 80% at 28% 40%,#4A3828,transparent 70%),radial-gradient(60% 60% at 90% 90%,#3A2C21,transparent 70%);color:var(--chalk);padding-block:170px 130px}
+.letters-sec .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:72px;align-items:center}
+@media (min-width:1000px){.letters-sec .grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:72px}}
+.letters-sec h2{color:#F3E9D7}
+.letters-sec .label{color:#C9AE8B}
+.letters-sec .copy{color:#DCCDB6;font-size:17.5px;max-width:44ch}
+.letters-sec .copy+.copy{margin-top:16px}
+.letters-sec .link{color:#F3E9D7}
+
+.open-env{position:relative;width:100%;max-width:560px;aspect-ratio:560/520;justify-self:center}
+.open-env > *{position:absolute;left:0;right:0}
+.env-back{bottom:0;height:57.7%;background-color:#9E7A50;background-image:var(--grain),var(--fibre)}
+.env-flap{bottom:57.7%;height:28%;background-color:#A88458;background-image:var(--grain);clip-path:polygon(0 100%,50% 0,100% 100%)}
+.env-letter{left:9%;right:9%;top:6%;height:76%;transform:rotate(-2.5deg);padding:7% 8% 0 11%;
+  --lh:clamp(24px,2.3vw,32px);
+  background-color:#F6EEDD;background-image:var(--grain),repeating-linear-gradient(to bottom,transparent 0 calc(var(--lh) - 1px),rgba(47,68,104,.17) calc(var(--lh) - 1px) var(--lh));background-position:0 0,0 calc(var(--lh) * .4);
+  box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.env-letter .hand{font-size:clamp(11.5px,1.15vw,15.5px);line-height:var(--lh)}
+.env-letter .when{text-align:right}
+.env-front{bottom:0;height:57.7%;background-color:#C6A06E;background-image:var(--grain),var(--fibre),
+   linear-gradient(to top right,transparent 49.6%,rgba(80,55,30,.2) 50%,transparent 50.5%),linear-gradient(to top left,transparent 49.6%,rgba(80,55,30,.2) 50%,transparent 50.5%);
+   background-size:auto,auto,50% 100%,50% 100%;background-position:0 0,0 0,left bottom,right bottom;background-repeat:repeat,repeat,no-repeat,no-repeat;
+   clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%);filter:drop-shadow(0 -2px 3px rgba(0,0,0,.2))}
+.open-env .addr{left:8%;right:auto;bottom:7%;font:400 clamp(13px,1.45vw,19px)/1.9 var(--f-hand);color:var(--fountain);z-index:3}
+.open-env .stamp{left:auto;right:6%;bottom:31%;width:15%;z-index:3}
+.open-env .stamp .face{aspect-ratio:4/5}
+.open-env .postmark{left:auto;right:17%;bottom:24%;width:22%;height:auto;aspect-ratio:1;z-index:4;font-size:clamp(7px,.72vw,9.5px);color:rgba(150,62,32,.85)}
+.open-env .wax{position:absolute;left:50%;right:auto;top:68.8%;width:clamp(78px,9.5vw,112px);height:clamp(78px,9.5vw,112px);transform:translate(-50%,-50%) rotate(-11deg);z-index:5}
+.open-env .stamp,.open-env .postmark,.open-env .addr{position:absolute}
+
+.sealed-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:110px}
+@media (max-width:900px){.sealed-row{grid-template-columns:minmax(0,1fr);max-width:420px;margin-inline:auto;gap:34px}}
+.sealed{aspect-ratio:16/10;padding:20px 22px;color:var(--ink);display:grid;align-content:end}
+.sealed:nth-child(1){transform:rotate(-2.4deg)}
+.sealed:nth-child(2){transform:rotate(1.6deg);background-color:#E8DCC6}
+.sealed:nth-child(3){transform:rotate(-1deg);background-color:#F1E8D8}
+.sealed .to{font:400 clamp(13px,1.3vw,17px)/1.8 var(--f-hand);color:var(--fountain)}
+.sealed .opens{margin-top:12px;font:700 11px/1.3 var(--f-typed);letter-spacing:.12em;text-transform:uppercase;color:var(--rust-deep)}
+.sealed .stamp{position:absolute;right:16px;top:14px;width:58px}
+.sealed .stamp .face{aspect-ratio:4/5}
+.sealed .pm{position:absolute;right:62px;top:14px;width:76px;height:76px;font-size:7.5px;color:rgba(126,56,32,.7)}
+.sealed .who{position:absolute;left:22px;top:18px;font:400 11px/1.4 var(--f-typed);letter-spacing:.1em;text-transform:uppercase;color:var(--faded)}
+
+/* 7 · the tree (family record page) */
+.tree-sec{background-color:var(--paper-2);background-image:var(--grain),var(--fibre);padding-block:150px 130px;--tear-top:#2C231C}
+.tree-sec .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;align-items:center}
+@media (min-width:1000px){.tree-sec .grid{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:64px}}
+.tree-sec .copy{font-size:17.5px;max-width:40ch;color:#3E2F24}
+.record-scroll{overflow-x:auto;padding:12px}
+.record{min-width:600px;background-color:#F4EBD8;background-image:var(--grain),var(--fibre);padding:clamp(26px,3vw,44px);transform:rotate(.6deg);
+  box-shadow:inset 0 0 70px rgba(150,110,60,.25),0 1px 1px rgba(43,32,25,.12),0 24px 40px -24px rgba(43,32,25,.6)}
+.record .frame{border:1px solid rgba(110,79,55,.55);outline:1px solid rgba(110,79,55,.35);outline-offset:-7px;padding:28px 22px 22px}
+.record .r-title{text-align:center}
+.record .r-title .t{font:400 clamp(32px,3.2vw,44px)/1 var(--f-caps);letter-spacing:.04em;color:var(--ink)}
+.record .r-title .s{font:italic 400 18px/1.4 var(--f-display);color:var(--sepia);margin-top:6px}
+.record .orn{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--sepia);margin:12px auto 0;max-width:340px}
+.record .orn::before,.record .orn::after{content:"";flex:1;height:1px;background:currentColor;opacity:.5}
+.record svg{display:block;width:100%;height:auto;margin-top:10px}
+.record .orn svg{width:38px;margin:0;flex:none}
+
+/* 8 · how it begins */
+.how{padding-block:140px 120px}
+.how-head{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:end;margin-bottom:64px;max-width:760px}
+
+.how-head .copy{font-size:17.5px;color:#3E2F24;max-width:44ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+@media (max-width:900px){.cards{grid-template-columns:minmax(0,1fr);max-width:440px;margin-inline:auto;gap:56px}}
+.icard{position:relative;background-color:#FBF6EC;background-image:var(--grain),repeating-linear-gradient(to bottom,transparent 0 27px,rgba(47,68,104,.13) 27px 28px);background-position:0 0,0 90px;
+  padding:26px 26px 30px;min-height:300px;box-shadow:0 1px 1px rgba(43,32,25,.12),0 14px 26px -16px rgba(43,32,25,.5)}
+.icard::before{content:"";position:absolute;left:0;right:0;top:82px;height:2px;background:rgba(164,78,46,.5)}
+.icard:nth-child(1){transform:rotate(-1.4deg)} .icard:nth-child(2){transform:rotate(1deg);margin-top:30px} .icard:nth-child(3){transform:rotate(-.6deg)}
+.icard .tape{top:-13px;left:calc(50% - 48px);transform:rotate(-3deg)}
+.icard .no{font:italic 400 44px/1 var(--f-display);color:var(--rust-deep)}
+.icard .no small{font:400 12px/1 var(--f-typed);letter-spacing:.14em;color:var(--faded);font-style:normal;margin-left:10px;vertical-align:middle}
+.icard h3{font:700 17px/28px var(--f-typed);letter-spacing:.02em;margin-top:28px}
+.icard p{font:400 15px/28px var(--f-typed);color:#3E2F24;margin-top:0}
+.icard .eg{margin-top:20px;display:flex;align-items:center;gap:14px}
+.icard .eg .hand{font-size:15px;line-height:1.6}
+.icard .mini{width:86px;padding:5px 5px 7px;transform:rotate(-4deg);flex:none}
+.icard .mini .ph{aspect-ratio:1;overflow:hidden}
+.icard .mini-env{width:120px;aspect-ratio:16/10;flex:none;transform:rotate(3deg);display:grid;place-items:center}
+.icard .mini-env .wax{width:50px;height:50px;transform:rotate(9deg)}
+
+.wax{display:block;overflow:visible}
+.wax-letter{font:italic 400 72px/1 var(--f-display);text-anchor:middle;dominant-baseline:central;fill:#A12E24;filter:url(#wax-emboss)}
+
+/* 9 · closing + postcard footer */
+.closing{padding-block:60px 170px}
+.closing-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:56px;align-items:center}
+@media (min-width:1000px){.closing-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:72px}}
+.big-print{position:relative;transform:rotate(-1.2deg);padding:14px 14px 18px;max-width:820px}
+.big-print .ph{aspect-ratio:3/2;overflow:hidden}
+.big-print .tape.t1{left:-24px;top:16px;transform:rotate(-38deg)}
+.big-print .tape.t2{right:-24px;top:16px;transform:rotate(38deg)}
+.big-print .love{position:absolute;right:-4%;bottom:-11%;font:400 clamp(24px,3.2vw,44px)/1.5 var(--f-hand);color:var(--fountain);transform:rotate(-6deg);background:rgba(242,232,213,.0);text-shadow:0 0 1px rgba(242,232,213,.8)}
+.closing h2{font-size:clamp(40px,4.8vw,66px);line-height:1}
+.closing h2 em{font-style:italic;color:var(--rust-deep)}
+.closing .copy{font-size:17.5px;color:#3E2F24;margin:22px 0 32px;max-width:36ch}
+
+.post-sec{position:relative;background-color:#B99668;background-image:var(--grain),var(--fibre);padding-block:110px 120px}
+.postcard{max-width:1040px;margin:0 auto;background-color:#F5EDDD;background-image:var(--grain),var(--fibre);padding:clamp(22px,3.6vw,46px);box-shadow:0 2px 2px rgba(43,32,25,.15),0 30px 50px -28px rgba(43,32,25,.7);transform:rotate(-.5deg)}
+.postcard .pc-top{display:flex;justify-content:center;font:700 13px/1 var(--f-typed);letter-spacing:.6em;color:var(--sepia);padding-bottom:22px}
+.postcard .pc-grid{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:clamp(20px,3.6vw,44px)}
+@media (max-width:760px){.postcard .pc-grid{grid-template-columns:minmax(0,1fr)}.postcard .pc-div{display:none}}
+.postcard .pc-div{background:var(--rule)}
+.pc-msg .brand .nm{font-size:26px}
+.pc-msg p{font-size:15.5px;color:#3E2F24;margin-top:18px;max-width:40ch}
+.pc-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;font:400 13px/1 var(--f-typed);letter-spacing:.05em}
+.pc-links a{text-decoration:none;color:var(--sepia);border-bottom:1px solid transparent;padding-bottom:3px}
+.pc-links a:hover{border-bottom-color:currentColor;color:var(--ink)}
+.pc-fine{margin-top:26px;font:400 11.5px/1.5 var(--f-typed);color:var(--faded);letter-spacing:.04em}
+.pc-addr{position:relative;min-height:260px}
+.pc-addr .box{position:absolute;right:0;top:0;width:112px;height:132px;border:1.5px dashed var(--rule);display:grid;place-items:center}
+.pc-addr .box .stamp{width:88px;transform:rotate(3deg)}
+.pc-addr .box .stamp .face{aspect-ratio:4/5}
+.pc-addr .lines{padding-top:150px;display:grid}
+.pc-addr .lines span{display:block;border-bottom:1px solid var(--rule);min-height:44px;font:400 clamp(14px,1.4vw,17px)/44px var(--f-hand);color:var(--fountain);white-space:nowrap;overflow:hidden}
+.pc-addr .pm{position:absolute;right:86px;top:30px;width:96px;height:96px;font-size:8.5px}
+
+/* small screens: composition tweaks */
+@media (max-width:999px){
+  .hero{padding-block:44px 150px}
+  .desk{max-width:520px}
+  .card-wrap .lucy{left:-6px}
+  .recipe-sec{padding-block:120px 150px}
+}
+@media (max-width:640px){
+  .desk{aspect-ratio:620/620}
+  .desk .env{display:none}
+  .desk .letter{min-height:92%}
+  .card-wrap .p-ada{right:-4px;top:-84px;width:104px}
+  .card-wrap .lucy{left:-4px}
+  .card-wrap{margin-bottom:130px}
+  .desk .p-peggy{display:none}
+  .hero{padding-block:40px 220px}
+  .recipe .r-title{white-space:normal;padding-right:84px}
+}
+@media (max-width:560px){
+  .mast-cta .long{display:none}
+  .recipe{min-height:0}
+  .recipe .r-body{grid-template-columns:minmax(0,1fr)}
+  .recipe .note{margin-top:4px;transform:rotate(-3deg)}
+  .recipe .r-src{display:none}
+  .chain .who{width:88px}
+  .big-print .love{right:2%;bottom:-16%}
+  .pc-addr .pm{right:70px}
+}
+
+/* review bar: bottom centre, clear of the viewer's own corner controls */
+.review{left:50% !important;right:auto !important;transform:translateX(-50%) !important;bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;max-width:calc(100vw - 32px) !important}
+</style>
+</head>
+<body>
+<svg class="wax-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- irregular poured-wax edge -->
+    <filter id="wax-pour" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="11" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!-- glossy, rounded wax surface lit from the top left -->
+    <filter id="wax-gloss" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="h"/>
+      <feSpecularLighting in="h" surfaceScale="6" specularConstant="1.05" specularExponent="26" lighting-color="#FFE3CF" result="spec">
+        <fePointLight x="40" y="10" z="140"/>
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+      <feDiffuseLighting in="h" surfaceScale="4" diffuseConstant="1.15" lighting-color="#fff" result="diff">
+        <feDistantLight azimuth="225" elevation="52"/>
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.05" k2="0" k3="0" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in" result="litIn"/>
+      <feComposite in="litIn" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0"/>
+    </filter>
+    <!-- the pressed (recessed) face of the seal -->
+    <filter id="wax-press" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="-5" diffuseConstant="1.1" lighting-color="#fff" result="diff">
+        <feDistantLight azimuth="225" elevation="48"/>
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.1" k2="0" k3="0" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in"/>
+    </filter>
+    <!-- raised letter / emblem inside the recess -->
+    <filter id="wax-emboss" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="h"/>
+      <feSpecularLighting in="h" surfaceScale="3" specularConstant=".9" specularExponent="18" lighting-color="#FFD9C2" result="spec">
+        <fePointLight x="40" y="10" z="120"/>
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+      <feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1.2" lighting-color="#fff" result="diff">
+        <feDistantLight azimuth="225" elevation="50"/>
+      </feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.15" k2="0" k3="0" k4="0" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in" result="litIn"/>
+      <feComposite in="litIn" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".5" k4="0"/>
+    </filter>
+    <filter id="wax-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <radialGradient id="wax-fill" cx="42%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#B4372C"/>
+      <stop offset=".55" stop-color="#93231C"/>
+      <stop offset="1" stop-color="#6E1813"/>
+    </radialGradient>
+    <radialGradient id="wax-face" cx="50%" cy="50%" r="55%">
+      <stop offset="0" stop-color="#8E211A"/>
+      <stop offset="1" stop-color="#7A1B15"/>
+    </radialGradient>
+
+    <symbol id="wax-body" viewBox="0 0 200 200" overflow="visible">
+      <!-- contact shadow on the paper -->
+      <ellipse cx="104" cy="110" rx="80" ry="76" fill="rgba(60,25,10,.45)" filter="url(#wax-shadow)"/>
+      <!-- poured wax with drips -->
+      <g filter="url(#wax-gloss)">
+        <g filter="url(#wax-pour)" fill="url(#wax-fill)">
+          <circle cx="100" cy="100" r="76"/>
+          <ellipse class="drip" cx="156" cy="134" rx="24" ry="15" transform="rotate(28 156 134)"/>
+          <ellipse class="drip" cx="54" cy="158" rx="15" ry="10" transform="rotate(-35 54 158)"/>
+          <circle class="drip" cx="166" cy="70" r="9"/>
+        </g>
+      </g>
+      <!-- pressed face: recessed disc with a beaded border -->
+      <g filter="url(#wax-press)">
+        <circle cx="100" cy="100" r="54" fill="url(#wax-face)"/>
+      </g>
+      <g filter="url(#wax-emboss)" fill="#86201A">
+        <circle cx="100" cy="100" r="47" fill="none" stroke="#86201A" stroke-width="2.4"/>
+        <circle cx="100" cy="100" r="50.5" fill="none" stroke="#86201A" stroke-width="1.6" stroke-dasharray="1.6 4.2"/>
+        <path d="M100 141c-3-5-7-6-12-6 4 4 8 6 12 6zm0 0c3-5 7-6 12-6-4 4-8 6-12 6z"/>
+        <path d="M100 59c-3 5-7 6-12 6 4-4 8-6 12-6zm0 0c3 5 7 6 12 6-4-4-8-6-12-6z"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1 · Masthead -->
+<header class="mast wrap">
+  <div class="mast-row">
+    <a class="brand" href="landing.html" aria-label="Family Tree home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M20 31.5V14.5M20 22.5l-6.2-5M20 19l5.4-5.2M20 26l5.6-3.4M13.8 17.5l-2.4-3.6M25.4 13.8l1-4M17 31.5h6" stroke="currentColor" stroke-width="1.25" fill="none" stroke-linecap="round"/><circle cx="11.2" cy="13.4" r="1.6" fill="currentColor"/><circle cx="26.6" cy="9.4" r="1.6" fill="currentColor"/><circle cx="20" cy="13.4" r="1.6" fill="currentColor"/><circle cx="26" cy="22.4" r="1.4" fill="currentColor"/></svg>
+      <span><span class="nm">Family Tree</span><span class="est">Letters · photographs · recipes</span></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#tree">The Tree</a>
+      <a href="#album">The Album</a>
+      <a href="#traditions">Traditions</a>
+    </nav>
+    <div class="mast-cta">
+      <a class="login" href="dashboard.html">Log in</a>
+      <a class="btn btn-primary" href="dashboard.html">Start<span class="long">&nbsp;your family tree</span></a>
+    </div>
+  </div>
+  <div class="rule-double"></div>
+</header>
+
+<main>
+<!-- 2 · Hero -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Some things are too precious to leave in a <em>shoebox.</em></h1>
+      <p class="lede">Letters, photographs and recipes, kept together for the children who will want them one day.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="dashboard.html">Start your family tree</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+    </div>
+
+    <div class="desk" aria-label="A letter from Peggy Bennett, with an envelope and two old photographs">
+      <div class="envelope flap env" aria-hidden="true">
+        <span class="stamp"><span class="face" style="display:block"><img src="../assets/photos/garden-run.jpg" alt=""><span class="val">2½d</span></span></span>
+        <span class="postmark"><span>Canterbury<br><span class="d">12 MAR 2009</span><br>Kent</span></span>
+        <span class="addr">To my great-grandchildren,<br>to be kept with the photographs</span>
+      </div>
+
+      <article class="sheet letter margin">
+        <div class="hand">
+          <p class="when">Canterbury, March 2009</p>
+          <p>My dear great-grandchildren,</p>
+          <p>I have kept every letter your great-grandfather Arthur wrote me, and every photograph of all of you. One day they will be yours.</p>
+          <p>Keep them together. Keep each other close.</p>
+          <p>All my love,<br><span class="sig">Peggy</span></p>
+        </div>
+      </article>
+
+      <figure class="print p-orchard" style="margin:0">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="ph"><img class="older" src="../assets/photos/v-family-trees.jpg" alt="The Bennett family standing in an orchard, 1952"></div>
+        <figcaption>Aunt Lou’s orchard, Aug ’52</figcaption>
+      </figure>
+
+      <figure class="print p-peggy" style="margin:0">
+        <div class="ph"><img class="older" src="../assets/photos/p-ggma.jpg" alt="Portrait of Peggy Bennett as a young woman"></div>
+        <figcaption class="cap">Peggy, 1944</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Film strip across the boundary -->
+<div class="film-clip" aria-label="A strip of family photographs from 1952 to 2026">
+  <div class="film rolling">
+    <div class="frames">
+      <!-- set one -->
+      <div class="frame-wrap"><span class="edge top">KODAK SAFETY FILM ▸ 14</span><div class="frame"><img src="../assets/photos/v-family-trees.jpg" alt="Summer at Aunt Lou’s, 1952"><span class="dt">’52</span></div><span class="edge bot">◂ 14A</span></div>
+      <div class="frame-wrap"><span class="edge top">▸ 15</span><div class="frame"><img src="../assets/photos/v-two-boys.jpg" alt="The new sofa, 1956"><span class="dt">’56</span></div><span class="edge bot">◂ 15A</span></div>
+      <div class="frame-wrap"><span class="edge top">KODAK SAFETY FILM ▸ 16</span><div class="frame"><img src="../assets/photos/v-man-girl.jpg" alt="Arthur and little Ruth, 1958"><span class="dt">’58</span></div><span class="edge bot">◂ 16A</span></div>
+      <div class="frame-wrap"><span class="edge top">▸ 17</span><div class="frame"><img src="../assets/photos/v-man-child.jpg" alt="Grandad Edmund, 1961"><span class="dt">’61</span></div><span class="edge bot">◂ 17A</span></div>
+      <div class="frame-wrap"><span class="edge top">KODAK 5063 ▸ 18</span><div class="frame"><img src="../assets/photos/v-wedding-car.jpg" alt="Thomas and Eleanor’s wedding, 1974" style="object-position:center 30%"><span class="dt">’74</span></div><span class="edge bot">◂ 18A</span></div>
+      <div class="frame-wrap"><span class="edge top">▸ 19</span><div class="frame"><img src="../assets/photos/v-couple-baby.jpg" alt="Daniel is born, 1979"><span class="dt">’79</span></div><span class="edge bot">◂ 19A</span></div>
+      <div class="frame-wrap"><span class="edge top">KODAK SAFETY FILM ▸ 20</span><div class="frame"><img src="../assets/photos/v-woman-children.jpg" alt="Eleanor with Daniel and Hannah, 1985"><span class="dt">’85</span></div><span class="edge bot">◂ 20A</span></div>
+      <div class="frame-wrap"><span class="edge top">▸ 21</span><div class="frame"><img src="../assets/photos/v-couple.jpg" alt="Summer in Whitstable, 1988"><span class="dt">’88</span></div><span class="edge bot">◂ 21A</span></div>
+      <div class="frame-wrap"><span class="edge top">KODAK PORTRA ▸ 22</span><div class="frame"><img src="../assets/photos/porch-family.jpg" alt="Clara meets the family, 2011"><span class="dt">’11</span></div><span class="edge bot">◂ 22A</span></div>
+      <div class="frame-wrap"><span class="edge top">▸ 23</span><div class="frame"><img src="../assets/photos/mother-baby.jpg" alt="Lucy is born, 2013"><span class="dt">’13</span></div><span class="edge bot">◂ 23A</span></div>
+      <div class="frame-wrap"><span class="edge top">KODAK PORTRA ▸ 24</span><div class="frame"><img src="../assets/photos/grandpa-girl.jpg" alt="Lucy and Grandpa Thomas, 2019" style="object-position:center 35%"><span class="dt">’19</span></div><span class="edge bot">◂ 24A</span></div>
+      <div class="frame-wrap"><span class="edge top">▸ 25</span><div class="frame"><img src="../assets/photos/boy-garden.jpg" alt="Oliver’s first vegetable patch, 2021"><span class="dt">’21</span></div><span class="edge bot">◂ 25A</span></div>
+      <div class="frame-wrap"><span class="edge top">KODAK PORTRA ▸ 26</span><div class="frame"><img src="../assets/photos/beach-family.jpg" alt="Camber Sands, 2024"><span class="dt">’24</span></div><span class="edge bot">◂ 26A</span></div>
+      <div class="frame-wrap"><span class="edge top">▸ 27</span><div class="frame"><img src="../assets/photos/garden-walk.jpg" alt="Eleanor’s 75th, 2026" style="object-position:center 40%"><span class="dt">’26</span></div><span class="edge bot">◂ 27A</span></div>
+      <!-- set two (repeat for a seamless loop) -->
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">KODAK SAFETY FILM ▸ 14</span><div class="frame"><img src="../assets/photos/v-family-trees.jpg" alt=""><span class="dt">’52</span></div><span class="edge bot">◂ 14A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">▸ 15</span><div class="frame"><img src="../assets/photos/v-two-boys.jpg" alt=""><span class="dt">’56</span></div><span class="edge bot">◂ 15A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">KODAK SAFETY FILM ▸ 16</span><div class="frame"><img src="../assets/photos/v-man-girl.jpg" alt=""><span class="dt">’58</span></div><span class="edge bot">◂ 16A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">▸ 17</span><div class="frame"><img src="../assets/photos/v-man-child.jpg" alt=""><span class="dt">’61</span></div><span class="edge bot">◂ 17A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">KODAK 5063 ▸ 18</span><div class="frame"><img src="../assets/photos/v-wedding-car.jpg" alt="" style="object-position:center 30%"><span class="dt">’74</span></div><span class="edge bot">◂ 18A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">▸ 19</span><div class="frame"><img src="../assets/photos/v-couple-baby.jpg" alt=""><span class="dt">’79</span></div><span class="edge bot">◂ 19A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">KODAK SAFETY FILM ▸ 20</span><div class="frame"><img src="../assets/photos/v-woman-children.jpg" alt=""><span class="dt">’85</span></div><span class="edge bot">◂ 20A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">▸ 21</span><div class="frame"><img src="../assets/photos/v-couple.jpg" alt=""><span class="dt">’88</span></div><span class="edge bot">◂ 21A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">KODAK PORTRA ▸ 22</span><div class="frame"><img src="../assets/photos/porch-family.jpg" alt=""><span class="dt">’11</span></div><span class="edge bot">◂ 22A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">▸ 23</span><div class="frame"><img src="../assets/photos/mother-baby.jpg" alt=""><span class="dt">’13</span></div><span class="edge bot">◂ 23A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">KODAK PORTRA ▸ 24</span><div class="frame"><img src="../assets/photos/grandpa-girl.jpg" alt="" style="object-position:center 35%"><span class="dt">’19</span></div><span class="edge bot">◂ 24A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">▸ 25</span><div class="frame"><img src="../assets/photos/boy-garden.jpg" alt=""><span class="dt">’21</span></div><span class="edge bot">◂ 25A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">KODAK PORTRA ▸ 26</span><div class="frame"><img src="../assets/photos/beach-family.jpg" alt=""><span class="dt">’24</span></div><span class="edge bot">◂ 26A</span></div>
+      <div class="frame-wrap" aria-hidden="true"><span class="edge top">▸ 27</span><div class="frame"><img src="../assets/photos/garden-walk.jpg" alt="" style="object-position:center 40%"><span class="dt">’26</span></div><span class="edge bot">◂ 27A</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 · The Album (timeline): a book whose pages turn -->
+<section class="album-sec tear-bottom" id="album">
+  <div class="wrap grid">
+    <div>
+      <h2 class="sec-h">Turn the pages, <em>year by year.</em></h2>
+      <p class="copy">Every photograph in its place, from 1946 to last Sunday.</p>
+      <a class="link" href="timeline.html">Open the album →</a>
+    </div>
+
+    <div class="book-area">
+      <div class="book-tabs" role="group" aria-label="Jump to years">
+        <button type="button" data-s="0" aria-pressed="true">1946</button>
+        <button type="button" data-s="1" aria-pressed="false">1956</button>
+        <button type="button" data-s="2" aria-pressed="false">1974</button>
+        <button type="button" data-s="3" aria-pressed="false">2013</button>
+      </div>
+      <div class="book-vp" tabindex="0" aria-label="The Bennett family album. Click or use the arrow keys to turn the pages.">
+        <div class="book" id="book">
+          <div class="pg pg-l base-l album"><figure class="print corners" style="left:11%;top:8%;width:78%;transform:rotate(-1.8deg)"><div class="ph" style="aspect-ratio:5/4"><img class="older" src="../assets/photos/v-wedding-dance.jpg" alt="Arthur and Peggy’s wedding, 1946"></div></figure><figure class="print corners" style="left:58%;top:62%;width:30%;transform:rotate(4deg)"><div class="ph" style="aspect-ratio:4/5"><img class="older" src="../assets/photos/p-ggpa.jpg" alt="Arthur Bennett, 1945"></div></figure><span class="cap" style="left:12%;top:66%">Our wedding day,<br>14 June 1946<br>— P.</span><span class="folio">1</span></div>
+          <div class="pg pg-r base-r album"><figure class="print corners" style="left:9%;top:8%;width:42%;transform:rotate(2deg)"><div class="ph" style="aspect-ratio:3/4"><img src="../assets/photos/garden-walk.jpg" alt="Eleanor’s 75th birthday party, June 2026" style="object-position:center 40%"></div></figure><figure class="print corners" style="left:56%;top:22%;width:36%;transform:rotate(-3deg)"><div class="ph" style="aspect-ratio:4/3"><img src="../assets/photos/dinner.jpg" alt="Sunday lunch, November 2026"></div></figure><span class="cap" style="left:10%;top:58%">Mum’s 75th!<br>Everyone came.<br>June 2026</span><span class="cap" style="left:57%;top:47%">Sunday lunch,<br>Nov ’26</span><span class="cap" style="left:52%;top:80%;opacity:.7">to be continued…</span><span class="folio">8</span></div>
+          <div class="leaf" data-leaf="0">
+            <div class="pg pg-r album"><figure class="print corners" style="left:9%;top:10%;width:81%;transform:rotate(1.4deg)"><div class="ph" style="aspect-ratio:4/3"><img class="older" src="../assets/photos/v-family-trees.jpg" alt="The Bennetts in Aunt Lou’s orchard, 1952"></div></figure><span class="cap" style="left:12%;top:64%;max-width:70%">All of us at Aunt Lou’s,<br>Chartham — Aug 1952</span><span class="folio">2</span><span class="curl" aria-hidden="true"></span></div>
+            <div class="pg pg-l album"><figure class="print corners" style="left:10%;top:8%;width:76%;transform:rotate(-1.4deg)"><div class="ph" style="aspect-ratio:5/4"><img class="older" src="../assets/photos/v-two-boys.jpg" alt="The family on the new sofa, 1956"></div></figure><span class="cap" style="left:12%;top:62%;max-width:70%">The new sofa.<br>Nobody was allowed<br>to sit on it. 1956</span><span class="folio">3</span></div>
+          </div>
+          <div class="leaf" data-leaf="1">
+            <div class="pg pg-r album"><figure class="print corners" style="left:8%;top:8%;width:40%;transform:rotate(-3deg)"><div class="ph" style="aspect-ratio:3/4"><img class="older" src="../assets/photos/v-man-girl.jpg" alt="Arthur with little Ruth, 1958" style="object-position:center 25%"></div></figure><figure class="print corners" style="left:53%;top:45%;width:40%;transform:rotate(3deg)"><div class="ph" style="aspect-ratio:4/3"><img class="older" src="../assets/photos/v-man-child.jpg" alt="Grandad Edmund with a neighbour’s child, 1961"></div></figure><span class="cap" style="left:9%;top:60%">Dad &amp; me,<br>allotment ’58<br>— Ruth</span><span class="cap" style="left:54%;top:76%">Grandad Edmund, ’61</span><span class="folio">4</span><span class="curl" aria-hidden="true"></span></div>
+            <div class="pg pg-l album"><figure class="print corners" style="left:8%;top:7%;width:45%;transform:rotate(-2deg)"><div class="ph" style="aspect-ratio:3/4"><img class="old" src="../assets/photos/v-wedding-car.jpg" alt="Thomas and Eleanor’s wedding, 1974" style="object-position:center 30%"></div></figure><figure class="print corners" style="left:57%;top:28%;width:35%;transform:rotate(2.6deg)"><div class="ph" style="aspect-ratio:4/3"><img class="old" src="../assets/photos/v-couple-baby.jpg" alt="Thomas holding baby Daniel, 1979"></div></figure><span class="cap" style="left:9%;top:62%">Thomas &amp; Eleanor,<br>21 Sept ’74</span><span class="cap" style="left:58%;top:54%">Daniel,<br>3 March ’79</span><span class="folio">5</span></div>
+          </div>
+          <div class="leaf" data-leaf="2">
+            <div class="pg pg-r album"><figure class="print corners" style="left:9%;top:8%;width:70%;transform:rotate(1.5deg)"><div class="ph" style="aspect-ratio:3/2"><img class="old" src="../assets/photos/v-woman-children.jpg" alt="Eleanor with Daniel and Hannah, 1985"></div></figure><figure class="print corners" style="left:44%;top:58%;width:47%;transform:rotate(-2.5deg)"><div class="ph" style="aspect-ratio:3/2"><img class="old" src="../assets/photos/v-couple.jpg" alt="The Clarkes in Ada’s garden, Whitstable 1988"></div></figure><span class="cap" style="left:11%;top:50%;max-width:60%">The orange armchair,<br>Herne Bay ’85</span><span class="cap" style="left:10%;top:70%;max-width:32%">Whitstable,<br>summer ’88</span><span class="folio">6</span><span class="curl" aria-hidden="true"></span></div>
+            <div class="pg pg-l album"><figure class="print corners" style="left:9%;top:8%;width:58%;transform:rotate(-2deg)"><div class="ph" style="aspect-ratio:4/3"><img src="../assets/photos/mother-baby.jpg" alt="Clara with baby Lucy, 2013"></div></figure><figure class="print corners" style="left:60%;top:48%;width:30%;transform:rotate(3deg)"><div class="ph" style="aspect-ratio:3/4"><img src="../assets/photos/grandpa-girl.jpg" alt="Lucy with Grandpa Thomas, 2019" style="object-position:center 30%"></div></figure><span class="cap" style="left:11%;top:50%;max-width:50%">Lucy, 9 April 2013</span><span class="cap" style="left:11%;top:64%;max-width:44%">Lucy &amp; Grandpa,<br>2019</span><span class="folio">7</span></div>
+          </div>
+          <div class="spine" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="book-nav">
+        <div class="where" aria-live="polite"><span class="yrs">1946 – 1952</span><span class="pencil">click a page to turn it</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Grandma's recipe -->
+<section class="recipe-sec" id="traditions">
+  <div class="wrap grid">
+    <div class="card-wrap">
+      <figure class="print p-ada" style="margin:0">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="ph"><img class="older" src="../assets/photos/v-woman.jpg" alt="Ada Clarke" style="object-position:center 20%"></div>
+        <figcaption class="cap">Grandma Ada</figcaption>
+      </figure>
+
+      <article class="recipe" aria-label="Ada's handwritten recipe for apple and blackberry crumble">
+        <span class="stain s1" aria-hidden="true"></span><span class="stain s2" aria-hidden="true"></span><span class="blot" aria-hidden="true"></span>
+        <div class="r-head">
+          <h3 class="r-title">Apple &amp; Blackberry Crumble</h3>
+          <span class="r-src">Ada’s book · p.14<br>Sept 1962</span>
+        </div>
+        <div class="r-body">
+          <ul>
+            <li class="serves">Serves 6 · Gas mark 5</li>
+            <li>1 lb Bramley apples</li>
+            <li>8 oz blackberries</li>
+            <li>6 oz plain flour</li>
+            <li>4 oz cold butter</li>
+            <li>3 oz demerara sugar</li>
+            <li>a pinch of cinnamon</li>
+          </ul>
+          <p class="note">Blackberries from the lane behind the school. Never before the 1st of September!<br>— A.</p>
+          <ol class="method">
+            <li>Rub the butter into the flour, then stir in the sugar.</li>
+            <li>Fruit in the dish, crumble on top, don’t press it down.</li>
+            <li>40 mins, till it bubbles purple at the edges.</li>
+          </ol>
+        </div>
+      </article>
+
+      <figure class="print lucy" style="margin:0">
+        <div class="ph"><img src="../assets/photos/p-girl.jpg" alt="Lucy, 2026" style="object-position:center 25%"></div>
+        <figcaption class="cap">Lucy’s first one, Sept 2026</figcaption>
+      </figure>
+    </div>
+
+    <div>
+      <h2 class="sec-h">Grandma’s crumble, written in <em>her own hand.</em></h2>
+      <p class="copy">Ada wrote it down in 1962. Eleanor has made it every September since, and this year Lucy made it too.</p>
+
+      <div class="handed">
+        <div class="chain">
+          <div class="who"><span class="ov"><img class="older" src="../assets/photos/v-woman.jpg" alt="" style="object-position:center 20%"></span><span class="nm">Ada</span><span class="yr">1962</span></div>
+          <span class="ln" aria-hidden="true"></span>
+          <div class="who"><span class="ov"><img src="../assets/photos/p-grandma.jpg" alt=""></span><span class="nm">Eleanor</span><span class="yr">1975</span></div>
+          <span class="ln" aria-hidden="true"></span>
+          <div class="who"><span class="ov"><img src="../assets/photos/p-girl.jpg" alt=""></span><span class="nm">Lucy</span><span class="yr">2026</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Letters for later -->
+<section class="letters-sec tear-top" id="letters">
+  <div class="wrap">
+    <div class="grid">
+      <div class="open-env" aria-label="An open envelope with Clara's letter to Rose, to be opened on 14 March 2029">
+        <div class="env-back" aria-hidden="true"></div>
+        <div class="env-flap" aria-hidden="true"></div>
+        <div class="env-letter">
+          <div class="hand">
+            <p class="when">Canterbury, May 2023</p>
+            <p>Dear Rose, today you are six.</p>
+            <p>When I wrote this you were asleep on my chest and the garden was full of rain…</p>
+          </div>
+        </div>
+        <div class="env-front" aria-hidden="true"></div>
+        <span class="addr">For Rose<br>on your 6th birthday</span>
+        <span class="stamp" aria-hidden="true"><span class="face" style="display:block"><img src="../assets/photos/letter-flowers.jpg" alt=""><span class="val">1/-</span></span></span>
+        <span class="postmark" aria-hidden="true"><span>To be opened<br><span class="d">14 MAR 2029</span><br>not before</span></span>
+        <svg class="wax" viewBox="0 0 200 200" aria-hidden="true"><use href="#wax-body"/><text class="wax-letter" x="100" y="100">C</text></svg>
+      </div>
+
+      <div>
+        <h2 class="sec-h">Write it now. They’ll open it <em>when the day comes.</em></h2>
+        <p class="copy">Write to a child or grandchild today. It stays sealed until the day you choose.</p>
+        <p style="margin-top:28px"><a class="link" href="dashboard.html#letters">Write your first letter →</a></p>
+      </div>
+    </div>
+
+    <div class="sealed-row">
+      <div class="envelope flap sealed">
+        <span class="who">From Clara</span>
+        <span class="stamp" aria-hidden="true"><span class="face" style="display:block"><img src="../assets/photos/garden-run.jpg" alt=""><span class="val">2½d</span></span></span>
+        <span class="postmark pm" aria-hidden="true"><span>Kent<br><span class="d">14·III·29</span></span></span>
+        <span class="to">For Rose —<br>on your 6th birthday</span>
+        <span class="opens">Opens 14 March 2029</span>
+      </div>
+      <div class="envelope flap sealed">
+        <span class="who">From Daniel</span>
+        <span class="stamp" aria-hidden="true"><span class="face" style="display:block"><img src="../assets/photos/boy-garden.jpg" alt=""><span class="val">4d</span></span></span>
+        <span class="postmark pm" aria-hidden="true"><span>Kent<br><span class="d">2·IX·27</span></span></span>
+        <span class="to">For Oliver —<br>your first day at secondary school</span>
+        <span class="opens">Opens 2 September 2027</span>
+      </div>
+      <div class="envelope airmail sealed">
+        <span class="who">From Grandma Eleanor</span>
+        <span class="stamp" aria-hidden="true"><span class="face" style="display:block"><img src="../assets/photos/toast.jpg" alt=""><span class="val">3d</span></span></span>
+        <span class="postmark pm" aria-hidden="true"><span>Herne Bay<br><span class="d">24·XII·26</span></span></span>
+        <span class="to">For all my grandchildren —<br>on Christmas Eve</span>
+        <span class="opens">Opens in 23 days</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · The Tree (family record) -->
+<section class="tree-sec tear-top tear-bottom" id="tree">
+  <div class="wrap grid">
+    <div>
+      <h2 class="sec-h">Every name, <em>written in.</em></h2>
+      <p class="copy" style="margin-bottom:26px">A face beside every name, across four generations.</p>
+      <a class="link" href="tree.html">See the family tree →</a>
+    </div>
+
+    <div class="record-scroll">
+      <div class="record">
+        <div class="frame">
+          <div class="r-title">
+            <div class="t">Family Record</div>
+            <div class="s">of the Bennetts &amp; the Clarkes · 1919 to the present</div>
+            <div class="orn" aria-hidden="true"><svg width="38" height="12" viewBox="0 0 38 12"><path d="M1 6h12M25 6h12M19 1.5l4.5 4.5L19 10.5 14.5 6z" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
+          </div>
+          <svg viewBox="0 0 900 880" role="img" aria-label="Family tree: Arthur and Peggy Bennett and Edmund and Ada Clarke; their children Thomas and Eleanor; Thomas and Eleanor's children Hannah and Daniel; Daniel and Clara's children Lucy, Oliver and Rose.">
+            <defs>
+              <clipPath id="ov"><ellipse cx="0" cy="0" rx="44" ry="56"/></clipPath>
+              <filter id="sep"><feColorMatrix type="matrix" values=".45 .55 .14 0 0  .38 .5 .12 0 0  .29 .38 .1 0 0  0 0 0 1 0"/></filter>
+              <filter id="sep2"><feColorMatrix type="matrix" values=".6 .4 .1 0 0  .3 .62 .1 0 0  .2 .3 .5 0 0  0 0 0 1 0"/></filter>
+            </defs>
+            <g fill="none" stroke="#6E4F37" stroke-width="1.1" opacity=".75">
+              <!-- marriages -->
+              <path d="M189 100h52M659 100h52M419 320h62M419 540h62"/>
+              <!-- gen I to II -->
+              <path d="M215 100v125h155v39M685 100v125H530v39"/>
+              <!-- gen II to III -->
+              <path d="M450 320v125H210v39M370 445v39"/>
+              <!-- gen III to IV -->
+              <path d="M450 540v125H300v39M450 665v39M450 665h150v39"/>
+            </g>
+            <g fill="#A44E2E" opacity=".8">
+              <circle cx="215" cy="100" r="3"/><circle cx="685" cy="100" r="3"/><circle cx="450" cy="320" r="3"/><circle cx="450" cy="540" r="3"/>
+            </g>
+            <g font-family="IM Fell English, Georgia, serif" fill="#2B2019" text-anchor="middle">
+              <text x="40" y="106" font-style="italic" font-size="20" fill="#9A8167" text-anchor="start">I.</text>
+              <text x="40" y="326" font-style="italic" font-size="20" fill="#9A8167" text-anchor="start">II.</text>
+              <text x="40" y="546" font-style="italic" font-size="20" fill="#9A8167" text-anchor="start">III.</text>
+              <text x="40" y="766" font-style="italic" font-size="20" fill="#9A8167" text-anchor="start">IV.</text>
+            </g>
+            <!-- portraits: helper pattern = frame ellipse + clipped image + name + dates -->
+            <g id="people" font-family="IM Fell English, Georgia, serif" text-anchor="middle">
+              <g transform="translate(140 100)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-ggpa.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep)"/></g><text y="84" font-size="19" fill="#2B2019">Arthur Bennett</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">1921 – 1998</text></g>
+              <g transform="translate(290 100)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-ggma.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep)"/></g><text y="84" font-size="19" fill="#2B2019">Peggy Ross</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">1924 – 2011</text></g>
+              <g transform="translate(610 100)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-ggpa2.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep)"/></g><text y="84" font-size="19" fill="#2B2019">Edmund Clarke</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">1919 – 1987</text></g>
+              <g transform="translate(760 100)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/v-woman.jpg" x="-50" y="-70" width="100" height="138" preserveAspectRatio="xMidYMin slice" filter="url(#sep)"/></g><text y="84" font-size="19" fill="#2B2019">Ada Hollis</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">1922 – 2009</text></g>
+
+              <g transform="translate(370 320)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-grandpa.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep2)"/></g><text y="84" font-size="19" fill="#2B2019">Thomas Bennett</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">born 1949</text></g>
+              <g transform="translate(530 320)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-grandma.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep2)"/></g><text y="84" font-size="19" fill="#2B2019">Eleanor Clarke</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">born 1951</text></g>
+
+              <g transform="translate(210 540)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-aunt.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep2)"/></g><text y="84" font-size="19" fill="#2B2019">Hannah</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">born 1984</text></g>
+              <g transform="translate(370 540)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-father.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep2)"/></g><text y="84" font-size="19" fill="#2B2019">Daniel</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">born 1979</text></g>
+              <g transform="translate(530 540)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-mother.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep2)"/></g><text y="84" font-size="19" fill="#2B2019">Clara Moreau</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">born 1982</text></g>
+
+              <g transform="translate(300 760)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-girl.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep2)"/></g><text y="84" font-size="19" fill="#2B2019">Lucy</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">born 2013</text></g>
+              <g transform="translate(450 760)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-boy.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep2)"/></g><text y="84" font-size="19" fill="#2B2019">Oliver</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">born 2016</text></g>
+              <g transform="translate(600 760)"><ellipse rx="49" ry="61" fill="#E9DCC3" stroke="#8C6A45" stroke-width="1"/><g clip-path="url(#ov)"><image href="../assets/photos/p-baby.jpg" x="-50" y="-62" width="100" height="124" preserveAspectRatio="xMidYMid slice" filter="url(#sep2)"/></g><text y="84" font-size="19" fill="#2B2019">Rose</text><text y="104" font-size="13.5" font-style="italic" fill="#6E4F37">born 2023</text></g>
+            </g>
+            <text x="884" y="864" text-anchor="end" font-family="Reenie Beanie, cursive" font-size="24" fill="#6E4F37">written up by Clara, 2024</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · How it begins -->
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="how-head">
+      <div>
+        <h2 class="sec-h">Most families begin on a Sunday afternoon, <em>with a tin of photographs.</em></h2>
+      </div>
+    </div>
+    <div class="cards">
+      <article class="icard">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="no">No. 1</div>
+        <h3>Write down one name.</h3>
+        <p>Yours, or your grandmother’s.</p>
+        <div class="eg"><figure class="print mini" style="margin:0"><div class="ph"><img class="older" src="../assets/photos/p-ggpa.jpg" alt=""></div></figure><span class="hand">Arthur Bennett<br>b. 1921, Canterbury</span></div>
+      </article>
+      <article class="icard">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="no">No. 2</div>
+        <h3>Empty the biscuit tin.</h3>
+        <p>Prints, letters, recipe cards.</p>
+        <div class="eg"><figure class="print mini" style="margin:0;width:120px"><div class="ph" style="aspect-ratio:3/2"><img class="old" src="../assets/photos/photos-chest.jpg" alt=""></div></figure><span class="hand" style="font-size:13px">412 photos<br>from Peggy’s tin</span></div>
+      </article>
+      <article class="icard">
+        <span class="tape" aria-hidden="true"></span>
+        <div class="no">No. 3</div>
+        <h3>Seal a letter for later.</h3>
+        <p>For a birthday years from now.</p>
+        <div class="eg"><div class="envelope mini-env"><svg class="wax" viewBox="0 0 200 200" aria-hidden="true"><use href="#wax-body"/><text class="wax-letter" x="100" y="100">R</text></svg></div><span class="hand" style="font-size:13px">For Rose,<br>at 18</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · Closing -->
+<section class="closing">
+  <div class="wrap closing-grid">
+    <figure class="print big-print" style="margin:0">
+      <span class="tape t1" aria-hidden="true"></span><span class="tape t2" aria-hidden="true"></span>
+      <div class="ph"><img src="../assets/photos/porch-family.jpg" alt="The Bennetts at Sunday lunch in the garden"></div>
+      <span class="love" aria-hidden="true">With love, from all of us</span>
+    </figure>
+    <div>
+      <h2>Start with one name. <em>The rest will find its way in.</em></h2>
+      <p class="copy">It’s already in drawers and tins. Bring it home.</p>
+      <a class="btn btn-primary" href="dashboard.html">Start your family tree</a>
+    </div>
+  </div>
+</section>
+
+<!-- Postcard footer -->
+<footer class="post-sec tear-top">
+  <div class="wrap">
+    <div class="postcard">
+      <div class="pc-top">POST CARD</div>
+      <div class="pc-grid">
+        <div class="pc-msg">
+          <a class="brand" href="landing.html" aria-label="Family Tree home">
+            <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M20 31.5V14.5M20 22.5l-6.2-5M20 19l5.4-5.2M20 26l5.6-3.4M13.8 17.5l-2.4-3.6M25.4 13.8l1-4M17 31.5h6" stroke="currentColor" stroke-width="1.25" fill="none" stroke-linecap="round"/></svg>
+            <span class="nm">Family Tree</span>
+          </a>
+          <p>Private by default. Yours to pass on.</p>
+          <nav class="pc-links" aria-label="Footer"><a href="#tree">The Tree</a><a href="#album">The Album</a><a href="#">Privacy</a><a href="#">Help</a><a href="#">Contact</a></nav>
+          <p class="pc-fine">© 2026 Family Tree · Photographs from Unsplash · The Bennett family is sample content</p>
+        </div>
+        <div class="pc-div" aria-hidden="true"></div>
+        <div class="pc-addr">
+          <span class="postmark pm" aria-hidden="true" style="position:absolute"><span>Family Tree<br><span class="d">1 DEC 2026</span></span></span>
+          <div class="box" aria-hidden="true"><span class="stamp"><span class="face" style="display:block"><img src="../assets/photos/grandma-hug.jpg" alt=""><span class="val">2½d</span></span></span></div>
+          <div class="lines">
+            <span>To whoever comes next,</span>
+            <span>&nbsp;&nbsp;&nbsp;with love from the Bennetts</span>
+            <span>&nbsp;&nbsp;&nbsp;Canterbury, Kent</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+</main>
+
+<nav class="review" aria-label="Concept pages">
+  <b>Concept II · Keepsake</b>
+  <a target="_self" href="landing.html" aria-current="page">Landing</a>
+  <a target="_self" href="dashboard.html">Dashboard</a>
+  <a target="_self" href="timeline.html">Timeline</a>
+  <a target="_self" href="tree.html">Tree</a>
+  <span class="sep" aria-hidden="true"></span>
+  <a target="_self" href="/collection-2">All concepts</a>
+</nav>
+<script>
+(function(){
+  var book=document.getElementById('book'); if(!book) return;
+  var vp=book.parentElement, leaves=[].slice.call(book.querySelectorAll('.leaf')), N=leaves.length;
+  var tabs=[].slice.call(document.querySelectorAll('.book-tabs button'));
+  var prev=document.createElement('button'), next=document.createElement('button'), yrs=document.querySelector('.book-nav .yrs');
+  var RANGES=['1946 – 1952','1956 – 1961','1974 – 1988','2013 – 2026'];
+  var mq=window.matchMedia('(max-width:760px)'), rm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  var s=0, p=0, busy=0;
+  function restack(){leaves.forEach(function(l,k){l.style.zIndex=l.classList.contains('flipped')?(10+k):(10+N-k);});}
+  function ui(){
+    tabs.forEach(function(t){t.setAttribute('aria-pressed',String(+t.dataset.s===s));});
+    yrs.textContent=RANGES[s];
+    if(mq.matches){prev.disabled=p<=0;next.disabled=p>=2*N+1;book.classList.toggle('on-right',p%2===1);}
+    else{prev.disabled=s<=0;next.disabled=s>=N;book.classList.remove('on-right');}
+  }
+  function turn(l,flip,delay){
+    setTimeout(function(){
+      l.style.zIndex=60+(busy++);
+      l.classList.add('turning');
+      l.classList.toggle('flipped',flip);
+      setTimeout(function(){l.classList.remove('turning');busy=Math.max(0,busy-1);if(!busy)restack();},rm.matches?0:980);
+    },delay);
+  }
+  function toSpread(t){
+    t=Math.max(0,Math.min(N,t)); if(t===s) return;
+    var step=rm.matches?0:160, i=0, k;
+    if(t>s){for(k=s;k<t;k++)turn(leaves[k],true,(i++)*step);}
+    else{for(k=s-1;k>=t;k--)turn(leaves[k],false,(i++)*step);}
+    s=t;
+  }
+  function go(dir){
+    if(mq.matches){p=Math.max(0,Math.min(2*N+1,p+dir));toSpread(Math.floor(p/2));}
+    else{toSpread(s+dir);p=2*s;}
+    ui();
+  }
+  function jump(t){toSpread(t);p=2*s;ui();}
+  vp.addEventListener('click',function(e){var r=vp.getBoundingClientRect();go(e.clientX-r.left>r.width/2?1:-1);});
+  prev.addEventListener('click',function(){go(-1);});
+  next.addEventListener('click',function(){go(1);});
+  tabs.forEach(function(t){t.addEventListener('click',function(){jump(+t.dataset.s);});});
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    var tag=(e.target.tagName||'').toLowerCase(); if(tag==='input'||tag==='textarea'||tag==='select')return;
+    var r=vp.getBoundingClientRect(); if(r.bottom<0||r.top>window.innerHeight)return;
+    e.preventDefault(); go(e.key==='ArrowRight'?1:-1);
+  });
+  if(mq.addEventListener)mq.addEventListener('change',function(){p=2*s;ui();});
+  /* #album-N opens the book at spread N (1-based) without animation; #album-Nr shows the right page on phones */
+  var m=/^#album-(\d)(r?)$/.exec(location.hash);
+  if(m){
+    book.classList.add('instant');
+    s=Math.max(0,Math.min(N,(+m[1])-1)); p=2*s+(m[2]?1:0);
+    leaves.forEach(function(l,k){l.classList.toggle('flipped',k<s);});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){book.classList.remove('instant');});});
+  }
+  restack();ui();
+})();
+
+</script>
+</body>
+</html>

@@ -20,9 +20,9 @@ export function ConceptSwitcher() {
   return (
     <div className="fixed inset-x-0 top-0 z-[100] flex h-[var(--proto-bar)] items-center gap-3 bg-neutral-950 px-3 font-sans text-[13px] text-neutral-300 sm:px-4">
       <Link
-        href="/"
+        href="/collection-1"
         className="shrink-0 rounded px-2 py-1.5 font-medium text-neutral-400 hover:bg-white/10 hover:text-white"
-        title="Back to the overview of all concepts"
+        title="Back to Collection 1"
       >
         <span aria-hidden>&larr;</span>
         <span className="ml-1.5 hidden sm:inline">All concepts</span>

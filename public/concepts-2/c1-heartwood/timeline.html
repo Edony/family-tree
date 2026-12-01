@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heartwood · Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Instrument+Sans:wght@400;500;600&family=Nothing+You+Could+Do&family=Cedarville+Cursive&display=swap">
+<style>
+:root{
+  --forest:#1F3A2E; --forest-deep:#15291F; --ivory:#F4EFE4; --paper:#FAF7F0; --ivory-2:#EAE3D3;
+  --sage:#A9B49E; --sage-light:#DCE0D2; --oak:#B08A62; --walnut:#6B4A33;
+  --ink:#1C2420; --ink-soft:#4B564F; --on-forest:#F4EFE4; --on-forest-soft:#BFC7B8; --line:#D6CCB8;
+  --display:"Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --sans:"Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --side:248px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--oak);outline-offset:3px}
+h1,h2,h3,h4{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+p{margin:0}
+.cap{font:600 11px/1.3 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--walnut)}
+.link{font:500 14px/1 var(--sans);border-bottom:1px solid var(--oak);padding-bottom:4px;display:inline-flex;gap:8px;white-space:nowrap}
+/* ---------- App shell ---------- */
+.side{position:fixed;left:0;top:0;bottom:0;width:var(--side);background:var(--forest);color:var(--on-forest-soft);display:flex;flex-direction:column;padding:28px 18px 22px;z-index:20}
+.side .logo{display:flex;align-items:center;gap:12px;font:500 22px/1 var(--display);color:var(--on-forest);padding:0 10px;margin-bottom:6px}
+.side .fam{font:500 10.5px/1.3 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--oak);padding:0 10px 0 52px;margin-bottom:34px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{display:flex;align-items:center;gap:14px;padding:11px 12px;border-radius:8px;font-size:14.5px;transition:background .15s,color .15s}
+.side nav a:hover{color:var(--on-forest);background:rgba(220,224,210,.06)}
+.side nav a[aria-current]{background:rgba(220,224,210,.11);color:var(--on-forest)}
+.side nav a[aria-current] svg{color:var(--oak)}
+.side nav .count{margin-left:auto;font-size:11.5px;color:var(--sage)}
+.side .add{margin:26px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;height:44px;border:1px solid var(--oak);border-radius:999px;color:var(--on-forest);font-size:14px;font-weight:500}
+.side .add:hover{background:var(--oak);color:var(--forest-deep)}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:12px;padding:16px 10px 0;border-top:1px solid rgba(176,138,98,.3)}
+.side .me img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.side .me b{display:block;color:var(--on-forest);font-weight:500;font-size:14px}
+.side .me small{font-size:12px}
+.main{margin-left:var(--side);min-height:100vh}
+.topbar{display:flex;justify-content:flex-end;align-items:center;gap:20px;padding:22px 56px;position:relative;z-index:2}
+.search{display:flex;align-items:center;gap:10px;width:min(380px,100%);height:42px;border-bottom:1px solid var(--ink-soft);color:var(--ink-soft);font-size:14px}
+.search input{border:0;background:transparent;font:inherit;color:var(--ink);width:100%;outline:none}
+.search input::placeholder{color:var(--ink-soft)}
+.top-actions{display:flex;align-items:center;gap:18px;color:var(--ink-soft);font-size:14px}
+.top-actions .invite{display:flex;align-items:center;gap:8px}
+.faces-mini{display:flex}
+.faces-mini img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--ivory);margin-left:-8px}
+.faces-mini img:first-child{margin-left:0}
+
+.review{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;z-index:50;display:flex;align-items:center;gap:4px;background:var(--forest-deep);color:var(--on-forest-soft);font:500 11.5px/1 var(--sans);padding:6px 6px 6px 14px;border-radius:999px;border:1px solid rgba(176,138,98,.5);box-shadow:0 6px 20px -8px rgba(0,0,0,.45)}
+.review b{font:italic 500 14px/1 var(--display);color:var(--ivory);margin-right:8px}
+.review a{padding:7px 9px;border-radius:999px}
+.review a:hover{color:var(--ivory)}
+.review a[aria-current]{background:var(--oak);color:var(--forest-deep)}
+.review .all{border-left:1px solid rgba(176,138,98,.4);border-radius:0 999px 999px 0;margin-left:4px;padding-left:12px}
+
+
+/* Layout: plain vertical scroll, one block per year: the year on the left, its photographs in a generous grid on the right. */
+.t-head{padding:6px 56px 22px}
+.t-head h1{font-size:clamp(46px,5vw,76px);font-weight:300;line-height:.98;letter-spacing:-.02em}
+.t-head h1 em{color:var(--forest)}
+.t-head .sub{margin-top:12px;color:var(--ink-soft);font-size:15.5px}
+.bar{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;padding:14px 56px;background:rgba(244,239,228,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tiles{display:flex;gap:7px;flex-wrap:wrap}
+/* wooden decade tiles, same make as the countdown on the landing page */
+.tiles{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}
+.wt{all:unset;cursor:pointer;position:relative;display:inline-flex;align-items:baseline;justify-content:center;gap:1px;min-width:52px;height:46px;padding:0 8px;border-radius:7px;
+  font:300 26px/46px var(--display);font-variant-numeric:lining-nums tabular-nums;color:rgba(244,239,228,.72);
+  background-color:var(--walnut);background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.14)),repeating-linear-gradient(96deg,rgba(176,138,98,.16) 0 1px,transparent 1px 6px),repeating-linear-gradient(88deg,rgba(21,41,31,.12) 0 2px,transparent 2px 11px);
+  box-shadow:inset 0 1px 0 rgba(176,138,98,.5),0 8px 14px -10px rgba(0,0,0,.55);opacity:.55;transition:opacity .3s;transform-style:preserve-3d}
+.wt i{font:italic 300 18px/1 var(--display)}
+.wt::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(21,41,31,.85);box-shadow:0 1px 0 rgba(176,138,98,.25)}
+.wt::before{content:"";position:absolute;left:-2px;right:-2px;top:calc(50% - 3px);height:6px;background:linear-gradient(90deg,var(--oak) 0 3px,transparent 3px calc(100% - 3px),var(--oak) calc(100% - 3px))}
+.wt:hover{opacity:.8}
+.wt.on{opacity:1;color:var(--ivory)}
+.wt.flip{animation:wtflip .5s cubic-bezier(.3,.7,.2,1)}
+@keyframes wtflip{0%{transform:rotateX(0)}45%{transform:rotateX(-80deg)}100%{transform:rotateX(0)}}
+.wt.off{opacity:.22;pointer-events:none}
+.wt{min-width:48px;height:42px;font-size:24px;line-height:42px}
+.ctrl{display:flex;align-items:center;gap:22px}
+.tog{display:flex;gap:18px}
+.tog button{all:unset;cursor:pointer;font:500 13.5px/1 var(--sans);color:var(--ink-soft);padding:6px 0;border-bottom:1px solid transparent}
+.tog button[aria-pressed="true"]{color:var(--ink);border-color:var(--oak)}
+.tog button:focus-visible,.who select:focus-visible,.wt:focus-visible{outline:2px solid var(--oak);outline-offset:3px}
+.who{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-soft);padding-left:20px;border-left:1px solid var(--line)}
+.who select{appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B4A33' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat right 2px center;border:0;color:var(--ink);font:500 13.5px var(--sans);padding:6px 18px 6px 2px;cursor:pointer}
+
+.years{padding:8px 56px 120px}
+.yr{display:grid;grid-template-columns:180px minmax(0,1fr);gap:40px;padding:44px 0;border-top:1px solid rgba(176,138,98,.45);scroll-margin-top:96px}
+.yr:first-child{border-top:0}
+.yl h2{display:flex;align-items:center;gap:10px;font-size:54px;font-weight:300;line-height:1;font-variant-numeric:lining-nums;color:var(--ink)}
+.leafmark{width:40px;height:20px;transform:rotate(-24deg);flex:none}
+.yl .ym{margin-top:10px;font:500 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--walnut)}
+.yl .yt{margin-top:6px;font:italic 400 20px/1.25 var(--display);color:var(--ink-soft)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 24px;align-content:start}
+.ph{margin:0;min-width:0}
+.ph.wide{grid-column:span 2}
+.ph .mat{all:unset;box-sizing:border-box;display:block;width:100%;cursor:zoom-in;position:relative;background:var(--paper);padding:10px;border:1px solid rgba(176,138,98,.22);box-shadow:0 1px 2px rgba(28,36,32,.08),0 14px 24px -18px rgba(28,36,32,.4);transition:transform .25s ease,box-shadow .25s ease}
+.ph .mat:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(28,36,32,.08),0 22px 30px -18px rgba(28,36,32,.45)}
+.ph .mat:focus-visible{outline:2px solid var(--oak);outline-offset:3px}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--ivory-2)}
+.ph.wide img{aspect-ratio:16/9}
+.ph img.old{filter:sepia(.35) contrast(.95)}
+.grid.one .ph figcaption{display:none}
+.ph figcaption{margin-top:10px;font:italic 400 18px/1.25 var(--display);color:var(--ink)}
+.newtag{position:absolute;right:16px;top:16px;background:var(--oak);color:var(--forest-deep);font:600 10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;padding:6px 8px;border-radius:2px}
+.hid{display:none!important}
+.gapline{display:flex;align-items:baseline;gap:22px;margin:0;padding:22px 0 22px 220px;border-top:1px solid rgba(176,138,98,.45);scroll-margin-top:96px}
+.gapline .gy{font:italic 400 22px/1 var(--display);color:var(--walnut)}
+.gapline .gn{font:400 18px/1.3 "Nothing You Could Do","Segoe Print",cursive;color:#5A5F58}
+.empty{padding:60px 0;font:italic 400 24px/1.3 var(--display);color:var(--ink-soft)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:72px minmax(0,1fr) 340px 72px;align-items:center;gap:0 24px;padding:40px 24px;background:rgba(21,41,31,.96);color:var(--on-forest)}
+.lb[hidden]{display:none}
+.lb figure{margin:0;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}
+.lb .big{max-width:100%;max-height:calc(100vh - 80px);object-fit:contain;background:var(--paper);padding:12px;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.lb .big.old{filter:sepia(.35) contrast(.95)}
+.lb .side-info{align-self:center;display:grid;gap:14px}
+.lb .lb-title{font:400 34px/1.1 var(--display);color:var(--ivory)}
+.lb .lb-date{font:500 11.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--oak)}
+.lb .count{font:500 12px/1 var(--sans);letter-spacing:.12em;color:var(--on-forest-soft)}
+.lb .back{position:relative;margin-top:6px;padding:20px 18px 22px;transform:rotate(-1.2deg);box-shadow:0 18px 30px -18px rgba(0,0,0,.6);background-color:#EEEAE0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='64'%3E%3Ctext x='0' y='14' font-family='Arial' font-size='7' letter-spacing='2' fill='%236B4A33' fill-opacity='.10' transform='rotate(-24 75 32)'%3EPHOTOGRAPHIC PAPER %C2%B7 PHOTOGRAPHIC PAPER%3C/text%3E%3Ctext x='-40' y='50' font-family='Arial' font-size='7' letter-spacing='2' fill='%236B4A33' fill-opacity='.10' transform='rotate(-24 75 32)'%3EPHOTOGRAPHIC PAPER %C2%B7 PHOTOGRAPHIC PAPER%3C/text%3E%3C/svg%3E")}
+.lb .back .bd{position:absolute;right:14px;top:10px;font-size:16px;transform:rotate(4deg)}
+.lb .back .bn{display:block;margin-top:22px;font-size:20px;line-height:1.38;transform:rotate(-1.5deg);transform-origin:0 0}
+.lb .back.pen{color:#33456B}
+.lb .back.pencil{color:#5A5F58}
+.lb .back.h1 .bn,.lb .back.h1 .bd{font-family:"Nothing You Could Do","Segoe Print","Bradley Hand",cursive}
+.lb .back.h2 .bn,.lb .back.h2 .bd{font-family:"Cedarville Cursive","Segoe Script","Bradley Hand",cursive}
+.lb .back.h2 .bn{font-size:18px;line-height:1.5}
+.lb button.nav,.lb button.x{all:unset;cursor:pointer;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:1px solid rgba(176,138,98,.55);color:var(--ivory);transition:background .2s}
+.lb button.nav:hover,.lb button.x:hover{background:rgba(176,138,98,.22)}
+.lb button.nav:focus-visible,.lb button.x:focus-visible{outline:2px solid var(--oak);outline-offset:3px}
+.lb button.nav[disabled]{opacity:.25;cursor:default}
+.lb button.x{position:absolute;right:24px;top:22px}
+.lb .prev{justify-self:center}.lb .next{justify-self:center}
+body.lb-open{overflow:hidden}
+
+@media (max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ph.wide{grid-column:span 2}}
+@media (max-width:860px){
+  .side{position:sticky;top:0;bottom:auto;width:auto;height:auto;flex-direction:row;align-items:center;padding:12px max(16px,env(safe-area-inset-left,0px));gap:12px;overflow-x:auto;z-index:30}
+  .side .fam,.side .me,.side nav .count{display:none}
+  .side .logo{font-size:0;padding:0;margin:0;gap:0}
+  .side nav{flex-direction:row;gap:0}
+  .side nav a{padding:9px 10px;font-size:13.5px;white-space:nowrap}
+  .side nav a svg{display:none}
+  .main{margin-left:0}
+  .topbar{display:none}
+  .t-head{padding:22px 16px 16px}
+  .bar{position:static;padding:12px 16px}
+  .tiles{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-bottom:4px}
+  .tiles::-webkit-scrollbar{display:none}
+  .wt{flex:none}
+  .years{padding:0 16px 110px}
+  .yr{grid-template-columns:1fr;gap:16px;padding:30px 0}
+  .yl h2{font-size:42px}
+  .grid{gap:16px 12px}
+  .ph .mat{padding:6px}
+  .ph figcaption{font-size:15.5px;margin-top:6px}
+  .gapline{padding:18px 0;flex-direction:column;gap:6px}
+  .lb{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;padding:64px 16px 18px;gap:14px;align-items:start;overflow-y:auto}
+  .lb figure{grid-column:1/-1;grid-row:1;height:auto}
+  .lb .big{max-height:52vh;padding:8px}
+  .lb .side-info{grid-column:1/-1;grid-row:2;align-self:start}
+  .lb .prev{grid-column:1;grid-row:3;justify-self:start}
+  .lb .next{grid-column:2;grid-row:3;justify-self:end}
+  .lb .lb-title{font-size:28px}
+  .lb button.x{right:14px;top:12px}
+  .review b{display:none}
+  .review{padding-left:6px}
+  .review a{padding:7px 7px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* review bar: bottom centre, clear of the viewer's own corner controls */
+.review{left:50% !important;right:auto !important;transform:translateX(-50%) !important;bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;max-width:calc(100vw - 32px) !important}
+
+/* expanded menu: inert items look like links; account group sits above the profile */
+.side nav button.mi{display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14.5px;text-align:left;cursor:pointer;transition:background .15s,color .15s}
+.side nav button.mi:hover,.side nav a.logout:hover{color:var(--on-forest);background:rgba(220,224,210,.06)}
+.side nav button.mi:focus-visible,.side nav a:focus-visible{outline:2px solid var(--oak);outline-offset:-2px}
+.side nav .sep{display:block;height:1px;margin:12px 12px;background:rgba(176,138,98,.28)}
+.side nav{flex:none}
+.side nav.lower{margin-top:auto;padding-bottom:12px;gap:0}
+.side nav.lower button.mi,.side nav.lower a{padding:9px 12px;font-size:13.5px}
+.side .me{margin-top:0}
+@media (max-height:820px) and (min-width:861px){.side nav a,.side nav button.mi{padding-top:8px;padding-bottom:8px}.side .fam{margin-bottom:22px}.side nav .sep{margin:8px 12px}}
+@media (max-width:860px){
+  .side nav.lower{margin:0;padding:0;flex-direction:row}
+  .side nav .sep{display:none}
+  .side nav button.mi,.side nav.lower a{width:auto;padding:9px 10px;font-size:13.5px;white-space:nowrap}
+  .side nav button.mi svg,.side nav.lower a svg{display:none}
+  .side nav button.mi .count{display:none}
+}
+
+/* invite family modal */
+.top-actions .inv-open{font:500 14px/1 var(--sans);color:inherit;background:none;border:0;border-bottom:1px solid var(--oak);padding:0 0 4px;cursor:pointer;display:inline-flex;gap:8px;white-space:nowrap}
+.top-actions .inv-open:hover{color:var(--forest)}
+.inv-back{position:fixed;inset:0;z-index:100;background:rgba(21,41,31,.56);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));animation:inv-fade .2s ease}
+.inv-back[hidden]{display:none!important}
+.inv{position:relative;width:min(480px,100%);max-height:calc(100vh - 48px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--forest);padding:30px 32px 26px;box-shadow:0 30px 60px -30px rgba(21,41,31,.6);animation:inv-rise .28s cubic-bezier(.2,.7,.2,1)}
+.inv h2{font:400 34px/1.05 var(--display);color:var(--forest);margin:0 0 6px}
+.inv-lead{font-size:14px;color:var(--ink-soft);margin:0 0 20px;max-width:34em}
+.inv-x{position:absolute;right:14px;top:12px;width:36px;height:36px;border:0;background:transparent;font:300 26px/1 var(--sans);color:var(--ink-soft);cursor:pointer;border-radius:50%}
+.inv-x:hover{background:var(--ivory-2);color:var(--ink)}
+.inv-form{display:grid;gap:8px}
+.inv-l{display:block;font:600 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--walnut);margin-top:10px}
+.inv-l span{text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink-soft)}
+.inv-emails{display:grid;gap:8px}
+.inv input,.inv select,.inv textarea{width:100%;font:400 15px/1.4 var(--sans);color:var(--ink);background:var(--ivory);border:1px solid var(--line);border-radius:6px;padding:11px 12px}
+.inv textarea{resize:vertical;font-family:var(--display);font-size:17px;line-height:1.35}
+.inv input:focus,.inv select:focus,.inv textarea:focus{outline:2px solid var(--oak);outline-offset:1px;border-color:var(--oak)}
+.inv-more{justify-self:start;background:none;border:0;padding:4px 0;font:500 13.5px/1 var(--sans);color:var(--forest);cursor:pointer}
+.inv-more:hover{text-decoration:underline}
+.inv-copy{display:flex;gap:8px}
+.inv-copy input{flex:1;min-width:0;font-size:13.5px;color:var(--ink-soft)}
+.inv-copybtn,.inv-cancel{flex:none;height:44px;padding:0 16px;border:1px solid var(--forest);background:transparent;color:var(--forest);border-radius:999px;font:500 13.5px/1 var(--sans);cursor:pointer}
+.inv-copybtn:hover,.inv-cancel:hover{background:var(--ivory-2)}
+.inv-msg{min-height:20px;margin:6px 0 0;font-size:13.5px;color:var(--forest)}
+.inv-msg.err{color:#8A3B2A}
+.inv-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.inv-send{height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--forest);color:var(--ivory);font:500 14px/1 var(--sans);cursor:pointer}
+.inv-send:hover{background:var(--forest-deep)}
+@keyframes inv-fade{from{opacity:0}to{opacity:1}}
+@keyframes inv-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:560px){.inv{padding:26px 20px 20px}.inv h2{font-size:30px}.inv-actions{flex-direction:column-reverse}.inv-actions button{width:100%}}
+@media (prefers-reduced-motion:reduce){.inv-back,.inv{animation:none}}
+@media (max-width:860px){.topbar{display:flex!important;padding:12px 16px 0!important}.top-actions{display:flex!important}.top-actions .invite{display:none!important}}
+</style>
+</head>
+<body>
+
+<aside class="side">
+  <a class="logo" href="landing.html" aria-label="Family Tree">
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><ellipse cx="15" cy="15" rx="13.5" ry="13" stroke="#B08A62" stroke-width="1.2"/><ellipse cx="14" cy="15.5" rx="9" ry="8.6" stroke="#A9B49E" stroke-width="1.2"/><ellipse cx="13.4" cy="15.8" rx="4.4" ry="4.1" stroke="#F4EFE4" stroke-width="1.2"/></svg>Family Tree
+  </a>
+  <p class="fam">The Bennetts</p>
+  <nav aria-label="Main">
+    <a href="dashboard.html"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.2 9 3l6.5 5.2V15a.5.5 0 0 1-.5.5h-3.6v-4.3H6.6v4.3H3a.5.5 0 0 1-.5-.5Z"/></svg>Home</a>
+    <a href="timeline.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2v14M5 5h9M5 10h6M5 14h8"/><circle cx="5" cy="5" r="1.2" fill="currentColor"/><circle cx="5" cy="10" r="1.2" fill="currentColor"/></svg>Timeline<span class="count">214</span></a>
+    <a href="tree.html"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="3.5" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M9 5.5V9M4 12V9h10v3"/></svg>Family Tree<span class="count">19</span></a>
+        <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="11.5" height="9.5" rx="1"/><path d="M2.5 12.5V4a1 1 0 0 1 1-1h9"/><path d="m4.5 13 3.2-3 2.4 2 1.8-1.5 3.1 2.5"/><circle cx="12.3" cy="7.6" r=".9"/></svg>Albums<span class="count">38</span></button>
+    <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h4a2 2 0 0 1 2 2v9.5a1.5 1.5 0 0 0-1.5-1.5H2.5Z"/><path d="M8.5 6v9.5"/><path d="m11 13.8 4.6-4.6a1.1 1.1 0 0 0-1.6-1.6L9.4 12.2l-.5 2.1Z"/></svg>Stories<span class="count">214</span></button>
+    <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10.5" rx="1"/><path d="m2.5 4.8 6.5 5 6.5-5"/></svg>Letters<span class="count">5</span></button>
+    <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3.5" width="13" height="12" rx="1"/><path d="M2.5 7h13M6 2v3M12 2v3"/><circle cx="9" cy="11" r=".9" fill="currentColor"/></svg>Events</button>
+    <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5 6.5 3l5 1.5L16 3v10.5L11.5 15l-5-1.5L2 15Z"/><path d="M6.5 3v10.5M11.5 4.5V15"/></svg>Map</button>
+    <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2" width="5" height="8.5" rx="2.5"/><path d="M4 8.5a5 5 0 0 0 10 0M9 13.5V16M6.5 16h5"/></svg>Voice memories</button>
+  </nav>
+  <nav class="lower" aria-label="Account">
+    <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="2.3"/><path d="M9 1.8v2M9 14.2v2M1.8 9h2M14.2 9h2M3.9 3.9l1.4 1.4M12.7 12.7l1.4 1.4M3.9 14.1l1.4-1.4M12.7 5.3l1.4-1.4"/></svg>Settings</button>
+    <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M7 7.1a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.8"/><circle cx="9" cy="12.9" r=".6" fill="currentColor"/></svg>Help</button>
+    <a href="landing.html" class="logout"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H3.5a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5H7M11.5 5.5 15 9l-3.5 3.5M15 9H7"/></svg>Log out</a>
+  </nav>
+  <div class="me"><img src="../assets/photos/p-mother.jpg" alt=""><div><b>Clara Bennett</b><small>Keeper of the archive</small></div></div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="top-actions">
+      <span class="invite"><span class="faces-mini"><img src="../assets/photos/p-aunt.jpg" alt=""><img src="../assets/photos/p-grandma.jpg" alt=""><img src="../assets/photos/p-cousin.jpg" alt=""></span>11 relatives contributing</span>
+      <button type="button" class="inv-open js-invite" aria-haspopup="dialog" aria-controls="invite">Invite family</button>
+    </div>
+  </div>
+
+
+  <header class="t-head">
+    <h1>Eighty years, <em>year by year.</em></h1>
+    <p class="sub">Every photograph in its year. Open one to read what the family wrote on the back.</p>
+  </header>
+  <div class="bar">
+    <div class="tiles" role="group" aria-label="Jump to a decade"><button type="button" class="wt" data-dec="1940" aria-label="Go to the 1940s"><span>40</span><i>s</i></button><button type="button" class="wt" data-dec="1950" aria-label="Go to the 1950s"><span>50</span><i>s</i></button><button type="button" class="wt" data-dec="1960" aria-label="Go to the 1960s"><span>60</span><i>s</i></button><button type="button" class="wt" data-dec="1970" aria-label="Go to the 1970s"><span>70</span><i>s</i></button><button type="button" class="wt" data-dec="1980" aria-label="Go to the 1980s"><span>80</span><i>s</i></button><button type="button" class="wt" data-dec="1990" aria-label="Go to the 1990s"><span>90</span><i>s</i></button><button type="button" class="wt" data-dec="2000" aria-label="Go to the 2000s"><span>00</span><i>s</i></button><button type="button" class="wt" data-dec="2010" aria-label="Go to the 2010s"><span>10</span><i>s</i></button><button type="button" class="wt" data-dec="2020" aria-label="Go to the 2020s"><span>20</span><i>s</i></button></div>
+    <div class="ctrl">
+      <div class="tog" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="ms" aria-pressed="false">Milestones</button></div>
+      <label class="who" for="who">With
+        <select id="who">
+          <option value="">everyone</option><option value="arthur">Arthur</option><option value="peggy">Peggy</option><option value="edmund">Edmund</option><option value="ada">Ada</option>
+          <option value="thomas">Thomas</option><option value="eleanor">Eleanor</option><option value="daniel">Daniel</option><option value="clara">Clara</option><option value="hannah">Hannah</option>
+          <option value="lucy">Lucy</option><option value="oliver">Oliver</option><option value="rose">Rose</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="years" id="years">
+    <section class="yr" id="y1944" data-dec="1940" aria-labelledby="h1944"><div class="yl"><h2 id="h1944"><span class="yy">1944</span></h2><p class="ym"></p><p class="yt">Peggy at twenty</p></div><div class="grid one"><figure class="ph" data-p="peggy" data-ms="0" data-i="1"><button type="button" class="mat" aria-label="Open Peggy at twenty, 1944"><img src="../assets/photos/p-ggma.jpg" alt="Peggy at twenty" class="old" loading="lazy"></button><figcaption>Peggy at twenty</figcaption><template class="data" data-title="Peggy at twenty" data-date="1944" data-bd="’44" data-hand="h2" data-ink="pencil" data-src="../assets/photos/p-ggma.jpg" data-old="1">Me at 20. Arthur says I look cross. I was cold! – P.</template></figure></div></section>
+    <section class="yr" id="y1946" data-dec="1940" aria-labelledby="h1946"><div class="yl"><h2 id="h1946"><span class="yy">1946</span><svg class="leafmark" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 15C14 2 40 0 58 13C42 28 16 28 2 15Z" fill="#A9B49E"/><path d="M3 15H56M18 15l7-7M30 15l7-7M18 15l7 6M30 15l7 6M42 14l6-5M42 14l6 5" stroke="#6B4A33" stroke-opacity=".45" stroke-width=".9" fill="none"/></svg></h2><p class="ym">14 June</p><p class="yt">Arthur &amp; Peggy marry</p></div><div class="grid one"><figure class="ph wide" data-p="arthur peggy" data-ms="1" data-i="2"><button type="button" class="mat" aria-label="Open Arthur &amp; Peggy marry, 14 June 1946"><img src="../assets/photos/v-wedding-dance.jpg" alt="Arthur &amp; Peggy marry" class="old" loading="lazy"></button><figcaption>Arthur &amp; Peggy marry</figcaption><template class="data" data-title="Arthur &amp; Peggy marry" data-date="14 June 1946" data-bd="June ’46" data-hand="h1" data-ink="pen" data-src="../assets/photos/v-wedding-dance.jpg" data-old="1">Mum &amp; Dad on the stairs at Old South. Mum made the dress herself, still got a scrap of it in the button tin. – T.</template></figure></div></section>
+    <section class="yr" id="y1952" data-dec="1950" aria-labelledby="h1952"><div class="yl"><h2 id="h1952"><span class="yy">1952</span></h2><p class="ym">Concord</p><p class="yt">Aunt Lou’s orchard</p></div><div class="grid one"><figure class="ph" data-p="arthur peggy thomas" data-ms="0" data-i="3"><button type="button" class="mat" aria-label="Open Aunt Lou’s orchard, Concord, 1952"><img src="../assets/photos/v-family-trees.jpg" alt="Aunt Lou’s orchard" class="old" loading="lazy"></button><figcaption>Aunt Lou’s orchard</figcaption><template class="data" data-title="Aunt Lou’s orchard" data-date="Concord, 1952" data-bd="Aug 1952" data-hand="h2" data-ink="pencil" data-src="../assets/photos/v-family-trees.jpg" data-old="1">Aunt Lou’s orchard. Everyone on one side except Uncle Frank, who would not stand still. – P.</template></figure></div></section>
+    <section class="yr" id="y1956" data-dec="1950" aria-labelledby="h1956"><div class="yl"><h2 id="h1956"><span class="yy">1956</span></h2><p class="ym"></p><p class="yt">The new sofa</p></div><div class="grid one"><figure class="ph" data-p="thomas" data-ms="0" data-i="4"><button type="button" class="mat" aria-label="Open The new sofa, 1956"><img src="../assets/photos/v-two-boys.jpg" alt="The new sofa" class="old" loading="lazy"></button><figcaption>The new sofa</figcaption><template class="data" data-title="The new sofa" data-date="1956" data-bd="1956" data-hand="h1" data-ink="pen" data-src="../assets/photos/v-two-boys.jpg" data-old="1">The new sofa. Not allowed to sit on it except for this photo. And Christmas. – T.</template></figure></div></section>
+    <section class="yr" id="y1958" data-dec="1950" aria-labelledby="h1958"><div class="yl"><h2 id="h1958"><span class="yy">1958</span></h2><p class="ym"></p><p class="yt">Arthur &amp; little Ruth</p></div><div class="grid one"><figure class="ph" data-p="arthur" data-ms="0" data-i="5"><button type="button" class="mat" aria-label="Open Arthur &amp; little Ruth, 1958"><img src="../assets/photos/v-man-girl.jpg" alt="Arthur &amp; little Ruth" class="old" loading="lazy"></button><figcaption>Arthur &amp; little Ruth</figcaption><template class="data" data-title="Arthur &amp; little Ruth" data-date="1958" data-bd="’58" data-hand="h2" data-ink="pencil" data-src="../assets/photos/v-man-girl.jpg" data-old="1">Ruth + Dad on the way to the allotment. She’s holding his finger. Never let go of it. – T.</template></figure></div></section>
+    <section class="yr" id="y1961" data-dec="1960" aria-labelledby="h1961"><div class="yl"><h2 id="h1961"><span class="yy">1961</span></h2><p class="ym">Gloucester</p><p class="yt">Grandad Edmund</p></div><div class="grid one"><figure class="ph" data-p="edmund" data-ms="0" data-i="6"><button type="button" class="mat" aria-label="Open Grandad Edmund, Gloucester, 1961"><img src="../assets/photos/v-man-child.jpg" alt="Grandad Edmund" class="old" loading="lazy"></button><figcaption>Grandad Edmund</figcaption><template class="data" data-title="Grandad Edmund" data-date="Gloucester, 1961" data-bd="1961" data-hand="h1" data-ink="pen" data-src="../assets/photos/v-man-child.jpg" data-old="1">Dad by the harbour wall with the Mitchells’ boy. He taught half of Gloucester to read. – E.</template></figure></div></section>
+    <section class="yr" id="y1962" data-dec="1960" aria-labelledby="h1962"><div class="yl"><h2 id="h1962"><span class="yy">1962</span></h2><p class="ym">September</p><p class="yt">Ada in her good cardigan</p></div><div class="grid one"><figure class="ph" data-p="ada" data-ms="0" data-i="7"><button type="button" class="mat" aria-label="Open Ada in her good cardigan, September 1962"><img src="../assets/photos/v-woman.jpg" alt="Ada in her good cardigan" class="old" loading="lazy"></button><figcaption>Ada in her good cardigan</figcaption><template class="data" data-title="Ada in her good cardigan" data-date="September 1962" data-bd="Sept ’62" data-hand="h2" data-ink="pencil" data-src="../assets/photos/v-woman.jpg" data-old="1">Mum in the garden. Blackberry season, so purple fingers, guaranteed. – E.</template></figure></div></section>
+    <section class="yr" id="y1974" data-dec="1970" aria-labelledby="h1974"><div class="yl"><h2 id="h1974"><span class="yy">1974</span><svg class="leafmark" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 15C14 2 40 0 58 13C42 28 16 28 2 15Z" fill="#A9B49E"/><path d="M3 15H56M18 15l7-7M30 15l7-7M18 15l7 6M30 15l7 6M42 14l6-5M42 14l6 5" stroke="#6B4A33" stroke-opacity=".45" stroke-width=".9" fill="none"/></svg></h2><p class="ym">21 September</p><p class="yt">Thomas &amp; Eleanor marry</p></div><div class="grid one"><figure class="ph wide" data-p="thomas eleanor" data-ms="1" data-i="8"><button type="button" class="mat" aria-label="Open Thomas &amp; Eleanor marry, 21 September 1974"><img src="../assets/photos/v-wedding-car.jpg" alt="Thomas &amp; Eleanor marry" class="old" loading="lazy"></button><figcaption>Thomas &amp; Eleanor marry</figcaption><template class="data" data-title="Thomas &amp; Eleanor marry" data-date="21 September 1974" data-bd="21.9.74" data-hand="h1" data-ink="pen" data-src="../assets/photos/v-wedding-car.jpg" data-old="1">Confetti in the Morris Minor for WEEKS. Still found bits in the vents that Christmas. – E.</template></figure></div></section>
+    <section class="yr" id="y1979" data-dec="1970" aria-labelledby="h1979"><div class="yl"><h2 id="h1979"><span class="yy">1979</span><svg class="leafmark" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 15C14 2 40 0 58 13C42 28 16 28 2 15Z" fill="#A9B49E"/><path d="M3 15H56M18 15l7-7M30 15l7-7M18 15l7 6M30 15l7 6M42 14l6-5M42 14l6 5" stroke="#6B4A33" stroke-opacity=".45" stroke-width=".9" fill="none"/></svg></h2><p class="ym">3 March</p><p class="yt">Daniel is born</p></div><div class="grid one"><figure class="ph wide" data-p="thomas eleanor daniel" data-ms="1" data-i="9"><button type="button" class="mat" aria-label="Open Daniel is born, 3 March 1979"><img src="../assets/photos/v-couple-baby.jpg" alt="Daniel is born" class="old" loading="lazy"></button><figcaption>Daniel is born</figcaption><template class="data" data-title="Daniel is born" data-date="3 March 1979" data-bd="3 Mar ’79" data-hand="h2" data-ink="pen" data-src="../assets/photos/v-couple-baby.jpg" data-old="1">Dan, 2 days old. Thomas wouldn’t put him down all evening. Neither would I. – E.</template></figure></div></section>
+    <section class="yr" id="y1985" data-dec="1980" aria-labelledby="h1985"><div class="yl"><h2 id="h1985"><span class="yy">1985</span></h2><p class="ym">Plymouth</p><p class="yt">The orange armchair</p></div><div class="grid one"><figure class="ph" data-p="eleanor daniel hannah" data-ms="0" data-i="10"><button type="button" class="mat" aria-label="Open The orange armchair, Plymouth, 1985"><img src="../assets/photos/v-woman-children.jpg" alt="The orange armchair" class="old" loading="lazy"></button><figcaption>The orange armchair</figcaption><template class="data" data-title="The orange armchair" data-date="Plymouth, 1985" data-bd="Aug ’85" data-hand="h1" data-ink="pencil" data-src="../assets/photos/v-woman-children.jpg" data-old="1">The orange chair. It rained every single day that August. Dan + Hannah never noticed. – E.</template></figure></div></section>
+    <section class="yr" id="y1988" data-dec="1980" aria-labelledby="h1988"><div class="yl"><h2 id="h1988"><span class="yy">1988</span></h2><p class="ym">Gloucester</p><p class="yt">Ada’s garden</p></div><div class="grid one"><figure class="ph" data-p="ada eleanor daniel hannah" data-ms="0" data-i="11"><button type="button" class="mat" aria-label="Open Ada’s garden, Gloucester, 1988"><img src="../assets/photos/v-couple.jpg" alt="Ada’s garden" class="old" loading="lazy"></button><figcaption>Ada’s garden</figcaption><template class="data" data-title="Ada’s garden" data-date="Gloucester, 1988" data-bd="Jul ’88" data-hand="h2" data-ink="pen" data-src="../assets/photos/v-couple.jpg" data-old="1">Three lots of Clarkes in Gran’s garden. Hannah’s fringe: Mum cut it. Never again. – D.</template></figure></div></section>
+    <p class="gapline" id="y1990" data-dec="1990"><span class="gy">1989 – 2010</span><span class="gn">Thin years. Got any photos? Ask Hannah, she has a shoebox.</span></p>
+    <section class="yr" id="y2011" data-dec="2010" aria-labelledby="h2011"><div class="yl"><h2 id="h2011"><span class="yy">2011</span></h2><p class="ym">May</p><p class="yt">Clara meets the family</p></div><div class="grid one"><figure class="ph" data-p="clara thomas eleanor daniel" data-ms="0" data-i="12"><button type="button" class="mat" aria-label="Open Clara meets the family, May 2011"><img src="../assets/photos/porch-family.jpg" alt="Clara meets the family" class="" loading="lazy"></button><figcaption>Clara meets the family</figcaption><template class="data" data-title="Clara meets the family" data-date="May 2011" data-bd="May ’11" data-hand="h1" data-ink="pen" data-src="../assets/photos/porch-family.jpg" data-old="0">Clara’s first Sunday lunch here. Had seconds of the crumble. That settled it. – E.</template></figure></div></section>
+    <section class="yr" id="y2013" data-dec="2010" aria-labelledby="h2013"><div class="yl"><h2 id="h2013"><span class="yy">2013</span><svg class="leafmark" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 15C14 2 40 0 58 13C42 28 16 28 2 15Z" fill="#A9B49E"/><path d="M3 15H56M18 15l7-7M30 15l7-7M18 15l7 6M30 15l7 6M42 14l6-5M42 14l6 5" stroke="#6B4A33" stroke-opacity=".45" stroke-width=".9" fill="none"/></svg></h2><p class="ym">9 April</p><p class="yt">Lucy is born</p></div><div class="grid one"><figure class="ph wide" data-p="clara lucy" data-ms="1" data-i="13"><button type="button" class="mat" aria-label="Open Lucy is born, 9 April 2013"><img src="../assets/photos/mother-baby.jpg" alt="Lucy is born" class="" loading="lazy"></button><figcaption>Lucy is born</figcaption><template class="data" data-title="Lucy is born" data-date="9 April 2013" data-bd="9.4.13" data-hand="h2" data-ink="pen" data-src="../assets/photos/mother-baby.jpg" data-old="0">Lucy, 7lb 2oz, 4 in the morning. Dan cried more than she did. – C.</template></figure></div></section>
+    <section class="yr" id="y2016" data-dec="2010" aria-labelledby="h2016"><div class="yl"><h2 id="h2016"><span class="yy">2016</span><svg class="leafmark" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 15C14 2 40 0 58 13C42 28 16 28 2 15Z" fill="#A9B49E"/><path d="M3 15H56M18 15l7-7M30 15l7-7M18 15l7 6M30 15l7 6M42 14l6-5M42 14l6 5" stroke="#6B4A33" stroke-opacity=".45" stroke-width=".9" fill="none"/></svg></h2><p class="ym"></p><p class="yt">Oliver arrives</p></div><div class="grid one"><figure class="ph wide" data-p="clara oliver" data-ms="1" data-i="14"><button type="button" class="mat" aria-label="Open Oliver arrives, 2016"><img src="../assets/photos/mom-child.jpg" alt="Oliver arrives" class="" loading="lazy"></button><figcaption>Oliver arrives</figcaption><template class="data" data-title="Oliver arrives" data-date="2016" data-bd="2016" data-hand="h1" data-ink="pen" data-src="../assets/photos/mom-child.jpg" data-old="0">Ollie’s first proper laugh. It was at the dog. – C.</template></figure></div></section>
+    <section class="yr" id="y2019" data-dec="2010" aria-labelledby="h2019"><div class="yl"><h2 id="h2019"><span class="yy">2019</span></h2><p class="ym"></p><p class="yt">Lucy &amp; Grandpa</p></div><div class="grid one"><figure class="ph" data-p="thomas lucy" data-ms="0" data-i="15"><button type="button" class="mat" aria-label="Open Lucy &amp; Grandpa, 2019"><img src="../assets/photos/grandpa-girl.jpg" alt="Lucy &amp; Grandpa" class="" loading="lazy"></button><figcaption>Lucy &amp; Grandpa</figcaption><template class="data" data-title="Lucy &amp; Grandpa" data-date="2019" data-bd="’19" data-hand="h2" data-ink="pencil" data-src="../assets/photos/grandpa-girl.jpg" data-old="0">Grandpa + Lucy. She told him trees have birthdays. He agreed with her. – C.</template></figure></div></section>
+    <section class="yr" id="y2021" data-dec="2020" aria-labelledby="h2021"><div class="yl"><h2 id="h2021"><span class="yy">2021</span></h2><p class="ym">Spring</p><p class="yt">Three courgettes</p></div><div class="grid one"><figure class="ph" data-p="oliver" data-ms="0" data-i="16"><button type="button" class="mat" aria-label="Open Three courgettes, Spring 2021"><img src="../assets/photos/boy-garden.jpg" alt="Three courgettes" class="" loading="lazy"></button><figcaption>Three courgettes</figcaption><template class="data" data-title="Three courgettes" data-date="Spring 2021" data-bd="Spring ’21" data-hand="h1" data-ink="pen" data-src="../assets/photos/boy-garden.jpg" data-old="0">Ollie’s veg patch, year one. Three courgettes, all named. Ate none of them. – D.</template></figure></div></section>
+    <section class="yr" id="y2023" data-dec="2020" aria-labelledby="h2023"><div class="yl"><h2 id="h2023"><span class="yy">2023</span><svg class="leafmark" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 15C14 2 40 0 58 13C42 28 16 28 2 15Z" fill="#A9B49E"/><path d="M3 15H56M18 15l7-7M30 15l7-7M18 15l7 6M30 15l7 6M42 14l6-5M42 14l6 5" stroke="#6B4A33" stroke-opacity=".45" stroke-width=".9" fill="none"/></svg></h2><p class="ym">14 March</p><p class="yt">Rose arrives</p></div><div class="grid"><figure class="ph" data-p="eleanor rose" data-ms="1" data-i="17"><button type="button" class="mat" aria-label="Open Rose is born, 14 March 2023"><img src="../assets/photos/grandma-baby.jpg" alt="Rose is born" class="" loading="lazy"></button><figcaption>Rose is born</figcaption><template class="data" data-title="Rose is born" data-date="14 March 2023" data-bd="Mar ’23" data-hand="h2" data-ink="pen" data-src="../assets/photos/grandma-baby.jpg" data-old="0">Rose meets Gran. Gran says she has the Clarke chin. Poor thing. – H.</template></figure><figure class="ph" data-p="thomas rose" data-ms="0" data-i="18"><button type="button" class="mat" aria-label="Open Thomas meets Rose, March 2023"><img src="../assets/photos/dad-baby.jpg" alt="Thomas meets Rose" class="" loading="lazy"></button><figcaption>Thomas meets Rose</figcaption><template class="data" data-title="Thomas meets Rose" data-date="March 2023" data-bd="15.3.23" data-hand="h1" data-ink="pencil" data-src="../assets/photos/dad-baby.jpg" data-old="0">Dad held her for an hour and didn’t say a word. Highest compliment there is. – D.</template></figure></div></section>
+    <section class="yr" id="y2024" data-dec="2020" aria-labelledby="h2024"><div class="yl"><h2 id="h2024"><span class="yy">2024</span></h2><p class="ym">August</p><p class="yt">A week in Wellfleet</p></div><div class="grid"><figure class="ph" data-p="clara daniel rose" data-ms="0" data-i="19"><button type="button" class="mat" aria-label="Open Wellfleet, August 2024"><img src="../assets/photos/beach-family.jpg" alt="Wellfleet" class="" loading="lazy"></button><figcaption>Wellfleet</figcaption><template class="data" data-title="Wellfleet" data-date="August 2024" data-bd="Aug ’24" data-hand="h1" data-ink="pen" data-src="../assets/photos/beach-family.jpg" data-old="0">Wellfleet. Rose’s first time in the sea. She did not approve. – C.</template></figure><figure class="ph" data-p="daniel oliver" data-ms="0" data-i="20"><button type="button" class="mat" aria-label="Open The edge of the sea, August 2024"><img src="../assets/photos/father-son-beach.jpg" alt="The edge of the sea" class="" loading="lazy"></button><figcaption>The edge of the sea</figcaption><template class="data" data-title="The edge of the sea" data-date="August 2024" data-bd="Aug ’24" data-hand="h2" data-ink="pencil" data-src="../assets/photos/father-son-beach.jpg" data-old="0">Dan + Ollie off to find ‘the edge of the sea’. Back by lunch, no luck. – C.</template></figure><figure class="ph" data-p="clara lucy" data-ms="0" data-i="21"><button type="button" class="mat" aria-label="Open The pond, August 2024"><img src="../assets/photos/mother-child-lake.jpg" alt="The pond" class="" loading="lazy"></button><figcaption>The pond</figcaption><template class="data" data-title="The pond" data-date="August 2024" data-bd="Aug ’24" data-hand="h1" data-ink="pen" data-src="../assets/photos/mother-child-lake.jpg" data-old="0">Me + Lucy at the kettle pond. Freezing. Worth it. – C.</template></figure><figure class="ph" data-p="hannah" data-ms="0" data-i="22"><button type="button" class="mat" aria-label="Open Under the big oak, August 2024"><img src="../assets/photos/picnic.jpg" alt="Under the big oak" class="" loading="lazy"></button><figcaption>Under the big oak</figcaption><template class="data" data-title="Under the big oak" data-date="August 2024" data-bd="Aug ’24" data-hand="h2" data-ink="pen" data-src="../assets/photos/picnic.jpg" data-old="0">Picnic under the big oak by the dunes. Theo ate four sandwiches. Four. – H.</template></figure><figure class="ph" data-p="hannah" data-ms="0" data-i="23"><button type="button" class="mat" aria-label="Open Race to the cottage, August 2024"><img src="../assets/photos/garden-run.jpg" alt="Race to the cottage" class="" loading="lazy"></button><figcaption>Race to the cottage</figcaption><template class="data" data-title="Race to the cottage" data-date="August 2024" data-bd="Aug ’24" data-hand="h1" data-ink="pencil" data-src="../assets/photos/garden-run.jpg" data-old="0">Race back to the cottage. Mia won (she started early). – H.</template></figure><figure class="ph" data-p="thomas" data-ms="0" data-i="24"><button type="button" class="mat" aria-label="Open Grandpa &amp; Noah, August 2024"><img src="../assets/photos/dad-boy.jpg" alt="Grandpa &amp; Noah" class="" loading="lazy"></button><figcaption>Grandpa &amp; Noah</figcaption><template class="data" data-title="Grandpa &amp; Noah" data-date="August 2024" data-bd="Aug ’24" data-hand="h2" data-ink="pen" data-src="../assets/photos/dad-boy.jpg" data-old="0">Thomas + Noah. Third grandchild to fall asleep on him on a beach. – E.</template></figure></div></section>
+    <section class="yr" id="y2025" data-dec="2020" aria-labelledby="h2025"><div class="yl"><h2 id="h2025"><span class="yy">2025</span></h2><p class="ym">December</p><p class="yt">Christmas at Eleanor’s</p></div><div class="grid"><figure class="ph" data-p="eleanor thomas hannah daniel clara" data-ms="0" data-i="25"><button type="button" class="mat" aria-label="Open Christmas at Eleanor’s, December 2025"><img src="../assets/photos/toast.jpg" alt="Christmas at Eleanor’s" class="" loading="lazy"></button><figcaption>Christmas at Eleanor’s</figcaption><template class="data" data-title="Christmas at Eleanor’s" data-date="December 2025" data-bd="25.12.25" data-hand="h1" data-ink="pen" data-src="../assets/photos/toast.jpg" data-old="0">Christmas at Mum’s. Fourteen round the table, two chairs borrowed from next door. – H.</template></figure><figure class="ph" data-p="eleanor hannah" data-ms="0" data-i="26"><button type="button" class="mat" aria-label="Open Mum &amp; Mia, December 2025"><img src="../assets/photos/grandma-hug.jpg" alt="Mum &amp; Mia" class="" loading="lazy"></button><figcaption>Mum &amp; Mia</figcaption><template class="data" data-title="Mum &amp; Mia" data-date="December 2025" data-bd="Dec ’25" data-hand="h2" data-ink="pencil" data-src="../assets/photos/grandma-hug.jpg" data-old="0">Mum + Mia. Mia gave her a drawing of all of us as trees. It’s on the fridge. – H.</template></figure></div></section>
+    <section class="yr" id="y2026" data-dec="2020" aria-labelledby="h2026"><div class="yl"><h2 id="h2026"><span class="yy">2026</span></h2><p class="ym">June</p><p class="yt">Eleanor’s 75th</p></div><div class="grid"><figure class="ph" data-p="eleanor thomas daniel clara hannah" data-ms="0" data-i="27"><button type="button" class="mat" aria-label="Open Eleanor’s 75th, June 2026"><img src="../assets/photos/garden-walk.jpg" alt="Eleanor’s 75th" class="" loading="lazy"></button><figcaption>Eleanor’s 75th</figcaption><template class="data" data-title="Eleanor’s 75th" data-date="June 2026" data-bd="June ’26" data-hand="h1" data-ink="pen" data-src="../assets/photos/garden-walk.jpg" data-old="0">Mum’s 75th. She said no fuss. We made a fuss. – D.</template></figure><figure class="ph" data-p="eleanor thomas" data-ms="0" data-i="28"><button type="button" class="mat" aria-label="Open Under the copper beech, June 2026"><img src="../assets/photos/lawn.jpg" alt="Under the copper beech" class="" loading="lazy"></button><figcaption>Under the copper beech</figcaption><template class="data" data-title="Under the copper beech" data-date="June 2026" data-bd="June ’26" data-hand="h2" data-ink="pencil" data-src="../assets/photos/lawn.jpg" data-old="0">Everyone under the copper beech. Took eleven tries to get Noah looking. – L.</template></figure></div></section>
+    <section class="yr" id="y2026-nov" data-dec="2020" aria-labelledby="h2026-nov"><div class="yl"><h2 id="h2026-nov"><span class="yy">2026</span></h2><p class="ym">November</p><p class="yt">Sunday lunch</p></div><div class="grid one"><figure class="ph" data-p="thomas eleanor hannah daniel clara" data-ms="0" data-i="29"><button type="button" class="mat" aria-label="Open Sunday lunch, November 2026"><img src="../assets/photos/dinner.jpg" alt="Sunday lunch" class="" loading="lazy"><span class="newtag">New this week</span></button><figcaption>Sunday lunch</figcaption><template class="data" data-title="Sunday lunch" data-date="November 2026" data-bd="Nov ’26" data-hand="h1" data-ink="pen" data-src="../assets/photos/dinner.jpg" data-old="0">Sunday lunch. Same table since 1979, a few new scratches every week. – H.</template></figure></div></section>
+    <p class="empty" id="empty" hidden>Nothing here for that person yet.</p>
+  </div>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photograph" hidden>
+  <button type="button" class="nav prev" aria-label="Previous photograph"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+  <figure><img class="big" src="" alt=""></figure>
+  <div class="side-info">
+    <p class="count"></p>
+    <h2 class="lb-title"></h2>
+    <p class="lb-date"></p>
+    <div class="back"><span class="bd"></span><span class="bn"></span></div>
+  </div>
+  <button type="button" class="nav next" aria-label="Next photograph"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg></button>
+  <button type="button" class="x" aria-label="Close"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15"/></svg></button>
+</div>
+
+<div class="inv-back" id="invite" hidden>
+  <div class="inv" role="dialog" aria-modal="true" aria-labelledby="inv-t">
+    <button type="button" class="inv-x" aria-label="Close">&times;</button>
+    <h2 id="inv-t">Invite family</h2>
+    <p class="inv-lead">They'll get a short note from you and a link to the Bennett family tree.</p>
+    <form class="inv-form" novalidate>
+      <label class="inv-l" for="inv-e1">Email address</label>
+      <div class="inv-emails"><input id="inv-e1" type="email" placeholder="name@example.com" autocomplete="off"></div>
+      <button type="button" class="inv-more">+ Add another</button>
+      <label class="inv-l" for="inv-role">They can</label>
+      <select id="inv-role">
+        <option>View the tree and timeline</option>
+        <option selected>Add memories and photographs</option>
+        <option>Edit the family tree</option>
+      </select>
+      <label class="inv-l" for="inv-note">A note from you <span>(optional)</span></label>
+      <textarea id="inv-note" rows="3">Thought you'd like to see these. Add anything you have of Peggy and Arthur. Clara</textarea>
+      <div class="inv-link"><span class="inv-l">Or share a link</span><div class="inv-copy"><input id="inv-url" type="text" readonly value="familytree.app/join/bennett-7Q4M" aria-label="Invite link"><button type="button" class="inv-copybtn">Copy link</button></div></div>
+      <p class="inv-msg" role="status" aria-live="polite"></p>
+      <div class="inv-actions"><button type="button" class="inv-cancel">Cancel</button><button type="submit" class="inv-send">Send invitations</button></div>
+    </form>
+  </div>
+</div>
+
+<nav class="review" aria-label="Concept pages">
+  <b>Concept I · Heartwood</b>
+  <a target="_self" href="landing.html">Landing</a><a target="_self" href="dashboard.html">Dashboard</a><a target="_self" href="timeline.html" aria-current="page">Timeline</a><a target="_self" href="tree.html">Tree</a>
+  <a class="all" href="/collection-2">All concepts</a>
+</nav>
+
+<script>
+
+(function(){
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var blocks=[].slice.call(document.querySelectorAll('.yr')), gap=document.getElementById('y1990');
+  var photos=[].slice.call(document.querySelectorAll('.ph')), tiles=[].slice.call(document.querySelectorAll('.wt'));
+  var empty=document.getElementById('empty');
+
+  /* filters */
+  var fMode='all', who=document.getElementById('who');
+  function filter(){
+    var person=who.value;
+    photos.forEach(function(p){ var ok=(fMode==='all'||p.getAttribute('data-ms')==='1')&&(!person||(' '+p.getAttribute('data-p')+' ').indexOf(' '+person+' ')>-1); p.classList.toggle('hid',!ok); });
+    blocks.forEach(function(b){ b.classList.toggle('hid',!b.querySelector('.ph:not(.hid)')); });
+    gap.classList.toggle('hid',fMode!=='all'||!!person);
+    tiles.forEach(function(t){ var d=t.getAttribute('data-dec'); var has=(d==='1990'||d==='2000')?!gap.classList.contains('hid'):blocks.some(function(b){return !b.classList.contains('hid')&&b.getAttribute('data-dec')===d;}); t.classList.toggle('off',!has); });
+    empty.hidden=blocks.some(function(b){return !b.classList.contains('hid');});
+    spy();
+  }
+  [].forEach.call(document.querySelectorAll('.tog button'),function(b){ b.addEventListener('click',function(){ fMode=b.getAttribute('data-f'); [].forEach.call(document.querySelectorAll('.tog button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false');}); filter(); }); });
+  who.addEventListener('change',filter);
+
+  /* decade tiles: jump, and light up the decade you're in */
+  tiles.forEach(function(t){ t.addEventListener('click',function(){ var d=t.getAttribute('data-dec'); var el=(d==='1990'||d==='2000')?gap:blocks.filter(function(b){return !b.classList.contains('hid')&&b.getAttribute('data-dec')===d;})[0]; if(el) el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); }); });
+  var curDec='';
+  function setDec(d){ if(d===curDec) return; curDec=d; tiles.forEach(function(t){ var on=t.getAttribute('data-dec')===d; if(on&&!reduce){t.classList.remove('flip');void t.offsetWidth;t.classList.add('flip');} t.classList.toggle('on',on); t.setAttribute('aria-current',on?'true':'false'); }); }
+  function spy(){ var line=140, d=null; var els=blocks.concat([gap]).filter(function(b){return !b.classList.contains('hid');}).sort(function(a,b){return a.getBoundingClientRect().top-b.getBoundingClientRect().top;});
+    els.forEach(function(b){ if(b.getBoundingClientRect().top<=line+40) d=b.getAttribute('data-dec'); }); if(!d&&els[0]) d=els[0].getAttribute('data-dec'); if(d) setDec(d); }
+  var tk=false; window.addEventListener('scroll',function(){ if(tk) return; tk=true; requestAnimationFrame(function(){tk=false;spy();}); },{passive:true});
+  spy();
+
+  /* lightbox */
+  var lb=document.getElementById('lb'), big=lb.querySelector('.big'), tt=lb.querySelector('.lb-title'), dt=lb.querySelector('.lb-date'), ct=lb.querySelector('.count'),
+      back=lb.querySelector('.back'), bd=back.querySelector('.bd'), bn=back.querySelector('.bn'), prev=lb.querySelector('.prev'), next=lb.querySelector('.next'), x=lb.querySelector('.x');
+  var list=[], pos=0, opener=null;
+  function vis(){ return photos.filter(function(p){return !p.classList.contains('hid');}); }
+  function show(i){
+    pos=i; var p=list[i], d=p.querySelector('template.data'), blk=p.closest('.yr');
+    var inYear=list.filter(function(q){return q.closest('.yr')===blk;}), k=inYear.indexOf(p);
+    big.src=d.getAttribute('data-src'); big.alt=d.getAttribute('data-title'); big.classList.toggle('old',d.getAttribute('data-old')==='1');
+    tt.textContent=d.getAttribute('data-title'); dt.textContent=d.getAttribute('data-date');
+    ct.textContent=(k+1)+' / '+inYear.length+'  \u00b7  '+blk.querySelector('.yy').textContent;
+    back.className='back '+d.getAttribute('data-hand')+' '+d.getAttribute('data-ink'); bd.textContent=d.getAttribute('data-bd'); bn.textContent=d.content.textContent;
+    prev.disabled=i===0; next.disabled=i===list.length-1;
+  }
+  function open(p){ list=vis(); opener=p.querySelector('.mat'); lb.hidden=false; document.body.classList.add('lb-open'); show(list.indexOf(p)); x.focus(); }
+  function close(){ lb.hidden=true; document.body.classList.remove('lb-open'); if(opener) opener.focus(); }
+  photos.forEach(function(p){ p.querySelector('.mat').addEventListener('click',function(){ open(p); }); });
+  prev.addEventListener('click',function(){ if(pos>0) show(pos-1); });
+  next.addEventListener('click',function(){ if(pos<list.length-1) show(pos+1); });
+  x.addEventListener('click',close);
+  lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
+  document.addEventListener('keydown',function(e){
+    if(lb.hidden) return;
+    if(e.key==='Escape'){ e.preventDefault(); close(); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); next.click(); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); prev.click(); }
+    else if(e.key==='Tab'){ var f=[x,prev,next].filter(function(b){return !b.disabled;}); var i=f.indexOf(document.activeElement); e.preventDefault(); var n=e.shiftKey?(i<=0?f.length-1:i-1):(i===f.length-1?0:i+1); f[n].focus(); }
+  });
+  var sx=null; lb.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; },{passive:true});
+  lb.addEventListener('touchend',function(e){ if(sx===null) return; var dx=e.changedTouches[0].clientX-sx; sx=null; if(Math.abs(dx)>50){ if(dx<0) next.click(); else prev.click(); } });
+
+  /* deep links: #yNNNN is a normal anchor; #photo-N opens the lightbox on photo N (for review) */
+  function fromHash(){ var m=/^#photo-(\d+)$/.exec(location.hash); if(m){ var p=photos.filter(function(q){return q.getAttribute('data-i')===m[1];})[0]; if(p){ p.scrollIntoView({block:'center'}); open(p); } } }
+  fromHash(); window.addEventListener('hashchange',fromHash);
+})();
+
+</script>
+<script>
+/* menu items that are not built yet: they do nothing */
+document.querySelectorAll('.side [data-soon]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();});});
+</script>
+<script>
+/* Invite family: a modal, not a page. Nothing is really sent. */
+(function(){
+  var back=document.getElementById('invite'); if(!back) return;
+  var box=back.querySelector('.inv'), form=back.querySelector('.inv-form'), msg=back.querySelector('.inv-msg'), list=back.querySelector('.inv-emails'), lastFocus=null, n=1;
+  function focusables(){return [].slice.call(box.querySelectorAll('button,input,select,textarea,a[href]')).filter(function(e){return !e.disabled&&e.offsetParent!==null;});}
+  function open(){lastFocus=document.activeElement; back.hidden=false; msg.textContent=''; msg.className='inv-msg'; setTimeout(function(){var f=box.querySelector('#inv-e1'); if(f) f.focus();},30);}
+  function close(){back.hidden=true; if(history.replaceState&&location.hash==='#invite') history.replaceState(null,'',location.pathname+location.search); if(lastFocus&&lastFocus.focus) lastFocus.focus();}
+  document.querySelectorAll('.js-invite').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();open();});});
+  back.querySelector('.inv-x').addEventListener('click',close);
+  back.querySelector('.inv-cancel').addEventListener('click',close);
+  back.addEventListener('mousedown',function(e){if(e.target===back) close();});
+  document.addEventListener('keydown',function(e){
+    if(back.hidden) return;
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){var f=focusables(); if(!f.length) return; var a=f[0], z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();} else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+  });
+  back.querySelector('.inv-more').addEventListener('click',function(){
+    if(n>=5) return; n++; var i=document.createElement('input'); i.type='email'; i.placeholder='name@example.com'; i.autocomplete='off'; i.setAttribute('aria-label','Email address '+n); list.appendChild(i); i.focus();
+  });
+  var url=back.querySelector('#inv-url'), cb=back.querySelector('.inv-copybtn');
+  cb.addEventListener('click',function(){
+    function fallback(){url.focus(); url.select(); cb.textContent='Selected';}
+    try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText('https://'+url.value).then(function(){cb.textContent='Copied';},fallback); } else fallback(); }catch(err){ fallback(); }
+    setTimeout(function(){cb.textContent='Copy link';},2200);
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var emails=[].slice.call(list.querySelectorAll('input')).map(function(i){return i.value.trim();}).filter(Boolean);
+    var bad=emails.filter(function(v){return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);});
+    if(!emails.length){msg.className='inv-msg err'; msg.textContent='Add at least one email address.'; list.querySelector('input').focus(); return;}
+    if(bad.length){msg.className='inv-msg err'; msg.textContent='Check this address: '+bad[0]; return;}
+    msg.className='inv-msg'; msg.textContent='Invitations ready to send to '+emails.length+(emails.length===1?' person.':' people.');
+  });
+  if(location.hash==='#invite') open();
+})();
+</script>
+</body>
+</html>
