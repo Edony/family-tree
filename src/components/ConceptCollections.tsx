@@ -12,14 +12,24 @@ export interface CollectionItem {
   external?: boolean;
 }
 
-/** Collection 1: the Next.js concepts A–F. */
-export const collectionOne: CollectionItem[] = concepts.map((concept) => ({
-  key: concept.id,
-  label: concept.letter,
-  name: concept.name,
-  href: conceptHref(concept.id),
-  image: `/previews/concept-${concept.id}.jpg`,
-}));
+/** Collection 1: the Next.js concepts A–F, plus G (static: Heartwood's pages with a Concept D style tree). */
+export const collectionOne: CollectionItem[] = [
+  ...concepts.map((concept) => ({
+    key: concept.id,
+    label: concept.letter,
+    name: concept.name,
+    href: conceptHref(concept.id),
+    image: `/previews/concept-${concept.id}.jpg`,
+  })),
+  {
+    key: "g",
+    label: "G",
+    name: "Heartwood · Heirloom tree",
+    href: "/concepts-g/landing.html",
+    image: "/previews/concept-g.jpg",
+    external: true,
+  },
+];
 
 /** Collection 2: three static concepts that live in /public/concepts-2. */
 export const collectionTwo: CollectionItem[] = [
