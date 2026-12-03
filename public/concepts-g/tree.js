@@ -292,11 +292,12 @@ function clear(id) {
   const el = spot(id), s = $('ft-scroll'); if (!el) return;
   const over = () => el.getBoundingClientRect().bottom + 24 - $('ft-pop').getBoundingClientRect().top;
   s.style.scrollBehavior = 'auto'; if (over() > 0) s.scrollTop += over();
-  if (over() > 0) scrollBy(0, over());
+  if (over() > 0) scrollBy({top: over(), behavior: 'instant'});
+  const t = el.getBoundingClientRect().top - 90; if (t < 0) scrollBy({top: t, behavior: 'instant'});
 }
 /* where a person opens: a small pop-up in 1, a large portrait in 2, a low strip in 3 */
 function details() {
-  const pop = $('ft-pop'); pop.hidden = !opened; $('ft-dim').hidden = !(opened && view === '2'); if (pop.hidden) return;
+  const pop = $('ft-pop'); pop.hidden = !opened; document.querySelector('.ft').classList.toggle('roomy', opened && view === '3'); $('ft-dim').hidden = !(opened && view === '2'); if (pop.hidden) return;
   const p = fam.people[sel], x = '<button type="button" class="ft-x" data-do="shut" aria-label="Close">&times;</button>', pic = `<span class="pic${p.bw ? ' bw' : ''}">${face(p)}</span>`;
   pop.className = 'ft-box ft-pop' + (view === '2' ? ' big' : view === '3' ? ' low' : '');
   pop.setAttribute('aria-label', p.n); pop.setAttribute('aria-modal', view === '2');

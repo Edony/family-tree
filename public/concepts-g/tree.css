@@ -120,6 +120,7 @@
 .ft-pop.big .letter{display:block}
 
 /* 3: a tree that grows upwards */
+.ft.roomy{padding-bottom:380px}
 .ft[data-kind="3"] .ft-scroll{background:linear-gradient(#EEF1E6,#F7F1E3)}
 .tw{position:absolute;border-radius:14px;background:var(--paper);box-shadow:0 10px 20px -13px rgba(60,40,20,.75)}
 .ft[data-kind="3"] .wires{z-index:0}
