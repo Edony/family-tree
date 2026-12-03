@@ -2,10 +2,10 @@
    trees keep working as people are added.
    1 Generations: everyone, row by row; branches fold away
       and a person opens in a small pop-up beside them
-   2 Step by step: a column for each generation; press a couple and their children
-      open in the next column. A slim bar at the bottom tells who is chosen
-   3 Photo wall: one family on the wall at a time; press a frame to go inside it,
-      and a person opens as a large portrait in the middle of the page */
+   2 Family book: a book that opens; every family has its own two pages and
+      pressing a child turns the page to theirs
+   3 Circles: the whole family in one picture, circles inside circles; pressing one
+      moves the camera into it, and a person's photograph grows until it fills the view */
 (function () {
 'use strict';
 const PHOTOS = 'assets/photos/', STORE = 'family-tree-added-v1';
@@ -14,7 +14,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp
 const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 const ME = window.FAMILY.me;
 
-let fam, size = 'today', view = '1', sel = ME, centre = null, trail = null, opened = false, zoom = 1, fitted = true, base = {w: 800, h: 600};
+let fam, size = 'today', view = '1', sel = ME, at = null, focus = null, lone = null, opened = false, zoom = 1, fitted = true, base = {w: 800, h: 600};
 let shut = new Set();
 let added = read();
 
@@ -33,8 +33,7 @@ function build() {
   const lost = added.filter(op => fam.people[op.to] && attach(op));
   index();
   if (!fam.people[sel]) sel = ME;
-  if (centre && !fam.people[centre]) centre = null;
-  if (trail && !trail.every(x => fam.people[x])) trail = null;
+  at = focus = lone = null;
   return lost;
 }
 function index() {
@@ -73,7 +72,7 @@ function grow() {
   const sur = id => fam.people[id].n.split(' ').pop();
   const family = (id, kids) => {
     const y = yearOf(fam.people[id]), p = make(last[Math.floor(rnd() * last.length)], y + Math.floor(rnd() * 5) - 2);
-    fam.people[p].n = first(fam.people[p]) + ' ' + sur(id);
+    const nm = first(fam.people[p]); fam.people[p].n = (nm === first(fam.people[id]) ? names[(n + 7) % names.length] : nm) + ' ' + sur(id);
     const c = {id: 'g' + id, a: id, b: p, m: String(y + 25), k: []};
     for (let i = 0; i < kids; i++) c.k.push(make(sur(id), y + 27 + i * 3));
     fam.couples.push(c); return c.k;
@@ -177,7 +176,8 @@ function paint(ids, o, extra) {
   $('ft-stage').innerHTML = `<svg class="wires" width="${W}" height="${H}" fill="none" stroke="rgba(176,138,98,.9)" stroke-width="1.4" aria-hidden="true">${wires}</svg>${html}`;
   base = {w: W, h: H};
 }
-const face = p => p.photo || p.img ? `<img src="${esc(p.photo || PHOTOS + p.img + '.jpg')}" alt="">` : `<span class="ini t${[...p.n].reduce((t, ch) => t + ch.charCodeAt(0), 0) % 4}">${esc(initials(p))}</span>`;
+const tint = p => [...p.n].reduce((t, ch) => t + ch.charCodeAt(0), 0) % 4;
+const face = p => p.photo || p.img ? `<img src="${esc(p.photo || PHOTOS + p.img + '.jpg')}" alt="">` : `<span class="ini t${tint(p)}">${esc(initials(p))}</span>`;
 function person(id, x, y, o, extra) {
   const p = fam.people[id], more = extra.more ? extra.more(id) : 0;
   return `<button type="button" class="pn${p.bw ? ' bw' : ''}${id === sel ? ' sel' : ''}${extra.far && extra.far(id) ? ' far' : ''}" data-id="${esc(id)}" style="left:${x}px;top:${y}px;width:${o.w}px;font-size:${o.font}px" aria-label="${esc(p.n + ', ' + p.d)}">` +
@@ -225,89 +225,193 @@ function lineage(id) {
 }
 const people = n => n + (n === 1 ? ' person' : ' people');
 
-/* 2: a column for each generation */
-function drawSteps() {
-  if (!trail || !trail.some(x => x === sel || kin(x).partners.includes(sel))) trail = lineage(sel);
-  const old = [...document.querySelectorAll('.st-col .st-list')].map(e => e.scrollTop), was = document.querySelector('.st');
-  const left = was ? was.scrollLeft : 0;
-  const roots = tops().map(c => c.a); if (!roots.includes(trail[0])) roots.unshift(trail[0]);
-  const cols = [{t: 'The oldest', l: roots}];
-  trail.forEach(id => { const l = byAge(kin(id).children); if (l.length) cols.push({t: 'Children of ' + couple(id), l}); });
-  const row = (id, i) => {
-    const p = fam.people[id], m = kin(id).partners, n = branchOf(id).size - 1 - m.length, mine = id === ME || m.includes(ME);
-    return `<button type="button" class="st-p${trail[i] === id ? ' on' : ''}${p.bw ? ' bw' : ''}" data-id="${esc(id)}" data-step="${i}" aria-pressed="${trail[i] === id}" aria-label="${esc(couple(id) + ', ' + p.d + (n ? ', ' + n + ' descendants' : ''))}"><span class="st-f">${face(p)}</span>${m[0] ? `<span class="st-f mate${fam.people[m[0]].bw ? ' bw' : ''}">${face(fam.people[m[0]])}</span>` : ''}<span class="st-n"><b>${esc(couple(id))}</b><small>${esc(p.d)}${mine ? '<em>You</em>' : ''}</small></span>${n ? `<span class="st-c">${n}<i aria-hidden="true">›</i></span>` : ''}</button>`;
-  };
-  $('ft-close').innerHTML = `<div class="st" tabindex="-1"><svg class="st-w" aria-hidden="true"></svg>${cols.map((c, i) => `<section class="st-col" aria-label="${esc(c.t)}"><h2>${esc(c.t)}<small>${c.l.length}</small></h2><div class="st-list"><div>${c.l.map(id => row(id, i)).join('')}</div></div></section>`).join('')}</div>`;
-  const st = document.querySelector('.st'), lists = [...st.querySelectorAll('.st-list')];
-  lists.forEach((e, i) => {
-    if (i < old.length) e.scrollTop = old[i];
-    const on = e.querySelector('.on'); if (on && (on.offsetTop < e.scrollTop || on.offsetTop + on.offsetHeight > e.scrollTop + e.clientHeight)) e.scrollTop = on.offsetTop - (e.clientHeight - on.offsetHeight) / 2;
-    e.addEventListener('scroll', wires, {passive: true});
-  });
-  st.scrollLeft = left; st.scrollTo({left: st.scrollWidth, behavior: was ? smooth : 'auto'});
-  wires();
-  strip(`<span>Press a couple to see their children in the next column</span>${sel !== ME ? '<span class="end"><button type="button" data-do="me">Back to you</button></span>' : ''}`);
-  note('');
+
+/* 2: the family book */
+const TOC = 11, KIDS = 6;
+let leaves = [], openBook = false, turning = 0;
+function chapters() {
+  const list = [], seen = new Set();
+  const walk = (id, d) => { if (seen.has(id)) return; seen.add(id); kin(id).partners.forEach(x => seen.add(x)); const k = byAge(kin(id).children); if (!k.length) return; list.push({id, d}); k.forEach(x => walk(x, d + 1)); };
+  const roots = tops().map(c => c.a), mine = lineage(ME)[0]; roots.sort((a, b) => (b === mine) - (a === mine));
+  roots.forEach(r => walk(r, 0)); return list;
 }
-/* lines from the chosen couple to each child that is in sight */
-function wires() {
-  const st = document.querySelector('.st'); if (!st) return;
-  const svg = st.querySelector('.st-w'), o = st.getBoundingClientRect(), cols = [...st.querySelectorAll('.st-col')]; let d = '';
-  svg.setAttribute('width', 0); const W = st.scrollWidth, H = st.clientHeight; svg.setAttribute('width', W); svg.setAttribute('height', H);
-  const inside = (r, b) => r.top + r.height / 2 > b.top && r.top + r.height / 2 < b.bottom;
-  cols.forEach((c, i) => {
-    const next = cols[i + 1], on = c.querySelector('.on'); if (!next || !on) return;
-    const a = on.getBoundingClientRect(), box = next.querySelector('.st-list').getBoundingClientRect(), own = c.querySelector('.st-list').getBoundingClientRect();
-    if (!inside(a, own)) return;
-    const x1 = a.right - o.left + st.scrollLeft, y1 = a.top + a.height / 2 - o.top;
-    let late = '';
-    next.querySelectorAll('.st-p').forEach(k => {
-      const r = k.getBoundingClientRect(); if (!inside(r, box)) return;
-      const x2 = r.left - o.left + st.scrollLeft, y2 = r.top + r.height / 2 - o.top, m = (x1 + x2) / 2, hot = k.classList.contains('on');
-      const path = `<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"${hot ? ' stroke="#1F3A2E" stroke-width="2.4"' : ''}/>`;
-      if (hot) late += path; else d += path;
-    });
-    d += late;
-  });
-  svg.innerHTML = `<g fill="none" stroke="#B08A62" stroke-width="1.4">${d}</g>`;
+/* the order of the pages: contents, then each family, then the families of its children */
+function bind() {
+  const ch = chapters(); leaves = [];
+  // the first contents page faces the title; the rest fill both sides
+  for (let i = 0, n = 0; n === 0 || i < ch.length; n++) { leaves.push('toc:' + n); i += n ? TOC * 2 : TOC; }
+  ch.forEach(c => { const k = kin(c.id).children.length; leaves.push('fam:' + c.id + ':0'); for (let p = 1, left = k - KIDS; left > 0; p++, left -= KIDS * 2) leaves.push('fam:' + c.id + ':' + p); });
+  return ch;
+}
+const pageNo = key => leaves.indexOf(key) * 2 + 1;
+const famPage = id => 'fam:' + id + ':0';
+const chapterOf = id => [id].concat(kin(id).partners).find(x => leaves.includes(famPage(x)));
+const hasFam = id => !!chapterOf(id);
+/* the pages a person's family is told on */
+const homePage = id => { const l = lineage(id).slice().reverse().find(hasFam); return l ? famPage(chapterOf(l)) : 'toc:0'; };
+const snap = (id, cls) => { const p = fam.people[id]; return `<span class="snap${p.bw ? ' bw' : ''}${cls || ''}">${face(p)}</span>`; };
+function spread(key) {
+  const [kind, id, part] = key.split(':'), no = pageNo(key), folio = n => n > 0 ? `<span class="folio">${n}</span>` : '';
+  if (kind === 'toc') {
+    const ch = bind(), n = +id, row = c => `<button type="button" class="toc" data-pg="${famPage(c.id)}" style="--d:${Math.min(c.d, 6)}"><span>${esc(couple(c.id))}</span><i></i><b>${pageNo(famPage(c.id)) + 1}</b></button>`;
+    const from = n ? TOC + (n - 1) * TOC * 2 : 0;
+    const left = n ? `<div class="tocs">${ch.slice(from, from + TOC).map(row).join('')}</div>` : `<div class="title-pg"><span class="snap wide"><img src="${PHOTOS}porch-family.jpg" alt=""></span><h2>The <em>Bennetts</em></h2><p>${Object.keys(fam.people).length} people, ${chapters().length} families</p></div>`;
+    const right = n ? `<div class="tocs">${ch.slice(from + TOC, from + TOC * 2).map(row).join('')}</div>` : `<h3>Families in this book</h3><div class="tocs">${ch.slice(0, TOC).map(row).join('')}</div>`;
+    return [left + folio(no), right + folio(no + 1)];
+  }
+  if (kind === 'one') {
+    const p = fam.people[id], own = chapterOf(id), up = fam.up[id] && chapterOf(fam.up[id].a);
+    return [`<div class="full${p.bw ? ' bw' : ''}">${face(p)}</div>`, `<div class="life">${heading(id)}${story(id, true)}</div><div class="foot">${own ? `<button type="button" data-pg="${famPage(own)}">Their family</button>` : ''}${up ? `<button type="button" data-pg="${famPage(up)}">Back to ${esc(couple(up))}</button>` : ''}</div>`];
+  }
+  const k = kin(id), both = [id].concat(k.partners), kids = byAge(k.children), p = +part;
+  const tile = (x, i) => { const n = hasFam(x) ? branchOf(x).size : 0; return `<button type="button" class="kid${x === ME || kin(x).partners.includes(ME) ? ' me' : ''}" data-pg="${n ? famPage(chapterOf(x)) : 'one:' + esc(x)}" style="--r:${[-2, 1.4, -1, 2, -1.6, 1][i % 6]}deg" aria-label="${esc(couple(x) + ', ' + fam.people[x].d + (n ? ', a family of ' + n : ''))}">${snap(x)}<b>${esc(couple(x))}</b><small>${n ? 'A family of ' + n : esc(fam.people[x].d)}</small></button>`; };
+  const grid = l => `<div class="kids n${Math.min(l.length, 6)}">${l.map(tile).join('')}</div>`;
+  if (p) { const a = KIDS + (p - 1) * KIDS * 2; return [grid(kids.slice(a, a + KIDS)) + folio(no), grid(kids.slice(a + KIDS, a + KIDS * 2)) + folio(no + 1)]; }
+  const ups = both.map(x => fam.up[x] && chapterOf(fam.up[x].a)).filter(Boolean);
+  return [`<div class="pair">${both.slice(0, 3).map((x, i) => `<button type="button" class="kid" data-pg="one:${esc(x)}" style="--r:${i % 2 ? 1.6 : -1.8}deg" aria-label="${esc(fam.people[x].n)}">${snap(x)}<small>${esc(fam.people[x].d)}</small></button>`).join('')}</div><h2>${esc(couple(id))}</h2>${k.m ? `<p class="wed">Married ${esc(k.m)}</p>` : ''}${both.map(x => fam.people[x].bio).filter(Boolean).slice(0, 2).map(t => `<p class="line">${esc(t)}</p>`).join('')}<div class="foot">${ups.map(x => `<button type="button" data-pg="${famPage(x)}">Back to ${esc(couple(x))}</button>`).join('')}</div>${folio(no)}`,
+    `<h3>${kids.length === 1 ? 'Their child' : 'Their children'}</h3>${grid(kids.slice(0, KIDS))}<div class="foot">${kids.length > KIDS ? `<button type="button" data-pg="fam:${esc(id)}:1">${kids.length - KIDS} more</button>` : ''}<button type="button" data-add="child" data-to="${esc(id)}">+ Add a child</button></div>${folio(no + 1)}`];
+}
+function drawBook() {
+  bind();
+  if (at && at.startsWith('one:') ? !fam.people[at.slice(4)] : at && !leaves.includes(at)) at = null;
+  const fresh = !openBook; if (!at) at = 'toc:0';
+  const [l, r] = spread(at), root = lineage(ME)[0];
+  // ribbons: the contents, then the branches of the oldest couple, then the other side of the family
+  const tabs = [['toc:0', 'Contents'], [famPage(root), couple(root)]].concat(byAge(kin(root).children).filter(hasFam).slice(0, 6).map(x => [famPage(chapterOf(x)), couple(x)]), tops().map(c => c.a).filter(a => a !== root && hasFam(a)).slice(0, 2).map(x => [famPage(x), couple(x)]));
+  $('ft-close').innerHTML = `<div class="bk${fresh && smooth === 'smooth' ? ' shut' : ''}"><div class="bk-in"><div class="pg l" id="bk-l">${l}</div><div class="pg r" id="bk-r">${r}</div><button type="button" class="cover" data-do="book" aria-label="Open the book" hidden><span class="cloth"><b>The Bennetts</b><i>Family book</i></span></button></div><nav class="ribs" aria-label="Parts of the book">${tabs.map(t => `<button type="button" data-pg="${esc(t[0])}">${esc(t[1])}</button>`).join('')}</nav><button type="button" class="turn prev" data-do="prev" aria-label="Page before"></button><button type="button" class="turn next" data-do="next" aria-label="Next page"></button></div>`;
+  openBook = true; marks(); strip(''); note('');
+  const bk = document.querySelector('.bk');
+  if (bk.classList.contains('shut')) { const c = bk.querySelector('.cover'); c.hidden = false; setTimeout(() => lift(bk), 1100); }
+}
+function lift(bk) { if (!bk.isConnected || !bk.classList.contains('shut') || bk.classList.contains('lift')) return; bk.classList.add('lift'); setTimeout(() => { bk.classList.remove('shut', 'lift'); bk.classList.add('set'); const c = bk.querySelector('.cover'); if (c) c.remove(); }, 1000); }
+function marks() {
+  const near = at.startsWith('one:') ? homePage(at.slice(4)) : at, line = near.startsWith('fam:') ? lineage(near.split(':')[1]) : [];
+  let best = null; document.querySelectorAll('.ribs button').forEach(b => { const k = b.dataset.pg, id = k.split(':')[1]; if (k.startsWith('toc') ? at.startsWith('toc') : line.includes(id)) best = b; });
+  document.querySelectorAll('.ribs button').forEach(b => b.setAttribute('aria-current', b === best));
+  const i = leaves.indexOf(near), p = document.querySelector('.turn.prev'), n = document.querySelector('.turn.next'); p.hidden = i <= 0 && !at.startsWith('one:'); n.hidden = i >= leaves.length - 1;
+}
+function turnTo(key) {
+  if (view !== '2' || key === at || !document.querySelector('.bk')) return;
+  const pos = k => { if (!k.startsWith('one:')) return leaves.indexOf(k); return leaves.indexOf(homePage(k.slice(4))) + .5; };
+  const fwd = pos(key) >= pos(at), [l, r] = spread(key), L = $('bk-l'), R = $('bk-r'), old = [L.innerHTML, R.innerHTML];
+  document.querySelectorAll('.leaf').forEach(x => x.remove()); at = key; opened = false;
+  const kind = key.split(':'); if (kind[0] !== 'toc') sel = kind[1];
+  try { history.replaceState(null, '', '#2-' + sel); } catch {}
+  const settle = () => { L.innerHTML = l; R.innerHTML = r; L.scrollTop = R.scrollTop = 0; };
+  if (smooth !== 'smooth' || innerWidth <= 860) { settle(); marks(); if (innerWidth <= 860) document.querySelector('.bk').scrollIntoView({block: 'start'}); return; }
+  const leaf = document.createElement('div'), mine = ++turning; leaf.className = 'leaf ' + (fwd ? 'fwd' : 'bwd'); leaf.setAttribute('aria-hidden', 'true');
+  leaf.innerHTML = fwd ? `<div class="pg r front">${old[1]}</div><div class="pg l back">${l}</div>` : `<div class="pg l front">${old[0]}</div><div class="pg r back">${r}</div>`;
+  if (fwd) R.innerHTML = r; else L.innerHTML = l;
+  document.querySelector('.bk-in').append(leaf); leaf.getBoundingClientRect(); leaf.classList.add('go'); marks();
+  setTimeout(() => { if (mine !== turning) return; settle(); leaf.remove(); }, 760);
+}
+function nextLeaf(step) {
+  if (at.startsWith('one:') && step < 0) return turnTo(homePage(at.slice(4)));
+  const i = leaves.indexOf(at.startsWith('one:') ? homePage(at.slice(4)) : at) + step; if (leaves[i]) turnTo(leaves[i]);
 }
 
-/* 3: one family on the wall at a time */
-function wallFor(id) { const l = lineage(id); centre = l.length > 1 ? l[l.length - 2] : l[0]; }
-function onWall(id) { const k = kin(centre); return [centre].concat(k.partners, k.children, ...k.children.map(x => kin(x).partners)).includes(id); }
-function drawWall() {
-  if (!centre) centre = lineage(sel)[0];
-  const k = kin(centre), kids = byAge(k.children), line = lineage(centre), both = [centre].concat(k.partners);
-  const pic = id => `<span class="wl-ph${fam.people[id].bw ? ' bw' : ''}">${face(fam.people[id])}</span>`;
-  const frame = id => {
-    const m = kin(id).partners, b = branchOf(id), n = b.size - 1 - m.length, p = fam.people[id];
-    const rest = n ? [...b].filter(x => x !== id && !m.includes(x)) : [];
-    const small = rest.slice(0, rest.length > 7 ? 5 : 7);
-    return `<button type="button" class="wl-f${m.length ? ' two' : ''}${b.has(sel) && sel !== ME ? ' sel' : ''}" ${n ? `data-go="${esc(id)}"` : `data-id="${esc(id)}"`} aria-label="${esc(couple(id) + ', ' + p.d + (n ? ', open their family of ' + b.size : ''))}">${b.has(ME) ? `<span class="you">${id === ME || m.includes(ME) ? 'You' : 'Your family'}</span>` : ''}<span class="wl-in"><span class="wl-pics">${pic(id)}${m.slice(0, 1).map(pic).join('')}</span><b>${esc(couple(id))}</b><small>${n ? 'A family of ' + b.size : esc(p.d)}</small>${n ? `<span class="wl-mini">${small.map(pic).join('')}${rest.length > small.length ? `<i>+${rest.length - small.length}</i>` : ''}</span>` : ''}</span></button>`;
-  };
-  const inlaws = both.filter(x => fam.up[x] && !line.includes(x));
-  $('ft-close').innerHTML = `<div class="wl"><header class="wl-top"><div class="wl-pair">${both.map(id => `<button type="button" class="wl-f" data-id="${esc(id)}" aria-label="${esc(fam.people[id].n)}"><span class="wl-in">${pic(id)}</span></button>`).join('')}</div><div class="wl-t"><h2>${esc(couple(centre))}</h2><p>${kids.length ? (kids.length === 1 ? 'One child' : kids.length + ' children') + ', ' + people(branchOf(centre).size) + ' in this family' : 'No children in the tree yet'}</p>${inlaws.map(x => `<button type="button" data-go="${esc(lineage(x).slice(-2)[0])}">See the family ${esc(first(fam.people[x]))} came from</button>`).join('')}</div></header>
-    <div class="wl-grid">${kids.map(frame).join('')}<button type="button" class="wl-add" data-add="child" data-to="${esc(centre)}"><span aria-hidden="true">+</span>Add a child</button></div></div>`;
-  strip(line.map((id, i) => i === line.length - 1 ? `<b>${esc(couple(id))}</b>` : `<button type="button" data-go="${esc(id)}">${esc(couple(id))}</button><span aria-hidden="true">›</span>`).join(' ') +
-    `<span class="end">${line.length > 1 ? `<button type="button" data-go="${esc(line[line.length - 2])}">Go up</button>` : ''}${tops().filter(c => c.a !== line[0]).slice(0, 3).map(c => `<button type="button" class="chip" data-go="${esc(c.a)}">${esc(couple(c.a))}</button>`).join('')}</span>`);
-  note('Press a frame to go inside that family.');
+/* 3: circles inside circles */
+let nodes = [], world = null;
+/* puts circles side by side, the biggest near the middle, and returns the radius around them */
+function pack(list, gap) {
+  const done = [];
+  list.forEach(c => {
+    if (!done.length) { c.x = c.y = 0; done.push(c); return; }
+    let best = null;
+    const tryAt = (x, y) => { if (done.some(d => Math.hypot(d.x - x, d.y - y) < d.r + c.r + gap - .01)) return; const all = done.concat({x, y, r: c.r}); let w = 0, gx = 0, gy = 0; all.forEach(d => { const q = d.r * d.r; w += q; gx += d.x * q; gy += d.y * q; }); gx /= w; gy /= w; let s = 0; all.forEach(d => s = Math.max(s, Math.hypot(d.x - gx, d.y - gy) + d.r)); if (!best || s < best.s) best = {x, y, s}; };
+    done.forEach((a, i) => {
+      const ra = a.r + c.r + gap;
+      for (let t = 0; t < 12; t++) tryAt(a.x + ra * Math.cos(t * Math.PI / 6), a.y + ra * Math.sin(t * Math.PI / 6));
+      for (let j = i + 1; j < done.length; j++) {
+        const b = done[j], rb = b.r + c.r + gap, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > ra + rb || d < 1e-6) continue;
+        const m = (ra * ra - rb * rb + d * d) / (2 * d), h = Math.sqrt(Math.max(0, ra * ra - m * m));
+        [1, -1].forEach(q => tryAt(a.x + m * dx / d - q * h * dy / d, a.y + m * dy / d + q * h * dx / d));
+      }
+    });
+    c.x = best.x; c.y = best.y; done.push(c);
+  });
+  // the smallest circle around them, found by walking towards whatever is furthest out
+  let cx = 0, cy = 0, step = 1;
+  for (let i = 0; i < 400; i++) { let f = null, fd = -1; done.forEach(d => { const v = Math.hypot(d.x - cx, d.y - cy) + d.r; if (v > fd) { fd = v; f = d; } }); cx += (f.x - cx) * step * .12; cy += (f.y - cy) * step * .12; step *= .988; }
+  let R = 0; done.forEach(d => { d.x -= cx; d.y -= cy; R = Math.max(R, Math.hypot(d.x, d.y) + d.r); });
+  return R;
 }
-/* step into a frame, or back out of it */
-function go(id, from) {
-  const up = lineage(centre || sel).includes(id), r = from && from.getBoundingClientRect();
-  centre = id; opened = false; draw(true);
-  const w = document.querySelector('.wl'), b = w.getBoundingClientRect();
-  if (smooth === 'smooth' && w.animate) { w.style.transformOrigin = r ? (r.left + r.width / 2 - b.left) + 'px ' + (r.top + r.height / 2 - b.top) + 'px' : '50% 0'; w.animate([{opacity: 0, transform: up ? 'scale(1.12)' : 'scale(.62)'}, {opacity: 1, transform: 'none'}], {duration: 340, easing: 'cubic-bezier(.2,.7,.2,1)'}); }
-  const c = document.querySelector('.ft-canvas').getBoundingClientRect(); if (c.top < 0) scrollBy({top: c.top - 70, behavior: smooth});
+function circles() {
+  nodes = []; const seen = new Set(), add = n => { n.i = nodes.length; nodes.push(n); return n; };
+  const disc = (id, r, up) => add({id, one: true, r, up, in: []});
+  const make = (id, up) => {
+    seen.add(id); const k = kin(id), m = k.partners.filter(x => !seen.has(x)); m.forEach(x => seen.add(x));
+    const kids = byAge(k.children).filter(x => !seen.has(x));
+    if (!kids.length && !m.length) return disc(id, 40, up);
+    const n = add({id, up, in: []});
+    kids.forEach(x => seen.add(x));
+    const sub = kids.map(x => make(x, n)).sort((a, b) => b.r - a.r);
+    // parents grow with the family they began, so a face can be seen at every distance
+    const big = kids.length ? Math.max(48, Math.sqrt(sub.reduce((t, q) => t + q.r * q.r, 0)) * .42) : 40;
+    const own = [id].concat(m).map(x => disc(x, big, n));
+    n.in = own.concat(sub).sort((a, b) => b.r - a.r); n.r = pack(n.in, 5 + big * .08); n.r += kids.length ? 8 + n.r * .035 : 9; n.away = k.children.filter(x => !sub.some(q => q.id === x)); n.all = n.in.reduce((t, q) => t + (q.one ? 1 : q.all), 0);
+    return n;
+  };
+  world = add({id: null, up: null, in: []});
+  const mine = lineage(ME)[0], roots = tops().map(c => c.a).sort((a, b) => (b === mine) - (a === mine));
+  world.in = roots.filter(r => !seen.has(r)).map(r => make(r, world)).sort((a, b) => b.r - a.r);
+  world.r = pack(world.in, 22) + 10; world.all = Object.keys(fam.people).length;
+  const put = (n, x, y, d) => { n.cx = x; n.cy = y; n.d = d; n.in.forEach(q => put(q, x + q.x, y + q.y, d + 1)); }; put(world, 0, 0, 0);
+}
+const nodeOf = id => nodes.find(n => n.one && n.id === id);
+function drawCircles() {
+  circles();
+  const keep = focus && nodes.find(n => !n.one && n.id === focus.id); focus = keep || (world.in.length === 1 ? world.in[0] : world); if (lone && !nodeOf(lone)) lone = null;
+  const TINT = ['', '#DDE2D0', '#C8D1BC', '#F1EBDD', '#D9E0CE', '#EDE3D0', '#CBD4C0', '#F4EFE4'];
+  const shape = n => n.one ? `<g class="cd${fam.people[n.id].bw ? ' bw' : ''}${n.id === ME ? ' me' : ''}" data-n="${n.i}" tabindex="0" role="button" aria-label="${esc(fam.people[n.id].n + ', ' + fam.people[n.id].d)}">${disk(n)}</g>` : (n.id ? `<circle class="cg" data-n="${n.i}" cx="${n.cx.toFixed(1)}" cy="${n.cy.toFixed(1)}" r="${n.r.toFixed(1)}" fill="${TINT[Math.min(n.d, 7)]}" tabindex="0" role="button" aria-label="${esc('The family of ' + couple(n.id) + ', ' + n.all + ' people')}"/>` : '') + n.in.map(shape).join('');
+  const disk = n => { const p = fam.people[n.id], x = n.cx.toFixed(1), y = n.cy.toFixed(1), r = n.r; return p.photo || p.img ? `<image href="${esc(p.photo || PHOTOS + p.img + '.jpg')}" x="${(n.cx - r).toFixed(1)}" y="${(n.cy - r).toFixed(1)}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMin slice" clip-path="url(#cc)"/><circle class="ring" cx="${x}" cy="${y}" r="${r}"/>` : `<circle class="blank t${tint(p)}" cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${(n.cy + r * .24).toFixed(1)}" font-size="${r * .68}">${esc(initials(p))}</text>`; };
+  $('ft-close').innerHTML = `<div class="ci"><svg class="ci-s"><defs><clipPath id="cc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs><g id="cam">${shape(world)}</g></svg><div class="ci-l" id="ci-l"></div><div class="ci-t" id="ci-t"></div></div>`;
+  strip(''); note(''); camera(true);
+}
+let rest;
+function camera(now) {
+  const box = document.querySelector('.ci'); if (!box) return;
+  const small = innerWidth <= 860, W = box.clientWidth, H = small ? 440 : box.clientHeight, n = lone ? nodeOf(lone) : focus;
+  const mx = small ? W / 2 : lone ? W * .7 : W * .62, my = H / 2, fit = lone ? (small ? .36 : .42) : (small ? .46 : .455);
+  const k = Math.min(small ? W : W * .74, H) * fit / n.r, tx = mx - n.cx * k, ty = my - n.cy * k, cam = $('cam');
+  cam.style.transition = now || smooth !== 'smooth' ? 'none' : ''; cam.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
+  box.classList.toggle('lone', !!lone);
+  document.querySelectorAll('.cd.on').forEach(e => e.classList.remove('on')); if (lone) document.querySelector('.cd[data-n="' + n.i + '"]').classList.add('on');
+  // names, kept at one readable size whatever the zoom
+  const out = [], taken = [], lab = (q, deep) => { const x = tx + q.cx * k, r = q.r * k, y = ty + q.cy * k + r; if (r < (q.one ? 26 : 34) || x < -40 || x > W + 40 || y < 0 || y > H + 30) return; const hw = (q.one ? first(fam.people[q.id]) : couple(q.id) + '  00').length * 4.4 + 14, hit = taken.some(t => Math.abs(t.x - x) < t.hw + hw && Math.abs(t.y - y) < 27); if (hit && !deep) return; taken.push({x, y, hw}); out.push(`<button type="button" class="${q.one ? 'p' : 'g'}" data-n="${q.i}" tabindex="-1" style="left:${x.toFixed(1)}px;top:${(y + (q.one ? 5 : -2)).toFixed(1)}px">${esc(q.one ? first(fam.people[q.id]) : couple(q.id))}${q.one ? (q.id === ME ? ' <i>you</i>' : '') : ` <i>${q.all}</i>`}</button>`); };
+  // the families in view come first; a name that would cover another waits until you are closer
+  if (!lone) { focus.in.forEach(q => lab(q, true)); focus.in.forEach(q => { if (!q.one) q.in.forEach(z => { if (!z.one && z.r * k > 62) lab(z, false); }); }); }
+  const L = $('ci-l'); L.innerHTML = out.join(''); L.classList.remove('in'); L.getBoundingClientRect(); L.classList.add('in');
+  const back = `<button type="button" class="ci-b" data-do="out">‹ ${esc(lone ? (focus.id ? couple(focus.id) : 'Everyone') : focus.up && focus.up.id ? couple(focus.up.id) : 'Everyone')}</button>`;
+  const T = $('ci-t');
+  if (lone) T.innerHTML = back + `<div class="life">${heading(lone)}${story(lone, true)}</div>`;
+  else if (!focus.id) T.innerHTML = `<h2>Everyone</h2><p>${world.all} people in one picture. Press a circle to go inside.</p>`;
+  else {
+    const c = focus, kd = kin(c.id), from = [c.id].concat(kd.partners).map(x => ({x, u: lineage(x)})).filter(e => fam.up[e.x] && c.up === world === false && nodeOf(e.x) && !lineage(c.id).includes(e.u[0]));
+    T.innerHTML = back + `<h2>${esc(couple(c.id))}</h2><p>${kd.children.length === 1 ? 'One child' : kd.children.length + ' children'}, ${people(branchOf(c.id).size)}${kd.m ? '<br>Married ' + esc(kd.m) : ''}</p>${c.away.map(x => `<button type="button" class="ci-a" data-id="${esc(x)}">Their child ${esc(first(fam.people[x]))} is with ${esc(kin(x).partners.map(q => first(fam.people[q])).join(' & ') || 'another family')}</button>`).join('')}${from.map(e => `<button type="button" class="ci-a" data-in="${esc(e.u[0])}">See the family ${esc(first(fam.people[e.x]))} came from</button>`).join('')}<button type="button" class="ci-a" data-add="child" data-to="${esc(c.id)}">+ Add a child</button>`;
+  }
+  // whatever happens to the animation, it ends in the right place
+  box.classList.remove('set'); clearTimeout(rest); rest = setTimeout(() => box.classList.add('set'), 1100);
+  T.scrollTop = 0; T.classList.remove('in'); T.getBoundingClientRect(); T.classList.add('in');
+}
+function into(n) { if (!n) return; if (n.one) { lone = sel = n.id; focus = n.up; opened = true; } else { focus = n; lone = null; opened = false; if (n.id) sel = n.id; } try { history.replaceState(null, '', '#3-' + sel); } catch {} camera(); }
+function out() { if (lone) into(focus); else if (focus.up) into(focus.up); }
+function tapCircle(i, label) {
+  let n = nodes[i]; if (lone) { if (n.one && n.id === lone) return; if (!label) return into(focus); }
+  if (label) return into(n);
+  // a press goes one step in, or out when it lands outside the family in view
+  let q = n; while (q && q.up !== focus) q = q.up;
+  if (q) into(q); else if (n !== focus) out();
 }
 
 /* ---------- shared ---------- */
 const strip = h => $('ft-strip').innerHTML = h, note = t => $('ft-note').textContent = t;
 function draw(keep) {
   document.querySelector('.ft').dataset.kind = view;
-  $('ft-scroll').hidden = view !== '1'; $('ft-close').hidden = view === '1';
+  ['ft-scroll', 'ft-strip'].forEach(x => $(x).hidden = view !== '1'); $('ft-close').hidden = view === '1';
+  if (view !== '2') openBook = false;
   if (view === '1') $('ft-close').innerHTML = '';
-  ({1: drawGenerations, 2: drawSteps, 3: drawWall})[view]();
+  ({1: drawGenerations, 2: drawBook, 3: drawCircles})[view]();
   const count = Object.keys(fam.people).length, gens = rows(new Set(Object.keys(fam.people)), {w: 1, pair: 0, gap: 0, left: 0, right: 0}).layers.length;
   $('ft-facts').textContent = count + ' people, ' + gens + ' generations' + (size === 'future' ? ' (an example of the family years from now)' : '');
   const c = document.querySelector('#nav-tree .count'); if (c) c.textContent = count;
@@ -336,7 +440,7 @@ function fit() {
   s.style.height = Math.round(Math.max(440, Math.min(tall, base.h * z + 18))) + 'px';
   fitted = true; scale(z); show(sel, true); place();
 }
-const spot = id => $('ft-stage').querySelector('.pn[data-id="' + CSS.escape(id) + '"]') || $('ft-close').querySelector('[data-id="' + CSS.escape(id) + '"]');
+const spot = id => $('ft-stage').querySelector('.pn[data-id="' + CSS.escape(id) + '"]');
 /* brings a person into sight; stays still when they already are */
 function show(id, middle) {
   const s = $('ft-scroll'), el = spot(id); if (!el) return;
@@ -344,37 +448,24 @@ function show(id, middle) {
   if (!middle && a.left > b.left + m && a.right < b.right - m && a.top > b.top + m && a.bottom < b.bottom - m) return;
   s.scrollTo({left: s.scrollLeft + a.left - b.left - (b.width - a.width) / 2, top: s.scrollTop + a.top - b.top - (b.height - a.height) / 2, behavior: middle ? 'auto' : smooth});
 }
-function choose(id, from, step) {
+function choose(id, from) {
   if (!fam.people[id]) return;
+  if (view === '2') { openBook = true; sel = id; return turnTo('one:' + id); }
+  if (view === '3') return into(nodeOf(id));
   const again = from === 'tree' && id === sel && opened; sel = id; opened = !again;
-  if (view === '2') {
-    opened = false;
-    if (step != null) trail = trail.slice(0, step).concat(id);
-    draw(true); return;
-  }
-  if (view === '3') { if (!centre || !onWall(id)) wallFor(id); draw(true); return; }
   reveal(id); draw(true); show(id); place();
 }
-/* where a person's story opens: a pop-up in 1, a bar along the bottom in 2, a large portrait in 3 */
+/* the small pop-up of view 1; the book and the circles tell a person's story in place */
 function details() {
-  const pop = $('ft-pop'), dr = $('ft-drawer'); pop.hidden = !(opened && view !== '2'); dr.hidden = view !== '2'; $('ft-dim').hidden = !(opened && view === '3');
-  pop.classList.toggle('big', view === '3'); pop.setAttribute('aria-modal', view === '3');
-  const p = fam.people[sel], pic = `<span class="pic${p.bw ? ' bw' : ''}">${face(p)}</span>`;
-  if (view === '2') {
-    const m = kin(sel).partners;
-    dr.setAttribute('aria-label', p.n); dr.classList.toggle('full', opened);
-    dr.innerHTML = `<div class="sb">${pic}<div class="sb-n">${heading(sel)}</div>${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : '<span class="bio"></span>'}<div class="sb-b">${m.map(x => `<button type="button" data-id="${esc(x)}">${esc(first(fam.people[x]))}</button>`).join('')}<button type="button" class="main" data-do="more" aria-expanded="${opened}">${opened ? 'Less' : 'Read more'}</button></div></div>${opened ? `<div class="sb-m">${story(sel, true)}</div>` : ''}`;
-    return;
-  }
-  if (pop.hidden) return;
+  const pop = $('ft-pop'); pop.hidden = !(opened && view === '1'); if (pop.hidden) return;
+  const p = fam.people[sel];
   pop.setAttribute('aria-label', p.n);
-  const x = '<button type="button" class="ft-x" data-do="shut" aria-label="Close">&times;</button>';
-  pop.innerHTML = view === '3' ? `${x}<div class="wl-f"><span class="wl-in">${pic}</span></div><div class="big-t">${heading(sel)}${story(sel, true)}</div>` : `${x}<div class="top">${pic}<div>${heading(sel)}</div></div>${story(sel, true)}`;
+  pop.innerHTML = `<button type="button" class="ft-x" data-do="shut" aria-label="Close">&times;</button><div class="top"><span class="pic${p.bw ? ' bw' : ''}">${face(p)}</span><div>${heading(sel)}</div></div>${story(sel, true)}`;
   pop.scrollTop = 0; place();
 }
 function place() {
   const pop = $('ft-pop'); if (pop.hidden) return;
-  if (innerWidth <= 860 || view === '3') { pop.style.left = pop.style.top = ''; return; }
+  if (innerWidth <= 860) { pop.style.left = pop.style.top = ''; return; }
   const el = spot(sel); if (!el) { pop.hidden = true; return; }
   const c = document.querySelector('.ft-canvas').getBoundingClientRect(), a = el.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, g = 16;
   const right = a.right + g + w < c.right - 8, left = a.left - g - w > c.left + 8;
@@ -397,12 +488,12 @@ function story(id, kinToo) {
 }
 
 /* ---------- controls ---------- */
-document.querySelectorAll('.ft-kinds button').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; opened = false; centre = trail = null; reveal(sel); draw(); }));
-document.querySelectorAll('.ft-size button').forEach(b => b.addEventListener('click', () => { size = b.dataset.size; centre = trail = null; opened = false; build(); foldFar(); reveal(sel); draw(); }));
+document.querySelectorAll('.ft-kinds button').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; opened = false; at = focus = lone = null; openBook = false; reveal(sel); draw(); }));
+document.querySelectorAll('.ft-size button').forEach(b => b.addEventListener('click', () => { size = b.dataset.size; opened = false; openBook = true; build(); foldFar(); reveal(sel); draw(); }));
 $('z-in').addEventListener('click', () => { fitted = false; scale(zoom * 1.2); });
 $('z-out').addEventListener('click', () => { fitted = false; scale(zoom / 1.2); });
 $('z-fit').addEventListener('click', fit);
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (view === '2') wires(); else if (fitted) fit(); else place(); }, 120); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (view === '3') camera(true); else if (view === '2') return; else if (fitted) fit(); else place(); }, 120); });
 
 let moved = false;
 $('ft-stage').addEventListener('click', e => {
@@ -423,7 +514,7 @@ $('ft-stage').addEventListener('click', e => {
 });
 $('ft-scroll').addEventListener('click', e => { if (!moved && e.target === e.currentTarget && opened && view === '1') shutBox(); });
 $('ft-scroll').addEventListener('scroll', place, {passive: true});
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && opened && $('addrel').hidden) shutBox(!!(document.activeElement && document.activeElement.closest('.ft-canvas'))); });
+document.addEventListener('keydown', e => { if (!$('addrel').hidden) return; if (view === '3' && e.key === 'Escape') return out(); if (view === '2' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { if (e.key === 'ArrowRight') return nextLeaf(1); if (e.key === 'ArrowLeft') return nextLeaf(-1); } if (e.key === 'Escape' && opened && view === '1') shutBox(!!(document.activeElement && document.activeElement.closest('.ft-canvas'))); });
 function lineOnly() {
   shut = new Set(fam.couples.filter(c => c.k.length).map(c => c.id));
   const line = new Set([ME]); ancestors(ME, line); kin(ME).partners.forEach(p => { line.add(p); ancestors(p, line); });
@@ -432,11 +523,14 @@ function lineOnly() {
 function press(e) {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
-  if (d.step) { choose(d.id, 'step', +d.step); const n = $('ft-close').querySelector('.st-p[data-step="' + d.step + '"].on'); if (n) n.focus({preventScroll: true}); }
-  else if (d.id) { choose(d.id, 'link'); if (e.detail === 0 && opened && view === '3') { const x = $('ft-pop').querySelector('.ft-x'); if (x) x.focus(); } }
-  else if (d.go) go(d.go, b);
+  if (d.pg) turnTo(d.pg);
+  else if (d.n) tapCircle(+d.n, true);
+  else if (d.in) into(nodes.find(n => !n.one && n.id === d.in));
+  else if (d.id) choose(d.id, 'link');
   else if (d.add) openAdd(d.to || sel, d.add);
-  else if (d.do === 'more') { opened = !opened; details(); const n = $('ft-drawer').querySelector('.main'); n.focus({preventScroll: true}); if (opened) $('ft-drawer').scrollIntoView({block: 'nearest', behavior: smooth}); }
+  else if (d.do === 'next' || d.do === 'prev') nextLeaf(d.do === 'next' ? 1 : -1);
+  else if (d.do === 'book') lift(b.closest('.bk'));
+  else if (d.do === 'out') out();
   else if (d.do === 'open') { shut = new Set(); draw(); }
   else if (d.do === 'close') { lineOnly(); if (!unfolded().has(sel)) sel = ME; opened = false; draw(); }
   else if (d.do === 'me') choose(ME);
@@ -448,11 +542,12 @@ function press(e) {
     added = all.filter(o => o.id !== me);
     const held = new Set(added.filter(o => o.to === me).concat(build()).map(o => o.p.n));
     if (held.size) { added = all; build(); sel = me; note('Remove ' + [...held].join(' and ') + ' first. Their place in the tree depends on ' + fam.people[me].n + '.'); return; }
-    sel = near.parents.concat(near.partners, near.children).find(x => fam.people[x]) || ME; opened = false; save(); trail = null; if (view === '3') wallFor(sel); draw();
+    sel = near.parents.concat(near.partners, near.children).find(x => fam.people[x]) || ME; opened = false; save(); build(); openBook = true; draw(); if (view === '2') turnTo(homePage(sel)); if (view === '3') into(nodeOf(sel));
   }
 }
-['ft-strip', 'ft-close', 'ft-pop', 'ft-drawer'].forEach(id => $(id).addEventListener('click', press));
-$('ft-dim').addEventListener('click', () => shutBox(true));
+['ft-strip', 'ft-close', 'ft-pop'].forEach(id => $(id).addEventListener('click', press));
+$('ft-close').addEventListener('click', e => { if (view !== '3' || e.target.closest('button,a')) return; const g = e.target.closest('[data-n]'); if (g) tapCircle(+g.dataset.n); else if (e.target.closest('svg')) out(); });
+$('ft-close').addEventListener('keydown', e => { const g = e.target.closest('svg [data-n]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapCircle(+g.dataset.n, true); } });
 /* drag to move; a finger scrolls by itself */
 (function () {
   const s = $('ft-scroll'); let d = null;
@@ -510,7 +605,7 @@ form.addEventListener('submit', async e => {
   const p = {n: name, d: born && died ? born + '–' + died : born ? 'b. ' + born : died ? 'd. ' + died : '', born, died, bio: ''}; if (photo) p.photo = photo;
   const op = {id: 'n' + Date.now().toString(36), to: $('add-to').value, rel: $('add-rel').value, p};
   const no = attach(op); if (no) return fail(no);
-  added.push(op); const kept = save(); build(); sel = op.id; trail = null; wallFor(sel); reveal(sel); opened = false; closeAdd(); draw();
+  added.push(op); const kept = save(); build(); sel = op.id; reveal(sel); opened = false; openBook = true; closeAdd(); draw(); if (view === '2') { bind(); turnTo(hasFam(sel) ? famPage(chapterOf(sel)) : 'one:' + sel); } if (view === '3') into(nodeOf(sel));
   note(name + ' is in the tree.' + (kept ? '' : ' This browser could not save it, so it will be gone when you close the page.'));
 });
 
@@ -521,5 +616,6 @@ build(); foldFar();
 if (h) { if (h[1]) view = h[1]; if (fam.people[h[2]]) sel = h[2]; }
 reveal(sel);
 draw();
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(wires);
+if (view === '2' && sel !== ME) { openBook = true; turnTo('one:' + sel); }
+if (view === '3' && sel !== ME) into(nodeOf(sel));
 })();
