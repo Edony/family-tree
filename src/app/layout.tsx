@@ -1,26 +1,16 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
-import { brand } from "@/config/brand";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: {
-    default: `${brand.name} · Design concepts`,
-    template: `%s · ${brand.name}`,
-  },
-  description: brand.description,
+  title: "Family Tree",
+  description: "A private home for a family's photographs, stories and letters.",
   robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+    <html lang="en">
+      <body>{children}</body>
     </html>
   );
 }

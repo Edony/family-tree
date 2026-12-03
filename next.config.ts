@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
     browserToTerminal: false,
   },
   partialPrefetching: true,
+  // The site is the static pages in /public/concepts-g. Old overview and
+  // concept addresses lead to its landing page.
+  async redirects() {
+    return ["/", "/collection-1", "/collection-2", "/concepts/:path*", "/concepts-2/:path*"].map((source) => ({
+      source,
+      destination: "/concepts-g/landing.html",
+      permanent: false,
+    }));
+  },
   turbopack: {
     rules: {
       "*.css": {

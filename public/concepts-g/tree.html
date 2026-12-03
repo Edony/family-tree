@@ -56,80 +56,6 @@ p{margin:0}
 .faces-mini img:first-child{margin-left:0}
 
 
-/* ---------- Tree ---------- */
-.tr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding:4px 56px 26px;flex-wrap:wrap}
-.tr-head h1{font-size:clamp(42px,4.4vw,64px);font-weight:300;line-height:1;letter-spacing:-.02em;margin-top:12px}
-.tr-head h1 em{color:var(--forest)}
-.tr-head .facts{display:flex;gap:28px;margin-top:14px;font-size:14px;color:var(--ink-soft)}
-.tr-head .facts b{font:500 20px/1 var(--display);color:var(--ink);margin-right:6px}
-.tr-actions{display:flex;gap:12px;align-items:center}
-.find{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink-soft);font-size:14px;width:240px}
-.find input{border:0;background:transparent;font:inherit;color:var(--ink);outline:none;width:100%}
-.btn{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px;border-radius:999px;background:var(--forest);color:var(--ivory);font-weight:500;font-size:14px;border:0;cursor:pointer}
-.btn:hover{background:var(--forest-deep)}
-
-.work{display:grid;grid-template-columns:1fr 360px;border-top:1px solid var(--line);height:calc(100vh - 196px);min-height:660px}
-.canvas{position:relative;overflow:hidden;background:var(--ivory)}
-.scroller{position:absolute;inset:56px 0 0 0;overflow:auto;cursor:grab;scrollbar-width:thin;scrollbar-color:var(--sage) transparent}
-.scroller.drag{cursor:grabbing;user-select:none}
-.sizer{position:relative}
-.stage{position:absolute;left:0;top:0;width:1560px;height:1210px;transform-origin:0 0}
-.band{position:absolute;left:0;right:0;border-top:1px solid rgba(176,138,98,.35)}
-.band:nth-of-type(even){background:rgba(220,224,210,.45)}
-.cbar{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 16px 0 18px;border-bottom:1px solid var(--line);background:var(--paper);z-index:6}
-.rail{position:absolute;left:0;top:56px;bottom:0;width:88px;background:rgba(244,239,228,.92);border-right:1px solid var(--line);z-index:4;overflow:hidden;pointer-events:none}
-.glabel{position:absolute;left:0;width:88px;padding:14px 0 0 20px}
-.glabel b{display:block;font:300 40px/1 var(--display);color:var(--forest)}
-.glabel span{display:block;font:600 10px/1.4 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--walnut);margin-top:4px}
-.glabel small{display:block;font-size:12px;color:var(--ink-soft);margin-top:2px}
-svg.wires{position:absolute;left:0;top:0;width:1560px;height:1210px;pointer-events:none;overflow:visible}
-.card{position:absolute;width:124px;height:226px;background:var(--paper);border:1px solid #E3DAC6;padding:10px 10px 12px;text-align:center;cursor:pointer;transition:border-color .15s,transform .15s;border-radius:64px 64px 3px 3px}
-.card:hover{border-color:var(--oak);transform:translateY(-2px)}
-.card .pt{width:102px;height:124px;border-radius:52px 52px 2px 2px;object-fit:cover;margin:0 auto;background:var(--ivory-2)}
-.card.bw .pt{filter:grayscale(1) sepia(.1)}
-.card b{display:block;font:500 21px/1.02 var(--display);margin-top:10px;color:var(--ink)}
-.card small{display:block;font:600 11px/1.3 var(--sans);letter-spacing:.12em;color:var(--walnut);margin-top:6px;font-variant-numeric:lining-nums}
-.card.sel{border:2px solid var(--forest);padding:9px 9px 11px;box-shadow:0 10px 24px -14px rgba(21,41,31,.5)}
-.card .you{position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--oak);color:var(--forest-deep);font:600 9.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;border-radius:999px}
-.tools{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--ivory)}
-.tools button{border:0;background:transparent;height:32px;min-width:34px;padding:0 10px;border-radius:999px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
-.tools button:hover{background:var(--ivory-2)}
-.tools .z{font-size:12.5px;color:var(--ink-soft);min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
-.tools .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
-.mini{position:absolute;right:16px;bottom:16px;z-index:5;background:var(--paper);border:1px solid var(--line);padding:6px;width:150px}
-.mini svg{display:block;width:100%;height:auto}
-.mini p{font:600 9.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--walnut);margin-bottom:6px}
-.legend{display:flex;gap:18px;font-size:12px;color:var(--ink-soft)}
-.legend i.g{width:10px;height:10px;border:0;border-radius:2px;background:#8f8f8a;margin-right:6px}
-.legend i{display:inline-block;width:14px;height:0;border-top:1px solid var(--walnut);vertical-align:middle;margin-right:6px}
-.legend i.c{width:10px;height:10px;border:1px solid var(--walnut);border-radius:50%;margin-right:6px}
-
-.panel{background:var(--paper);border-left:1px solid var(--line);overflow:auto;padding:30px 30px 90px}
-.panel .pp{display:flex;gap:18px;align-items:flex-end}
-.panel .pp img{width:112px;height:140px;object-fit:cover;border-radius:56px 56px 2px 2px}
-.panel .pp img.bw{filter:grayscale(1) sepia(.1)}
-.panel h2{font-size:34px;line-height:1.02;margin-top:6px}
-.panel .nee{font:italic 400 17px/1.3 var(--display);color:var(--ink-soft);margin-top:4px}
-.panel .tag{display:inline-block;margin-top:10px;font:600 9.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;border-radius:2px;background:var(--sage-light);color:var(--forest)}
-.panel dl{display:grid;grid-template-columns:96px 1fr;gap:10px 14px;margin:26px 0 0;padding:20px 0 0;border-top:1px solid var(--line);font-size:14px}
-.panel dt{font:600 10.5px/1.6 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--walnut)}
-.panel dd{margin:0;color:var(--ink)}
-.panel dd button{border:0;background:none;padding:0;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px}
-.panel dd button:hover{border-color:var(--oak)}
-.panel .bio{margin-top:22px;font:italic 400 19px/1.45 var(--display);color:var(--ink)}
-.panel h3{font-size:22px;margin:30px 0 12px;display:flex;justify-content:space-between;align-items:baseline}
-.panel h3 a{font:500 12.5px var(--sans);color:var(--ink-soft);border-bottom:1px solid var(--oak)}
-.pm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.pm figure{margin:0}
-.pm img{width:100%;aspect-ratio:1;object-fit:cover}
-.pm figcaption{font-size:11.5px;color:var(--ink-soft);margin-top:5px;line-height:1.3}
-.pl{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);background:var(--ivory)}
-.pl b{display:block;font-weight:500;font-size:13.5px}
-.pl small{font-size:12px;color:var(--ink-soft)}
-.panel .acts{display:flex;gap:10px;margin-top:26px}
-.panel .acts a{flex:1;text-align:center;height:40px;line-height:40px;border-radius:999px;font-size:13.5px;font-weight:500;border:1px solid var(--forest);color:var(--forest)}
-.panel .acts a.p{background:var(--forest);color:var(--ivory)}
-
 .review{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;z-index:50;display:flex;align-items:center;gap:4px;background:var(--forest-deep);color:var(--on-forest-soft);font:500 11.5px/1 var(--sans);padding:6px 6px 6px 14px;border-radius:999px;border:1px solid rgba(176,138,98,.5);box-shadow:0 6px 20px -8px rgba(0,0,0,.45)}
 .review b{font:italic 500 14px/1 var(--display);color:var(--ivory);margin-right:8px}
 .review a{padding:7px 9px;border-radius:999px}
@@ -225,40 +151,8 @@ svg.wires{position:absolute;left:0;top:0;width:1560px;height:1210px;pointer-even
 @media (prefers-reduced-motion:reduce){.inv-back,.inv{animation:none}}
 @media (max-width:860px){.topbar{display:flex!important;padding:12px 16px 0!important}.top-actions{display:flex!important}.top-actions .invite{display:none!important}}
 
-/* ================= Concept G: the tree drawn like Concept D (The Heirloom) =================
-   Forest green ground, gold hairlines, portraits in gold-lined arches, generation labels
-   sitting on the connector lines, and the chosen person's card on ivory beside the tree. */
+/* the chosen person */
 :root{--g-gold:#B08A62;--g-gold-light:#D9BF87;--g-line:rgba(217,191,135,.72)}
-.gt{background:var(--forest);color:var(--on-forest);margin:6px 0 0;padding:46px 0 64px;position:relative}
-.gt-head{text-align:center;padding:0 24px}
-.gt-label{display:flex;align-items:center;justify-content:center;gap:12px;font:600 12px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--g-gold-light)}
-.gt-label::before,.gt-label::after{content:"";width:34px;height:1px;background:var(--g-line)}
-.gt-head h1{margin-top:18px;font:500 clamp(48px,5.6vw,76px)/1 var(--display);letter-spacing:-.01em;color:var(--on-forest)}
-.gt-head h1 em{color:var(--g-gold-light);font-weight:400}
-.gt-head p{max-width:34em;margin:16px auto 0;font-size:17px;color:rgba(244,239,228,.82)}
-.gt-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start;padding:40px 40px 0 28px;max-width:1640px;margin:0 auto}
-.gt-canvas{justify-self:center;width:100%}
-.gt-scale{margin:0 auto}
-.gt-canvas{position:relative;min-width:0;overflow:hidden}
-.gt-scale{position:relative;transform-origin:0 0}
-.gt-stage{position:relative;width:1192px;height:1230px}
-.gt-wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.gt-gen{position:absolute;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:var(--forest);padding:5px 16px;font:600 12.5px/1.2 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--g-gold-light);z-index:2}
-.gt-gen small{font:500 11px/1 var(--sans);letter-spacing:.12em;color:rgba(244,239,228,.55);margin-left:10px}
-.gt-node{position:absolute;width:124px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0;border:0;background:none;color:inherit;cursor:pointer;z-index:3}
-.gt-node:focus-visible{outline:2px solid var(--g-gold-light);outline-offset:6px;border-radius:12px}
-.gt-arch{width:112px;padding:4px;border:1px solid var(--g-line);border-radius:50% 50% 12px 12px / 38% 38% 12px 12px;transition:border-color .2s,transform .25s,box-shadow .25s}
-.gt-arch img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:50% 50% 9px 9px / 38% 38% 9px 9px}
-.gt-node.bw .gt-arch img{filter:grayscale(1) sepia(.18) contrast(.95)}
-.gt-node:hover .gt-arch{border-color:var(--g-gold-light);transform:translateY(-3px)}
-.gt-node.sel .gt-arch{border-color:var(--g-gold-light);box-shadow:0 0 0 3px rgba(217,191,135,.35),0 16px 30px -16px rgba(0,0,0,.6);transform:translateY(-3px)}
-.gt-node b{margin-top:10px;font:600 22px/1.05 var(--display);color:var(--on-forest)}
-.gt-node small{margin-top:3px;font-size:12.5px;color:rgba(244,239,228,.72)}
-.gt-node i{margin-top:5px;font:600 9.5px/1.2 var(--sans);font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:var(--g-gold-light)}
-.gt-you{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--g-gold-light);color:var(--forest-deep);font:600 9.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;padding:5px 8px;border-radius:999px;z-index:4}
-.gt-hint{margin:6px 0 0;text-align:center;font-size:13px;color:rgba(244,239,228,.6)}
-@media (min-width:1600px){.gt-hint{grid-column:1;grid-row:2}.gt-card{grid-column:2;grid-row:1 / span 2}}
-/* the chosen person, like Concept D's profile card */
 .gt-card{position:sticky;top:24px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:26px 24px 24px;box-shadow:0 1px 2px rgba(31,58,46,.05),0 22px 40px -22px rgba(0,0,0,.55)}
 .gt-card .top{display:flex;gap:18px;align-items:flex-start}
 .gt-card .pic{width:92px;flex:none;padding:4px;border:1px solid var(--g-gold);border-radius:50% 50% 12px 12px / 38% 38% 12px 12px}
@@ -286,38 +180,9 @@ svg.wires{position:absolute;left:0;top:0;width:1560px;height:1210px;pointer-even
 .gt-card .letter span{color:var(--ink-soft)}
 .gt-card.swap{animation:gtswap .35s ease}
 @keyframes gtswap{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
-.gt-foot{display:flex;justify-content:center;padding:36px 24px 0}
-.gt-foot button{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:10px;border:1px solid rgba(244,239,228,.5);background:transparent;color:var(--on-forest);font:600 16px/1 var(--sans);cursor:pointer}
-.gt-foot button:hover{background:rgba(244,239,228,.1)}
-@media (max-width:1599px){.gt-body{grid-template-columns:minmax(0,1fr);padding:34px 32px 0;row-gap:28px}.gt-card{position:static;max-width:680px;margin:0 auto;width:100%}}
-@media (max-width:760px){
-  .gt{padding:34px 0 48px}
-  .gt-body{padding:26px 16px 0}
-  .gt-canvas{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
-  .gt-head p{font-size:16px}
-}
-@media (prefers-reduced-motion:reduce){.gt-arch,.gt-card.swap{transition:none;animation:none}}
-
-/* light tree: ivory ground so the tree stands apart from the green sidebar */
-.gt{background:var(--ivory);color:var(--ink)}
-.gt-label{color:#8A6A3E}
-.gt-label::before,.gt-label::after{background:rgba(176,138,98,.6)}
-.gt-head h1{color:var(--forest)}
-.gt-head h1 em{color:var(--oak)}
-.gt-head p{color:var(--ink-soft)}
-.gt-gen{background:var(--ivory);color:#8A6A3E}
-.gt-gen small{color:var(--ink-soft)}
-.gt-arch{border-color:rgba(176,138,98,.7);background:var(--paper)}
-.gt-node:hover .gt-arch,.gt-node.sel .gt-arch{border-color:var(--oak)}
-.gt-node.sel .gt-arch{box-shadow:0 0 0 3px rgba(176,138,98,.28),0 16px 30px -18px rgba(31,58,46,.45)}
-.gt-node b{color:var(--forest)}
-.gt-node small{color:var(--ink-soft)}
-.gt-node i{color:#8A6A3E}
-.gt-node:focus-visible{outline-color:var(--oak)}
-.gt-you{background:var(--forest);color:var(--ivory)}
-.gt-hint{color:var(--ink-soft)}
 .gt-card{box-shadow:0 1px 2px rgba(31,58,46,.05),0 22px 40px -26px rgba(31,58,46,.35)}
 </style>
+<link rel="stylesheet" href="tree.css">
 </head>
 <body>
 
@@ -329,7 +194,7 @@ svg.wires{position:absolute;left:0;top:0;width:1560px;height:1210px;pointer-even
   <nav aria-label="Main">
     <a href="dashboard.html"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.2 9 3l6.5 5.2V15a.5.5 0 0 1-.5.5h-3.6v-4.3H6.6v4.3H3a.5.5 0 0 1-.5-.5Z"/></svg>Home</a>
     <a href="timeline.html"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2v14M5 5h9M5 10h6M5 14h8"/><circle cx="5" cy="5" r="1.2" fill="currentColor"/><circle cx="5" cy="10" r="1.2" fill="currentColor"/></svg>Timeline<span class="count">214</span></a>
-    <a href="tree.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="3.5" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M9 5.5V9M4 12V9h10v3"/></svg>Family Tree<span class="count">19</span></a>
+    <a href="tree.html" aria-current="page" id="nav-tree"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="3.5" r="2"/><circle cx="4" cy="14" r="2"/><circle cx="14" cy="14" r="2"/><path d="M9 5.5V9M4 12V9h10v3"/></svg>Family Tree<span class="count">19</span></a>
         <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="11.5" height="9.5" rx="1"/><path d="M2.5 12.5V4a1 1 0 0 1 1-1h9"/><path d="m4.5 13 3.2-3 2.4 2 1.8-1.5 3.1 2.5"/><circle cx="12.3" cy="7.6" r=".9"/></svg>Albums<span class="count">38</span></button>
     <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h4a2 2 0 0 1 2 2v9.5a1.5 1.5 0 0 0-1.5-1.5H2.5Z"/><path d="M8.5 6v9.5"/><path d="m11 13.8 4.6-4.6a1.1 1.1 0 0 0-1.6-1.6L9.4 12.2l-.5 2.1Z"/></svg>Stories<span class="count">214</span></button>
     <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10.5" rx="1"/><path d="m2.5 4.8 6.5 5 6.5-5"/></svg>Letters<span class="count">5</span></button>
@@ -342,31 +207,43 @@ svg.wires{position:absolute;left:0;top:0;width:1560px;height:1210px;pointer-even
     <button type="button" class="mi" data-soon><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M7 7.1a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.8"/><circle cx="9" cy="12.9" r=".6" fill="currentColor"/></svg>Help</button>
     <a href="landing.html" class="logout"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3H3.5a.5.5 0 0 0-.5.5v11a.5.5 0 0 0 .5.5H7M11.5 5.5 15 9l-3.5 3.5M15 9H7"/></svg>Log out</a>
   </nav>
-  <div class="me"><img src="/concepts-2/assets/photos/p-mother.jpg" alt=""><div><b>Clara Bennett</b><small>Keeper of the archive</small></div></div>
+  <div class="me"><img src="assets/photos/p-mother.jpg" alt=""><div><b>Clara Bennett</b><small>Keeper of the archive</small></div></div>
 </aside>
 
 <main class="main">
   <div class="topbar">
     <div class="top-actions">
-      <span class="invite"><span class="faces-mini"><img src="/concepts-2/assets/photos/p-aunt.jpg" alt=""><img src="/concepts-2/assets/photos/p-grandma.jpg" alt=""><img src="/concepts-2/assets/photos/p-cousin.jpg" alt=""></span>11 relatives contributing</span>
+      <span class="invite"><span class="faces-mini"><img src="assets/photos/p-aunt.jpg" alt=""><img src="assets/photos/p-grandma.jpg" alt=""><img src="assets/photos/p-cousin.jpg" alt=""></span>11 relatives contributing</span>
       <button type="button" class="inv-open js-invite" aria-haspopup="dialog" aria-controls="invite">Invite family</button>
     </div>
   </div>
 
-  <section class="gt" aria-labelledby="gt-title">
-    <div class="gt-head">
-      <p class="gt-label">Four generations &middot; nineteen people</p>
-      <h1 id="gt-title">The <em>Bennetts</em></h1>
-      <p>Everyone who belongs here, from Arthur and Peggy to little Noah.</p>
-    </div>
-    <div class="gt-body">
-      <div class="gt-canvas" id="gtc">
-        <div class="gt-scale" id="gts"><div class="gt-stage" id="gtst"><svg class="gt-wires" id="gtw" aria-hidden="true"></svg></div></div>
+  <section class="ft" aria-labelledby="ft-title">
+    <div class="ft-head">
+      <div>
+        <h1 id="ft-title">The <em>Bennetts</em></h1>
+        <p id="ft-facts" class="ft-facts"></p>
       </div>
-      <p class="gt-hint">Choose anyone to see their story.</p>
+      <div class="ft-kinds" role="group" aria-label="Kind of tree">
+        <button type="button" data-view="1" aria-pressed="true"><b>1</b><span>Generations</span></button>
+        <button type="button" data-view="2" aria-pressed="false"><b>2</b><span>Close family</span></button>
+        <button type="button" data-view="3" aria-pressed="false"><b>3</b><span>Rings</span></button>
+      </div>
+    </div>
+    <div class="ft-bar">
+      <div class="ft-find"><input id="ft-q" type="search" placeholder="Find a person" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ft-hits" aria-label="Find a person"><ul id="ft-hits" role="listbox" hidden></ul></div>
+      <div class="ft-size" role="group" aria-label="Family size"><button type="button" data-size="today" aria-pressed="true">Today</button><button type="button" data-size="future" aria-pressed="false">A bigger family</button></div>
+      <div class="ft-zoom" role="group" aria-label="Zoom"><button type="button" id="z-out" aria-label="Zoom out">&minus;</button><span id="z-now">100%</span><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-fit">Fit</button></div>
+      <button type="button" class="btn" id="ft-add">+ Add a relative</button>
+    </div>
+    <div class="ft-work">
+      <div class="ft-canvas">
+        <div class="ft-strip" id="ft-strip"></div>
+        <div class="ft-scroll" id="ft-scroll" tabindex="0" role="region" aria-label="Family tree"><div class="ft-sizer" id="ft-sizer"><div class="ft-stage" id="ft-stage"></div></div></div>
+        <p class="ft-note" id="ft-note" role="status"></p>
+      </div>
       <aside class="gt-card" id="gtcard" aria-live="polite"></aside>
     </div>
-    <div class="gt-foot"><button type="button" class="js-invite" aria-haspopup="dialog" aria-controls="invite">Invite a family member</button></div>
   </section>
 </main>
 
@@ -394,146 +271,31 @@ svg.wires{position:absolute;left:0;top:0;width:1560px;height:1210px;pointer-even
   </div>
 </div>
 
+<div class="inv-back" id="addrel" hidden>
+  <div class="inv" role="dialog" aria-modal="true" aria-labelledby="add-t">
+    <button type="button" class="inv-x" aria-label="Close">&times;</button>
+    <h2 id="add-t">Add a relative</h2>
+    <form class="inv-form" id="add-form" novalidate>
+      <label class="inv-l" for="add-rel">Who are they?</label>
+      <div class="add-two"><select id="add-rel"><option value="child">A child of</option><option value="partner">The partner of</option><option value="parent">A parent of</option><option value="sibling">A brother or sister of</option></select><select id="add-to" aria-label="Of whom"></select></div>
+      <label class="inv-l" for="add-name">Full name</label>
+      <input id="add-name" type="text" autocomplete="off" maxlength="60" placeholder="For example, Sofia Bennett">
+      <div class="add-two"><div><label class="inv-l" for="add-born">Born</label><input id="add-born" type="text" inputmode="numeric" maxlength="4" placeholder="Year"></div><div><label class="inv-l" for="add-died">Died <span>(if they have)</span></label><input id="add-died" type="text" inputmode="numeric" maxlength="4" placeholder="Year"></div></div>
+      <label class="inv-l" for="add-photo">Photograph <span>(optional)</span></label>
+      <input id="add-photo" type="file" accept="image/*">
+      <p class="inv-msg" role="status" aria-live="polite"></p>
+      <div class="inv-actions"><button type="button" class="inv-cancel">Cancel</button><button type="submit" class="inv-send">Add to the tree</button></div>
+    </form>
+  </div>
+</div>
+
 <nav class="review" aria-label="Concept pages">
-  <b>Concept G · Heartwood</b>
+  <b>Family Tree</b>
   <a target="_self" href="landing.html">Landing</a><a target="_self" href="dashboard.html">Dashboard</a><a target="_self" href="timeline.html">Timeline</a><a target="_self" href="tree.html" aria-current="page">Tree</a>
-  <a class="all" href="/collection-1">All concepts</a>
 </nav>
 
-<script>
-const PH='/concepts-2/assets/photos/';
-const P={
- arthur:{n:'Arthur Bennett',d:'1921–1998',g:0,x:593,img:'p-ggpa',bw:1,born:'4 February 1921, Canterbury',died:'11 October 1998, Canterbury',job:'Carpenter',bio:'Built the dresser that still stands in Eleanor’s kitchen.'},
- peggy:{n:'Peggy Bennett',full:'Margaret “Peggy” Bennett',nee:'née Ross',d:'1924–2011',g:0,x:743,img:'p-ggma',bw:1,born:'19 May 1924, Faversham',died:'2 March 2011, Canterbury',job:'Seamstress',bio:'Kept every letter she was ever sent, in a biscuit tin under the stairs.'},
- edmund:{n:'Edmund Clarke',d:'1919–1987',g:0,x:1165,img:'p-ggpa2',bw:1,born:'30 August 1919, Whitstable',died:'17 January 1987, Whitstable',job:'Schoolmaster',bio:'Taught at the school on Oxford Street for thirty-one years.'},
- ada:{n:'Ada Clarke',nee:'née Hollis',d:'1922–2009',g:0,x:1315,img:'v-woman',bw:1,born:'8 April 1922, Herne',died:'23 June 2009, Whitstable',job:'Kept house and a famous rose garden',bio:'Wrote the family recipe book. The lemon cake is on page 14.'},
- samuel:{n:'Samuel Haddad',d:'b. 1947',g:1,x:255,img:'p-grandpa2',born:'12 November 1947, Beirut',job:'Retired engineer',bio:'Came to Kent in 1971 and stayed for Ruth.'},
- ruth:{n:'Ruth Haddad',nee:'née Bennett',d:'1953–2020',g:1,x:405,img:'p-grandma2',bw:1,born:'6 July 1953, Canterbury',died:'9 February 2020, Ashford',job:'Nurse',bio:'Carried the trowel to the allotment, both ways.'},
- thomas:{n:'Thomas Bennett',d:'b. 1949',g:1,x:932,img:'p-grandpa',born:'27 January 1949, Canterbury',job:'Retired joiner',bio:'Still writes the stories behind the old photographs, one a week.'},
- eleanor:{n:'Eleanor Bennett',nee:'née Clarke',d:'b. 1951',g:1,x:1082,img:'p-grandma',born:'2 June 1951, Whitstable',job:'Retired primary teacher',bio:'Sealed a letter for all the grandchildren, to open on Christmas Eve.'},
- leila:{n:'Leila Haddad',d:'b. 1980',g:2,x:330,img:'p-cousin',born:'15 October 1980, Ashford',job:'Librarian',bio:'Has tagged more photographs than anyone else in the family.'},
- clara:{n:'Clara Bennett',nee:'née Moreau',d:'b. 1982',g:2,x:680,img:'p-mother',born:'6 May 1982, Lyon',job:'Translator',bio:'Keeper of the archive. Started the tree in 2024 with a shoebox of Peggy’s photographs.',me:1},
- daniel:{n:'Daniel Bennett',d:'b. 1979',g:2,x:830,img:'p-father',born:'3 March 1979, Canterbury',job:'Architect',bio:'The third shepherd, 1990.'},
- hannah:{n:'Hannah Tran',nee:'née Bennett',d:'b. 1984',g:2,x:1185,img:'p-aunt',born:'18 September 1984, Canterbury',job:'Paediatric nurse',bio:'Cooks Sunday lunch and takes the photographs of it.'},
- minh:{n:'Minh Tran',d:'b. 1983',g:2,x:1335,img:'p-uncle',born:'1 February 1983, Hanoi',job:'Sound engineer',bio:'Digitised every cassette of Peggy singing.'},
- lucy:{n:'Lucy Bennett',d:'b. 2013',g:3,x:600,img:'p-girl',born:'9 April 2013, Canterbury',bio:'Has a letter from Grandpa Thomas, to open when she turns 18.'},
- oliver:{n:'Oliver Bennett',d:'b. 2016',g:3,x:750,img:'p-boy',born:'22 July 2016, Canterbury',bio:'Gardener. Three courgettes in 2021.'},
- rose:{n:'Rose Bennett',d:'b. 2023',g:3,x:900,img:'p-baby',born:'14 March 2023, Canterbury',bio:'Youngest Bennett. A letter from Clara opens on her sixth birthday.'},
- theo:{n:'Theo Tran',d:'b. 2011',g:3,x:1110,img:'p-boy2',born:'30 May 2011, Maidstone',bio:'Eldest of the fourth generation.'},
- mia:{n:'Mia Tran',d:'b. 2019',g:3,x:1260,img:'p-girl2',born:'2 December 2019, Maidstone',bio:'Turns seven tomorrow.'},
- noah:{n:'Noah Tran',d:'b. 2024',g:3,x:1410,img:'p-baby2',born:'11 August 2024, Maidstone',bio:'Joined the family last summer.'}
-};
-const C=[
- {a:'arthur',b:'peggy',m:'14 June 1946',k:['ruth','thomas']},
- {a:'edmund',b:'ada',m:'1948',k:['eleanor']},
- {a:'samuel',b:'ruth',m:'1975',k:['leila']},
- {a:'thomas',b:'eleanor',m:'21 September 1974',k:['daniel','hannah']},
- {a:'clara',b:'daniel',m:'2012',k:['lucy','oliver','rose']},
- {a:'hannah',b:'minh',m:'2010',k:['theo','mia','noah']}
-];
-const MEM={
- clara:[['porch-family','Clara meets the family','2011'],['mother-baby','Lucy is born','2013'],['beach-family','Wellfleet','2024']],
- daniel:[['v-couple-baby','Daniel is born','1979'],['v-woman-children','With Eleanor and Hannah','1985'],['father-son-beach','Wellfleet','2024']],
- thomas:[['v-wedding-car','Thomas & Eleanor marry','1974'],['grandpa-girl','Lucy & Grandpa Thomas','2019'],['dad-baby','Rose is born','2023']],
- eleanor:[['v-wedding-car','Thomas & Eleanor marry','1974'],['garden-walk','Eleanor’s 75th','2026'],['grandma-hug','Eleanor’s 75th','2026']],
- arthur:[['v-wedding-dance','Arthur & Peggy marry','1946'],['v-family-trees','Summer at Aunt Lou’s','1952'],['v-man-girl','Arthur and little Ruth','1958']],
- peggy:[['v-wedding-dance','Arthur & Peggy marry','1946'],['v-family-trees','Summer at Aunt Lou’s','1952'],['v-two-boys','The new sofa','1956']],
- ruth:[['v-man-girl','Arthur and little Ruth','1958'],['v-couple','Summer in Gloucester','1988']],
- edmund:[['v-man-child','Grandad Edmund','1961']],
- hannah:[['v-woman-children','With Eleanor and Daniel','1985'],['dinner','Sunday lunch','2026']],
- lucy:[['mother-baby','Lucy is born','2013'],['grandpa-girl','Lucy & Grandpa Thomas','2019']],
- oliver:[['mom-child','Oliver arrives','2016'],['boy-garden','First vegetable patch','2021'],['father-son-beach','Wellfleet','2024']],
- rose:[['dad-baby','Rose is born','2023']],
- mia:[['grandma-hug','Eleanor’s 75th','2026']]
-};
-const LET={clara:['To Rose','Opens 14 March 2029 · her 6th birthday'],rose:['From Clara','Opens 14 March 2029 · your 6th birthday'],daniel:['To Oliver','Opens 2 September 2027'],oliver:['From Daniel','Opens 2 September 2027'],thomas:['To Lucy','Opens 9 April 2031 · when she turns 18'],lucy:['From Thomas','Opens 9 April 2031 · when you turn 18'],eleanor:['To all the grandchildren','Opens 24 December 2026 · in 23 days'],peggy:['To her great-grandchildren','Written 2009 · opened 2013']};
-
-/* ---------- layout (design coordinates; the stage is scaled to fit) ---------- */
-const ROW=[70,375,680,985];           // top of each generation's portraits
-const X={arthur:360,peggy:500,edmund:760,ada:900,
-         samuel:80,ruth:220,thomas:610,eleanor:750,
-         leila:150,daniel:460,clara:600,hannah:900,minh:1040,
-         lucy:390,oliver:530,rose:670,theo:830,mia:970,noah:1110};
-const NW=124, AR=112*4/3+8, MID=AR/2;  // node width, arch height, arch middle
-const GEN=[['Great-grandparents','1919 – 1924'],['Grandparents','1947 – 1953'],['Parents','1979 – 1984'],['Children','2011 – 2024']];
-const st=document.getElementById('gtst'), wires=document.getElementById('gtw');
-const first=n=>n.split(' ')[0];
-function rel(id){
-  const r={parents:[],spouse:null,children:[],siblings:[],m:null};
-  C.forEach(c=>{
-    if(c.a===id||c.b===id){r.spouse=c.a===id?c.b:c.a;r.children.push(...c.k);r.m=c.m}
-    if(c.k.includes(id)){r.parents=[c.a,c.b];r.siblings=c.k.filter(k=>k!==id)}
-  });return r;
-}
-// portraits
-Object.keys(P).forEach(id=>{
-  const p=P[id],el=document.createElement('button');
-  el.type='button';el.className='gt-node'+(p.bw?' bw':'');el.dataset.id=id;
-  el.style.left=(X[id]-NW/2)+'px';el.style.top=ROW[p.g]+'px';
-  el.innerHTML=(p.me?'<span class="gt-you">You</span>':'')+
-    `<span class="gt-arch"><img src="${PH+p.img}.jpg" alt=""></span><b>${first(p.n)}</b><small>${p.d}</small>`+
-    (p.died?'<i>In loving memory</i>':(p.g===3&&!p.me?'<i>Child profile</i>':''));
-  el.setAttribute('aria-label',p.n+', '+p.d);
-  el.addEventListener('click',()=>select(id,true));
-  st.appendChild(el);
-});
-// gold lines: partners joined at the arch's middle, one line down from each couple to a bus, then down to each child
-(function(){
-  const S='stroke="rgba(176,138,98,.85)" stroke-width="1.3" fill="none"';let h='';
-  C.forEach(c=>{
-    const ax=X[c.a],bx=X[c.b],y=ROW[P[c.a].g]+MID,x1=Math.min(ax,bx)+56,x2=Math.max(ax,bx)-56,mx=(ax+bx)/2;
-    h+=`<path d="M${x1} ${y}H${x2}" ${S}/>`;
-    const kids=c.k.map(k=>X[k]), ky=ROW[P[c.a].g+1]-52;
-    h+=`<path d="M${mx} ${y}V${ky}" ${S}/>`;
-    const lo=Math.min(mx,...kids),hi=Math.max(mx,...kids);
-    if(hi-lo>1) h+=`<path d="M${lo} ${ky}H${hi}" ${S}/>`;
-    kids.forEach(kx=>{h+=`<path d="M${kx} ${ky}V${ROW[P[c.a].g+1]-4}" ${S}/>`;});
-  });
-  wires.innerHTML=h;
-  // generation labels sit on the lines, like Concept D
-  GEN.forEach((g,i)=>{
-    const el=document.createElement('p');el.className='gt-gen';
-    el.style.top=(i===0?ROW[0]-34:ROW[i]-52)+'px';
-    el.innerHTML=g[0]+'<small>'+g[1]+'</small>';
-    st.appendChild(el);
-  });
-})();
-// scale the stage to the available width (phones scroll sideways inside the canvas)
-const sc=document.getElementById('gts'),cv=document.getElementById('gtc');
-function fit(){
-  const w=cv.clientWidth, small=window.innerWidth<=760;
-  const k=small?0.66:Math.min(1,w/1192);
-  sc.style.transform=`scale(${k})`;sc.style.width=(1192*k)+'px';sc.style.height=(1230*k)+'px';
-  if(small){const c=document.querySelector('.gt-node.sel');if(c){cv.scrollLeft=Math.max(0,(parseFloat(c.style.left)+62)*k-w/2);}}
-}
-// the chosen person's card
-const card=document.getElementById('gtcard');
-const btn=id=>`<button type="button" data-go="${id}">${first(P[id].n)}</button>`;
-function select(id,fromClick){
-  document.querySelectorAll('.gt-node').forEach(n=>n.classList.toggle('sel',n.dataset.id===id));
-  const p=P[id],r=rel(id),mem=(MEM[id]||[]).slice(0,3),lt=LET[id];
-  const label=p.me?'You':(p.died?'In loving memory':(p.g===3?'A child profile':['Great-grandparent','Grandparent','Parent','Child'][p.g]));
-  let h=`<div class="top"><span class="pic${p.bw?' bw':''}"><img src="${PH+p.img}.jpg" alt="${p.n}"></span><div><p class="lbl">${label}</p><h2>${p.full||p.n}</h2>${p.nee?`<p class="nee">${p.nee}</p>`:''}<p class="dates">${p.d}</p></div></div>`;
-  h+=`<p class="bio">${p.bio}</p><dl><dt>Born</dt><dd>${p.born}</dd>`;
-  if(p.died) h+=`<dt>Died</dt><dd>${p.died}</dd>`;
-  if(p.job) h+=`<dt>Work</dt><dd>${p.job}</dd>`;
-  if(r.spouse) h+=`<dt>Married</dt><dd>${btn(r.spouse)}${r.m?'<span style="color:var(--ink-soft)">'+r.m+'</span>':''}</dd>`;
-  if(r.parents.length) h+=`<dt>Parents</dt><dd>${r.parents.map(btn).join('')}</dd>`;
-  if(r.children.length) h+=`<dt>Children</dt><dd>${r.children.map(btn).join('')}</dd>`;
-  if(r.siblings.length) h+=`<dt>Siblings</dt><dd>${r.siblings.map(btn).join('')}</dd>`;
-  h+='</dl>';
-  if(mem.length) h+=`<h3>Memories <a href="timeline.html">See all</a></h3><div class="mems">`+mem.map(m=>`<figure><img src="${PH+m[0]}.jpg" alt=""><figcaption>${m[1]}, ${m[2]}</figcaption></figure>`).join('')+'</div>';
-  if(lt) h+=`<div class="letter"><svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="#B08A62" stroke-width="1.2" aria-hidden="true"><rect x="2" y="4" width="14" height="10.5" rx="1"/><path d="m2.5 4.8 6.5 5 6.5-5"/></svg><div><b>${lt[0]}</b><span>${lt[1]}</span></div></div>`;
-  card.innerHTML=h;
-  card.classList.remove('swap');void card.offsetWidth;card.classList.add('swap');
-  card.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.go,true)));
-  if(fromClick&&window.innerWidth<=1599){card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}
-  if(history.replaceState) history.replaceState(null,'','#'+id);
-}
-const start=(location.hash||'').slice(1);
-select(P[start]?start:'clara',false);
-fit();window.addEventListener('resize',fit);
-</script>
+<script src="tree-data.js"></script>
+<script src="tree.js"></script>
 <script>
 /* menu items that are not built yet: they do nothing */
 document.querySelectorAll('.side [data-soon]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();});});
