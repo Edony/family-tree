@@ -2,7 +2,7 @@ import type { Family, Memory, Person, Union } from "./types";
 
 /**
  * The sample family every front-end page uses: the Bennetts, 8 people in 3 generations,
- * with 15 memories from 1964 to 2026. All of it is invented.
+ * with 17 memories from 1964 to 2026. All of it is invented.
  */
 
 const people: Person[] = [
@@ -333,6 +333,40 @@ const memories: Memory[] = [
     },
     addedBy: "hannah",
     addedOn: "2026-06-03",
+  },
+  {
+    id: "first-snow",
+    kind: "photo",
+    title: "The first snow",
+    eventDate: "1987-12-04",
+    place: "Canterbury",
+    people: ["daniel"],
+    text: "Daniel and the Hendersons' boy refused to come in for tea until they could no longer feel their hands.",
+    photo: {
+      src: "/photos/v-two-boys.jpg",
+      alt: "Two small boys in winter coats grinning at the camera",
+      width: 1280,
+      height: 1029,
+    },
+    addedBy: "thomas",
+    addedOn: "2026-02-21",
+  },
+  {
+    id: "nativity",
+    kind: "photo",
+    title: "Lucy is the star",
+    eventDate: "2019-12-04",
+    place: "Canterbury",
+    people: ["lucy"],
+    text: "Not a star in the play. The actual star, in silver card, and she would not take it off for three days.",
+    photo: {
+      src: "/photos/v-man-girl.jpg",
+      alt: "A father holding up his small daughter in a homemade costume",
+      width: 863,
+      height: 1280,
+    },
+    addedBy: "clara",
+    addedOn: "2026-01-25",
   },
 ];
 

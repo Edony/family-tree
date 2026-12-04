@@ -4,7 +4,16 @@ A private home for a family's memories. Front end only for now.
 
 The landing page is `src/app/page.tsx`, its sections are in `src/features/landing` and its photographs in
 `public/photos`. `/about`, `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/invite` and `/onboarding`
-are built too. `/dashboard`, `/privacy` and `/terms` are stand-ins for now.
+are built too. `/privacy` and `/terms` are stand-ins for now.
+
+The pages of a signed-in member live in `src/app/(app)` and share one shell (`src/features/app-shell`): a side bar
+on a computer, and a top bar with a bottom bar on a phone or tablet. Its places are listed once, in `places.ts`.
+Home (`/dashboard`, in `src/features/dashboard`) is built in the shape of the concept's dashboard:
+`/dashboard?empty=1` shows it as a brand new family sees it. The greeting, "On this day" and "Coming up" follow the
+visitor's own clock, so "On this day" shows only on days with a memory, such as 4 December. The memory waiting for
+Clara, the one still closed and the daily questions are in `src/data/mock-activity.ts`.
+`/timeline`, `/tree`, `/members`, `/vault`, `/memories/new`, `/memories/[id]`, `/reveal/[id]`, `/profile`,
+`/settings` and `/notifications` are stand-ins inside the shell for now.
 
 No back end yet: `src/features/account/account-service.ts` only waits a moment. An email starting with `error@`
 always fails, to show the error state, and logging in with an email starting with `wrong@` shows the message for a

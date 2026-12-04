@@ -13,3 +13,21 @@ export function formatDate(iso: string): string {
 export function yearOf(iso: string): number {
   return parse(iso).getUTCFullYear();
 }
+
+const monthYear = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** "1974-09-21" → "September 1974" */
+export function formatMonth(iso: string): string {
+  return monthYear.format(parse(iso));
+}
+
+const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "1974-09-21" → { day: "21", month: "Sept" } */
+export function dayAndMonth(iso: string): { day: string; month: string } {
+  const parts = dayMonth.formatToParts(parse(iso));
+  return {
+    day: parts.find((part) => part.type === "day")!.value,
+    month: parts.find((part) => part.type === "month")!.value.slice(0, 3),
+  };
+}

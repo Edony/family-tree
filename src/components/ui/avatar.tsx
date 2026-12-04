@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { cn } from "@/lib/cn";
 
-const sizes = { sm: 40, md: 56, lg: 80, xl: 128 };
-const letters = { sm: "text-sm", md: "text-lg", lg: "text-2xl", xl: "text-3xl" };
+const sizes = { xs: 28, sm: 40, md: 56, lg: 80, xl: 128 };
+const letters = { xs: "text-xs", sm: "text-sm", md: "text-lg", lg: "text-2xl", xl: "text-3xl" };
 
 interface AvatarProps {
   name: string;
