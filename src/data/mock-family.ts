@@ -1,8 +1,8 @@
 import type { Family, Memory, Person, Union } from "./types";
 
 /**
- * The sample family every front-end page uses: the Bennetts, 8 people in 3 generations,
- * with 36 memories from around 1955 to 2026. All of it is invented.
+ * The sample family every front-end page uses: the Bennetts, 9 people in 3 generations (Clara's mother Hélène
+ * among them, who died this year), with 39 memories from around 1955 to 2026. All of it is invented.
  */
 
 const people: Person[] = [
@@ -88,6 +88,17 @@ const people: Person[] = [
     generation: 3,
     photo: "/sample/lucy.jpg",
     about: "Has a letter from Grandpa Thomas to open when she turns eighteen.",
+  },
+  {
+    id: "helene",
+    firstName: "Hélène",
+    lastName: "Moreau",
+    birthDate: "1946-02-11",
+    birthPlace: "Lyon",
+    deathDate: "2026-09-03",
+    generation: 1,
+    photo: "/photos/p-grandma2.jpg",
+    about: "Clara's mother. Taught piano in Lyon for forty years, and wrote to Clara every Sunday.",
   },
 ];
 
@@ -589,7 +600,7 @@ const memories: Memory[] = [
     dateKnown: "month",
     privacy: "family",
     place: "Canterbury",
-    people: ["clara"],
+    people: ["clara", "helene"],
     text: "They brought cheese for everyone and a suitcase that took two of us to lift. Dad and Papa found they had no language in common and got on perfectly.",
     addedBy: "clara",
     addedOn: "2026-01-18",
@@ -744,6 +755,46 @@ const memories: Memory[] = [
     text: "Keep the Sunday lunches going, even when nobody has time. Especially then.",
     addedBy: "clara",
     addedOn: "2026-10-04",
+  },
+  {
+    id: "for-clara",
+    kind: "letter",
+    title: "A letter for Clara",
+    eventDate: "2025-11-28",
+    dateKnown: "day",
+    privacy: "on-date",
+    reveal: { opensOn: "2026-12-01", to: ["clara"], tell: false },
+    people: ["eleanor", "clara"],
+    text: "Dear Clara,\n\nYou arrived with one suitcase and a French dictionary, and somehow you became the one who keeps us all together. The shoebox was your idea. So were the Sunday lunches, when we had stopped having them.\n\nI asked for this to open on the first of December because that is the day, fourteen years ago, that you rang to say you were staying. I wanted you to hear, on that same day, how glad I am that you did.\n\nWith all my love,\nEleanor",
+    addedBy: "eleanor",
+    addedOn: "2025-11-28",
+  },
+  {
+    id: "christmas-letter",
+    kind: "letter",
+    title: "A Christmas letter",
+    eventDate: "2026-11-15",
+    dateKnown: "day",
+    privacy: "on-date",
+    reveal: { opensOn: "2026-12-24", to: ["clara"], tell: true },
+    people: ["thomas", "clara"],
+    text: "Clara,\n\nIt is Christmas, and I have been told by Eleanor that I am not allowed to make a speech this year. So I have written it down instead, and nobody can stop a letter.\n\nThank you for the shoebox, and everything that came after it. I did not think anyone would want to hear about the allotment, or Aunt Vera, or the car that had to be back by six. You did. Now Lucy does too.\n\nHappy Christmas, love.\nThomas",
+    addedBy: "thomas",
+    addedOn: "2026-11-15",
+  },
+  {
+    id: "maman-for-clara",
+    kind: "letter",
+    title: "Ma chérie",
+    eventDate: "2026-03-02",
+    dateKnown: "day",
+    privacy: "after-passing",
+    reveal: { to: ["clara"], tell: false },
+    place: "Lyon",
+    people: ["helene", "clara"],
+    text: "My Clara,\n\nIf you are reading this, I have gone on ahead of you, and I am sorry for the bother of it.\n\nI want you to know three things. The first is that you were the best thing I ever made, and I include the tarte Tatin. The second is that you must not keep my piano out of duty. Give it to someone who will play it badly and often. The third is that I was never far. Every Sunday that I wrote to you, I was sitting next to you.\n\nLook after Daniel, who is kinder than he lets anyone see, and tell Lucy that her grandmother thought she was very brave, even about the dentist.\n\nJe t'embrasse, fort, fort.\nMaman",
+    addedBy: "helene",
+    addedOn: "2026-03-02",
   },
 ];
 

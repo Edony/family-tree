@@ -256,3 +256,10 @@
     }
   }
 }
+
+/* A slow coming into view: the opening screen of a memory, and the memory just opened from it. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}

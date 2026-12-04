@@ -13,8 +13,8 @@ The pages of a signed-in member live in `src/app/(app)` and share one shell (`sr
 on a computer, and a top bar with a bottom bar on a phone or tablet. Its places are listed once, in `places.ts`.
 Home (`/dashboard`, in `src/features/dashboard`) is built in the shape of the concept's dashboard:
 `/dashboard?empty=1` shows it as a brand new family sees it. The greeting, "On this day" and "Coming up" follow the
-visitor's own clock, so "On this day" shows only on days with a memory, such as 4 December. The memory waiting for
-Clara, the one still closed and the daily questions are in `src/data/mock-activity.ts`.
+visitor's own clock, so "On this day" shows only on days with a memory, such as 4 December. The letters left for
+Clara and the daily questions are in `src/data/mock-activity.ts`.
 The Timeline (`/timeline`, in `src/features/timeline`) is built in the shape of the concept's timeline: memories sit in
 the year they happened, with four kinds of date (day, month, year, "Around 1975"). `/timeline?person=lucy` shows one
 person's years and `/timeline?empty=1` a family with no memories yet.
@@ -27,8 +27,19 @@ The Memory page (`/memories/[id]`, in `src/features/memory`) shows a photo, vide
 hearts, the family's comments, and the memories just before and after it on the timeline. Edit, Change who sees it
 and Delete show only to the member who added it. The hearts and comments the family already gave are in
 `src/data/mock-activity.ts`; new ones are kept in the browser tab.
-`/tree`, `/members`, `/members/[id]`, `/vault`, `/reveal/[id]`, `/profile`,
-`/settings` and `/notifications` are stand-ins inside the shell for now.
+The opening screen of a memory left for a member (`/reveal/[id]`, in `src/features/reveal`) stands outside the
+shell, with nothing else on the screen. `/reveal/for-clara` is a letter kept for a day, and opens like an envelope;
+`/reveal/maman-for-clara` is a letter given after its author's passing, and is quieter. Each shows the first time
+only: which ones were opened is kept in the browser, so clear the site's storage to see them again. The email
+about one links to `/login?next=/reveal/for-clara`.
+Letters for you (`/letters`, in `src/features/letters`) keeps every letter left for the member in one place: the
+ones waiting to be opened, the ones still to come (only when the writer chose to tell), and the ones already opened.
+It is in the side bar with a count, and on a phone in the menu under the member's photo. While a letter waits, Home
+shows one line about it. Letters do not appear on the timeline.
+The Family tree (`/tree`) shows the concept's three trees, 1 Generations, 2 Portraits and 3 Growing tree, so the
+client can choose one. For now it frames `public/concepts-g/tree-embed.html`, the concept page without its own menu;
+the chosen tree will be built into the app. `/members`, `/members/[id]`, `/vault`, `/profile`, `/settings` and
+`/notifications` are stand-ins inside the shell for now.
 
 No back end yet: `src/features/account/account-service.ts` only waits a moment. An email starting with `error@`
 always fails, to show the error state, and logging in with an email starting with `wrong@` shows the message for a

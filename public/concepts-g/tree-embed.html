@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family tree · three ways to see it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a pannable canvas of generation bands (rings, read top to bottom), with the selected person's page open on the right. */
+:root{
+  --forest:#1F3A2E; --forest-deep:#15291F; --ivory:#F4EFE4; --paper:#FAF7F0; --ivory-2:#EAE3D3;
+  --sage:#A9B49E; --sage-light:#DCE0D2; --oak:#B08A62; --walnut:#6B4A33;
+  --ink:#1C2420; --ink-soft:#4B564F; --on-forest:#F4EFE4; --on-forest-soft:#BFC7B8; --line:#D6CCB8;
+  --display:"Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --sans:"Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --side:248px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--oak);outline-offset:3px}
+h1,h2,h3,h4{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+p{margin:0}
+.cap{font:600 11px/1.3 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--walnut)}
+.link{font:500 14px/1 var(--sans);border-bottom:1px solid var(--oak);padding-bottom:4px;display:inline-flex;gap:8px;white-space:nowrap}
+/* ---------- App shell ---------- */
+.side{position:fixed;left:0;top:0;bottom:0;width:var(--side);background:var(--forest);color:var(--on-forest-soft);display:flex;flex-direction:column;padding:28px 18px 22px;z-index:20}
+.side .logo{display:flex;align-items:center;gap:12px;font:500 22px/1 var(--display);color:var(--on-forest);padding:0 10px;margin-bottom:6px}
+.side .fam{font:500 10.5px/1.3 var(--sans);letter-spacing:.15em;text-transform:uppercase;color:var(--oak);padding:0 10px 0 52px;margin-bottom:34px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav a{display:flex;align-items:center;gap:14px;padding:11px 12px;border-radius:8px;font-size:14.5px;transition:background .15s,color .15s}
+.side nav a:hover{color:var(--on-forest);background:rgba(220,224,210,.06)}
+.side nav a[aria-current]{background:rgba(220,224,210,.11);color:var(--on-forest)}
+.side nav a[aria-current] svg{color:var(--oak)}
+.side nav .count{margin-left:auto;font-size:11.5px;color:var(--sage)}
+.side .add{margin:26px 0 0;display:flex;align-items:center;justify-content:center;gap:10px;height:44px;border:1px solid var(--oak);border-radius:999px;color:var(--on-forest);font-size:14px;font-weight:500}
+.side .add:hover{background:var(--oak);color:var(--forest-deep)}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:12px;padding:16px 10px 0;border-top:1px solid rgba(176,138,98,.3)}
+.side .me img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.side .me b{display:block;color:var(--on-forest);font-weight:500;font-size:14px}
+.side .me small{font-size:12px}
+.main{margin-left:var(--side);min-height:100vh}
+.topbar{display:flex;justify-content:flex-end;align-items:center;gap:20px;padding:22px 56px;position:relative;z-index:2}
+.search{display:flex;align-items:center;gap:10px;width:min(380px,100%);height:42px;border-bottom:1px solid var(--ink-soft);color:var(--ink-soft);font-size:14px}
+.search input{border:0;background:transparent;font:inherit;color:var(--ink);width:100%;outline:none}
+.search input::placeholder{color:var(--ink-soft)}
+.top-actions{display:flex;align-items:center;gap:18px;color:var(--ink-soft);font-size:14px}
+.top-actions .invite{display:flex;align-items:center;gap:8px}
+.faces-mini{display:flex}
+.faces-mini img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--ivory);margin-left:-8px}
+.faces-mini img:first-child{margin-left:0}
+
+
+
+@media (max-width:1100px){
+  .work{grid-template-columns:1fr;height:auto}
+  .canvas{height:620px}
+  .panel{border-left:0;border-top:1px solid var(--line);padding-bottom:32px}
+}
+@media (max-width:860px){
+  .side{position:sticky;top:0;bottom:auto;width:auto;height:auto;flex-direction:row;align-items:center;padding:12px max(16px,env(safe-area-inset-left,0px));gap:12px;overflow-x:auto}
+  .side .fam,.side .me,.side nav .count{display:none}
+  .side .logo{font-size:0;padding:0;margin:0;gap:0}
+  .side nav{flex-direction:row;gap:0}
+  .side nav a{padding:9px 10px;font-size:13.5px;white-space:nowrap}
+  .side nav a svg{display:none}
+  .side .add{margin:0 0 0 auto;height:36px;padding:0 14px;white-space:nowrap;flex:none;font-size:13px}
+  .main{margin-left:0}
+  .topbar{display:none}
+  .top-actions{display:none}
+  .tr-head{padding:4px 16px 22px}
+  .tr-head .facts{gap:16px;flex-wrap:wrap}
+  .tr-actions{width:100%}
+  .find{flex:1;width:auto}
+  .canvas{height:520px}
+  .mini{display:none}
+  .legend{display:none}
+  .rail{width:56px}.glabel{width:56px;padding-left:10px}.glabel b{font-size:28px}.glabel small{display:none}
+  .tools .hide-s{display:none}
+  .cbar{padding:0 10px}
+  .panel{padding:24px 16px 100px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+/* expanded menu: inert items look like links; account group sits above the profile */
+.side nav button.mi{display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14.5px;text-align:left;cursor:pointer;transition:background .15s,color .15s}
+.side nav button.mi:hover,.side nav a.logout:hover{color:var(--on-forest);background:rgba(220,224,210,.06)}
+.side nav button.mi:focus-visible,.side nav a:focus-visible{outline:2px solid var(--oak);outline-offset:-2px}
+.side nav .sep{display:block;height:1px;margin:12px 12px;background:rgba(176,138,98,.28)}
+.side nav{flex:none}
+.side nav.lower{margin-top:auto;padding-bottom:12px;gap:0}
+.side nav.lower button.mi,.side nav.lower a{padding:9px 12px;font-size:13.5px}
+.side .me{margin-top:0}
+@media (max-height:820px) and (min-width:861px){.side nav a,.side nav button.mi{padding-top:8px;padding-bottom:8px}.side .fam{margin-bottom:22px}.side nav .sep{margin:8px 12px}}
+@media (max-width:860px){
+  .side nav.lower{margin:0;padding:0;flex-direction:row}
+  .side nav .sep{display:none}
+  .side nav button.mi,.side nav.lower a{width:auto;padding:9px 10px;font-size:13.5px;white-space:nowrap}
+  .side nav button.mi svg,.side nav.lower a svg{display:none}
+  .side nav button.mi .count{display:none}
+}
+
+/* invite family modal */
+.top-actions .inv-open{font:500 14px/1 var(--sans);color:inherit;background:none;border:0;border-bottom:1px solid var(--oak);padding:0 0 4px;cursor:pointer;display:inline-flex;gap:8px;white-space:nowrap}
+.top-actions .inv-open:hover{color:var(--forest)}
+.inv-back{position:fixed;inset:0;z-index:100;background:rgba(21,41,31,.56);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));animation:inv-fade .2s ease}
+.inv-back[hidden]{display:none!important}
+.inv{position:relative;width:min(480px,100%);max-height:calc(100vh - 48px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--forest);padding:30px 32px 26px;box-shadow:0 30px 60px -30px rgba(21,41,31,.6);animation:inv-rise .28s cubic-bezier(.2,.7,.2,1)}
+.inv h2{font:400 34px/1.05 var(--display);color:var(--forest);margin:0 0 6px}
+.inv-lead{font-size:14px;color:var(--ink-soft);margin:0 0 20px;max-width:34em}
+.inv-x{position:absolute;right:14px;top:12px;width:36px;height:36px;border:0;background:transparent;font:300 26px/1 var(--sans);color:var(--ink-soft);cursor:pointer;border-radius:50%}
+.inv-x:hover{background:var(--ivory-2);color:var(--ink)}
+.inv-form{display:grid;gap:8px}
+.inv-l{display:block;font:600 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--walnut);margin-top:10px}
+.inv-l span{text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink-soft)}
+.inv-emails{display:grid;gap:8px}
+.inv input,.inv select,.inv textarea{width:100%;font:400 15px/1.4 var(--sans);color:var(--ink);background:var(--ivory);border:1px solid var(--line);border-radius:6px;padding:11px 12px}
+.inv textarea{resize:vertical;font-family:var(--display);font-size:17px;line-height:1.35}
+.inv input:focus,.inv select:focus,.inv textarea:focus{outline:2px solid var(--oak);outline-offset:1px;border-color:var(--oak)}
+.inv-more{justify-self:start;background:none;border:0;padding:4px 0;font:500 13.5px/1 var(--sans);color:var(--forest);cursor:pointer}
+.inv-more:hover{text-decoration:underline}
+.inv-copy{display:flex;gap:8px}
+.inv-copy input{flex:1;min-width:0;font-size:13.5px;color:var(--ink-soft)}
+.inv-copybtn,.inv-cancel{flex:none;height:44px;padding:0 16px;border:1px solid var(--forest);background:transparent;color:var(--forest);border-radius:999px;font:500 13.5px/1 var(--sans);cursor:pointer}
+.inv-copybtn:hover,.inv-cancel:hover{background:var(--ivory-2)}
+.inv-msg{min-height:20px;margin:6px 0 0;font-size:13.5px;color:var(--forest)}
+.inv-msg.err{color:#8A3B2A}
+.inv-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
+.inv-send{height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--forest);color:var(--ivory);font:500 14px/1 var(--sans);cursor:pointer}
+.inv-send:hover{background:var(--forest-deep)}
+@keyframes inv-fade{from{opacity:0}to{opacity:1}}
+@keyframes inv-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:560px){.inv{padding:26px 20px 20px}.inv h2{font-size:30px}.inv-actions{flex-direction:column-reverse}.inv-actions button{width:100%}}
+@media (prefers-reduced-motion:reduce){.inv-back,.inv{animation:none}}
+@media (max-width:860px){.topbar{display:flex!important;padding:12px 16px 0!important}.top-actions{display:flex!important}.top-actions .invite{display:none!important}}
+
+</style>
+<link rel="stylesheet" href="scrollbar.css">
+<link rel="stylesheet" href="tree.css">
+<style>
+/* Inside the app: no menu of its own, and the frame fills the space the app gives it. */
+:root{--side:0px}
+body{background:var(--ivory)}
+.main{margin-left:0;min-height:0}
+.ft{padding:28px 40px 32px}
+@media (min-width:861px){.ft-scroll{height:clamp(420px,calc(100vh - 330px),900px)!important}}
+@media (max-width:860px){
+  .ft{padding:8px 16px 32px}
+  .ft-scroll{height:min(66vh,560px)}
+}
+</style>
+</head>
+<body>
+
+
+<main class="main">
+  <section class="ft"  <section class="ft" aria-labelledby="ft-title">
+    <div class="ft-head">
+      <div>
+        <h1 id="ft-title">The <em>Bennetts</em></h1>
+        <p id="ft-facts" class="ft-facts"></p>
+      </div>
+      <div class="ft-kinds" role="group" aria-label="Kind of tree">
+        <button type="button" data-view="1" aria-pressed="true"><b>1</b><span>Generations</span></button>
+        <button type="button" data-view="2" aria-pressed="false"><b>2</b><span>Portraits</span></button>
+        <button type="button" data-view="3" aria-pressed="false"><b>3</b><span>Growing tree</span></button>
+      </div>
+    </div>
+    <div class="ft-bar">
+      <div class="ft-find"><input id="ft-q" type="search" placeholder="Find a person" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ft-hits" aria-label="Find a person"><ul id="ft-hits" role="listbox" hidden></ul></div>
+      <div class="ft-size" role="group" aria-label="Family size"><button type="button" data-size="today" aria-pressed="true">Today</button><button type="button" data-size="future" aria-pressed="false">A bigger family</button></div>
+      <div class="ft-zoom" role="group" aria-label="Zoom"><button type="button" id="z-out" aria-label="Zoom out">&minus;</button><span id="z-now">100%</span><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-fit">Fit</button></div>
+      <button type="button" class="btn" id="ft-add">+ Add a relative</button>
+    </div>
+    <div class="ft-canvas">
+      <div class="ft-strip" id="ft-strip"></div>
+      <div class="ft-scroll" id="ft-scroll" tabindex="0" role="region" aria-label="Family tree"><div class="ft-sizer" id="ft-sizer"><div class="ft-stage" id="ft-stage"></div></div></div>
+      <p class="ft-note" id="ft-note" role="status"></p>
+      <div class="ft-dim" id="ft-dim" hidden></div>
+      <div class="ft-box ft-pop" id="ft-pop" role="dialog" hidden></div>
+    </div>
+  </section>
+</main>
+
+<div class="inv-back" id="addrel" hidden><div class="inv-back" id="addrel" hidden>
+  <div class="inv" role="dialog" aria-modal="true" aria-labelledby="add-t">
+    <button type="button" class="inv-x" aria-label="Close">&times;</button>
+    <h2 id="add-t">Add a relative</h2>
+    <form class="inv-form" id="add-form" novalidate>
+      <label class="inv-l" for="add-rel">Who are they?</label>
+      <div class="add-two"><select id="add-rel"><option value="child">A child of</option><option value="partner">The partner of</option><option value="parent">A parent of</option><option value="sibling">A brother or sister of</option></select><select id="add-to" aria-label="Of whom"></select></div>
+      <label class="inv-l" for="add-name">Full name</label>
+      <input id="add-name" type="text" autocomplete="off" maxlength="60" placeholder="For example, Sofia Bennett">
+      <div class="add-two"><div><label class="inv-l" for="add-born">Born</label><input id="add-born" type="text" inputmode="numeric" maxlength="4" placeholder="Year"></div><div><label class="inv-l" for="add-died">Died <span>(if they have)</span></label><input id="add-died" type="text" inputmode="numeric" maxlength="4" placeholder="Year"></div></div>
+      <label class="inv-l" for="add-photo">Photograph <span>(optional)</span></label>
+      <input id="add-photo" type="file" accept="image/*">
+      <p class="inv-msg" role="status" aria-live="polite"></p>
+      <div class="inv-actions"><button type="button" class="inv-cancel">Cancel</button><button type="submit" class="inv-send">Add to the tree</button></div>
+    </form>
+  </div>
+</div>
+
+
+<script src="tree-data.js"></script>
+<script src="tree.js"></script>
+<script>
+/* A memory in a person's card opens the app's timeline, not the concept's. */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href="timeline.html"]');
+  if (!a) return;
+  e.preventDefault();
+  window.parent.postMessage({ type: 'tree-go', href: '/timeline' }, location.origin);
+});
+</script>
+</body>
+</html>

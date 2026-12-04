@@ -1,4 +1,4 @@
-import { comingForYou, waitingForYou } from "@/data/mock-activity";
+import { comingForYou } from "@/data/mock-activity";
 import { currentPersonId, family, getPerson } from "@/data/mock-family";
 import type { Memory, Person } from "@/data/types";
 import { shared } from "@/lib/memories";
@@ -111,6 +111,4 @@ export function comingUp(today: string, count = 3): (Upcoming & { inDays: number
 }
 
 export const me = getPerson(currentPersonId)!;
-
-export const waiting = waitingForYou && { ...waitingForYou, by: getPerson(waitingForYou.from)! };
 export const coming = comingForYou && { ...comingForYou, by: getPerson(comingForYou.from)! };

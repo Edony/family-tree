@@ -1,11 +1,13 @@
 "use client";
 
-import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Mail, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Avatar } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { LETTERS } from "@/features/letters/letters";
+import { WaitingCount } from "@/features/letters/waiting-count";
 import { LOG_OUT, isHere, session, yours } from "./places";
 import { sideTip } from "./sidebar-fold";
 
@@ -95,6 +97,21 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
       >
         {!inSidebar && <p className="truncate px-3 pt-2 pb-3 font-display text-xl text-forest">{session.name}</p>}
         <ul>
+          {/* On a phone the bottom bar has no room for it, so the letters are here as well. */}
+          {!inSidebar && (
+            <li>
+              <Link
+                href={LETTERS}
+                onClick={() => setOpen(false)}
+                aria-current={isHere(pathname, LETTERS) ? "page" : undefined}
+                className={item}
+              >
+                <Mail aria-hidden="true" />
+                Letters for you
+                <WaitingCount className="ml-auto" />
+              </Link>
+            </li>
+          )}
           {yours.map(({ href, label }) => {
             const Icon = icons[href];
             return (

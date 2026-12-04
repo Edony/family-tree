@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronsLeft, Plus } from "lucide-react";
+import { Bell, ChevronsLeft, Mail, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -8,6 +8,8 @@ import type { ReactNode } from "react";
 import { RingMark, Wordmark } from "@/components/brand/wordmark";
 import { platform } from "@/config/platform";
 import { cn } from "@/lib/cn";
+import { LETTERS } from "@/features/letters/letters";
+import { WaitingCount } from "@/features/letters/waiting-count";
 import { ADD_MEMORY, HOME, NOTIFICATIONS, isHere, places, session } from "./places";
 import { ProfileMenu } from "./profile-menu";
 import { sideTip, tip, toggleSidebar } from "./sidebar-fold";
@@ -100,6 +102,13 @@ function SideBar({ pathname }: { pathname: string }) {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href={LETTERS} aria-current={isHere(pathname, LETTERS) ? "page" : undefined} className={link}>
+                <Mail aria-hidden="true" strokeWidth={1.75} />
+                <span className={sideTip}>Letters for you</span>
+                <WaitingCount className="ml-auto folded:absolute folded:top-0.5 folded:right-0.5 folded:ml-0" />
+              </Link>
+            </li>
           </ul>
         </nav>
 

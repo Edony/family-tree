@@ -1,3 +1,4 @@
+import { givenToYou } from "@/data/mock-activity";
 import { family, getPerson } from "@/data/mock-family";
 import type { Memory, Person } from "@/data/types";
 
@@ -22,9 +23,13 @@ function happenedOrder(a: Memory, b: Memory): number {
   return key(a).localeCompare(key(b)) || Number(!a.photo) - Number(!b.photo) || a.title.localeCompare(b.title);
 }
 
-/** The whole family's memories, or one person's. */
+const letters = new Set(givenToYou.map((kept) => kept.id));
+
+/** The whole family's memories, or one person's. Letters left for this member are kept on their own page instead. */
 export function memoriesOf(person: Person | null): Memory[] {
-  return family.memories.filter((memory) => !person || memory.people.includes(person.id)).toSorted(happenedOrder);
+  return family.memories
+    .filter((memory) => !letters.has(memory.id) && (!person || memory.people.includes(person.id)))
+    .toSorted(happenedOrder);
 }
 
 /** A long stretch with no memories is told in one quiet line, an invitation to fill it. Shorter ones need no words. */

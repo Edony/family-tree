@@ -1,14 +1,15 @@
 import { ImagePlus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense, type CSSProperties, type ReactNode } from "react";
-import { Avatar, ButtonLink } from "@/components/ui";
+import { Suspense, type ReactNode } from "react";
+import { ButtonLink } from "@/components/ui";
 import { ADD_MEMORY } from "@/features/app-shell/places";
 import { cn } from "@/lib/cn";
 import { formatWhen } from "@/lib/dates";
+import { WaitingLine } from "@/features/letters/waiting-line";
 import { ComingUp, OnThisDay, PartOfDay, StoryPrompt } from "./dashboard-today";
 import { SectionHead } from "./section-head";
-import { familyFigures, me, recentlyAdded, waiting, type WallMemory } from "./dashboard-data";
+import { familyFigures, me, recentlyAdded, type WallMemory } from "./dashboard-data";
 
 export const memoryHref = (id: string) => `/memories/${id}`;
 
@@ -45,21 +46,14 @@ export function Dashboard() {
         <Figures />
       </Greet>
 
+      <WaitingLine className={cn(page, "-mb-6 pt-10 lg:-mb-8 lg:pt-12")} />
       <div
         className={cn(
           page,
           "grid gap-14 pt-16 pb-16 sm:grid-cols-2 sm:gap-x-8 lg:pt-20 min-[88rem]:grid-cols-12 min-[88rem]:grid-rows-[auto_auto_1fr] min-[88rem]:gap-x-10 min-[88rem]:gap-y-12",
         )}
       >
-        {waiting && (
-          <WaitingForYou className="min-[88rem]:col-span-4 min-[88rem]:col-start-9 min-[88rem]:row-start-1" />
-        )}
-        <div
-          className={cn(
-            "max-sm:order-2 min-[88rem]:col-span-4 min-[88rem]:col-start-9",
-            !waiting && "sm:max-[88rem]:col-span-2",
-          )}
-        >
+        <div className="max-sm:order-2 sm:max-[88rem]:col-span-2 min-[88rem]:col-span-4 min-[88rem]:col-start-9">
           <Suspense>
             <ComingUp />
           </Suspense>
@@ -203,37 +197,6 @@ function Tile({
         </span>
       </Link>
     </li>
-  );
-}
-
-/** The two lines of the flap of an envelope, as on the concept's letter. */
-const flap: CSSProperties = {
-  background:
-    "linear-gradient(to bottom right, transparent 49.6%, var(--color-line) 50%, transparent 50.4%) left / 50% 100% no-repeat, " +
-    "linear-gradient(to bottom left, transparent 49.6%, var(--color-line) 50%, transparent 50.4%) right / 50% 100% no-repeat",
-};
-
-/** A memory just opened for this member, like a letter on the table. The first thing on the page, when there is one. */
-function WaitingForYou({ className }: { className?: string }) {
-  if (!waiting) return null;
-  return (
-    <section
-      aria-labelledby="waiting-title"
-      className={cn("relative border border-line bg-paper px-6 pt-26 pb-6 text-center shadow-soft", className)}
-    >
-      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-16" style={flap} />
-      <span className="absolute top-16 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-4 ring-paper">
-        <Avatar name={`${waiting.by.firstName} ${waiting.by.lastName}`} photo={waiting.by.photo} size="md" decorative />
-      </span>
-      <h2 id="waiting-title" className="text-[1.75rem] leading-tight text-balance text-forest">
-        A memory is waiting for you
-      </h2>
-      <p className="mt-1 text-ink-soft">From {waiting.by.firstName}</p>
-      {waiting.note && <p className="mt-4 font-hand text-xl leading-snug text-walnut">“{waiting.note}”</p>}
-      <ButtonLink variant="gold" href={`/reveal/${waiting.id}`} className="mt-5 w-full">
-        Open it
-      </ButtonLink>
-    </section>
   );
 }
 

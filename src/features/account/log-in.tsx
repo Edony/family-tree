@@ -1,10 +1,11 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Button, PasswordInput, TextInput } from "@/components/ui";
+import { demoAccount } from "@/config/demo-account";
 import { platform } from "@/config/platform";
 import { CardHeading, textLink } from "./account-parts";
 import { logIn, WrongDetails } from "./account-service";
@@ -17,6 +18,15 @@ import { useFamilyGathering } from "./use-family-gathering";
 
 /** Where a member lands once they are in */
 const HOME = "/dashboard";
+
+/**
+ * Where the member was going, when a link sent them to log in first: `/login?next=/reveal/for-clara`
+ * from the email about a memory left for them. Only a page of this site, never another address.
+ */
+function afterLogIn(): string {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : HOME;
+}
 
 type Field = "email" | "password";
 type Problem = "wrong" | "away" | null;
@@ -52,7 +62,7 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
     setProblem(null);
     try {
       await logIn({ email: email.trim(), password });
-      router.push(HOME);
+      router.push(afterLogIn());
     } catch (reason) {
       const wrong = reason instanceof WrongDetails;
       setProblem(wrong ? "wrong" : "away");
@@ -65,7 +75,12 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
     <AccountShell around={<FamilyBranches drawings={drawings} grown={grown} />}>
       <CardHeading>Welcome back to your family</CardHeading>
 
-      <form ref={form} noValidate onSubmit={onSubmit} className="mt-5 grid gap-5 max-sm:short:mt-3 max-sm:short:gap-3 sm:mt-7">
+      <form
+        ref={form}
+        noValidate
+        onSubmit={onSubmit}
+        className="mt-5 grid gap-5 max-sm:short:mt-3 max-sm:short:gap-3 sm:mt-7"
+      >
         <TextInput
           label="Email"
           name="email"
@@ -124,13 +139,29 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
 
       <p className="mt-5 text-center text-ink-soft max-sm:short:mt-2">
         New to {platform.name}?{" "}
-        <Link
-          href="/signup"
-          className={textLink}
-        >
+        <Link href="/signup" className={textLink}>
           Create an account
         </Link>
       </p>
+
+      {/* While there is no back end: fills in the demo account, so trying the app is one tap on Log in. */}
+      <div className="mt-4 flex justify-center max-sm:short:mt-2">
+        <button
+          type="button"
+          disabled={sending}
+          onClick={() => {
+            setEmail(demoAccount.email);
+            setPassword(demoAccount.password);
+            setShown({});
+            setProblem(null);
+            form.current?.querySelector<HTMLButtonElement>("button[type=submit]")?.focus();
+          }}
+          className="inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full border-2 border-dashed border-line-strong px-5 font-medium text-forest transition-colors hover:border-forest hover:bg-ivory disabled:opacity-50 [&_svg]:size-5"
+        >
+          <UserRound aria-hidden="true" />
+          Demo account
+        </button>
+      </div>
     </AccountShell>
   );
 }

@@ -16,7 +16,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Avatar, Badge, Button, ButtonLink, Loading, Modal, useToast } from "@/components/ui";
 import { currentPersonId, family, fullName, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
@@ -27,6 +27,8 @@ import { deleteMemory } from "@/features/memory-editor/editor-state";
 import { PhotoViewer } from "@/features/timeline/photo-viewer";
 import { memoriesOf } from "@/features/timeline/timeline-data";
 import { Conversation, Hearts, personHref } from "./memory-talk";
+import { isGiven, justOpened, useOpened } from "@/features/reveal/opened";
+import { BackToLetters, NextLetter } from "@/features/letters/letter-ways";
 import { forgetMemory, useInBrowser, useSavedMemory } from "./saved-memories";
 
 /** Photos from before 1990 keep the warmth of an old print, and their backs were written in pencil. */
@@ -41,8 +43,11 @@ function namesOf(to: "family" | string[]): string {
 /** Who can see it, in a word or two. */
 function SeenBy({ memory }: { memory: Memory }) {
   const { privacy, reveal } = memory;
-  const [Icon, words] =
-    privacy === "me"
+  const forYou =
+    reveal && reveal.to !== "family" && reveal.to.includes(currentPersonId) && memory.addedBy !== currentPersonId;
+  const [Icon, words] = forYou
+    ? [privacy === "after-passing" ? Hourglass : Mail, "Left for you"]
+    : privacy === "me"
       ? [Lock, "Only you"]
       : privacy === "after-passing"
         ? [Hourglass, "After passing"]
@@ -241,6 +246,16 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   const memory = saved ?? kept;
   const [viewing, setViewing] = useState<number | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
+  const router = useRouter();
+  // A memory left for this member is opened on its own screen the first time.
+  const given = isGiven(id);
+  const opened = useOpened(id);
+  const [arriving] = useState(() => justOpened(id));
+  useEffect(() => {
+    if (given && opened === false) router.replace(`/reveal/${id}`);
+  }, [given, opened, router, id]);
+
+  if (given && !opened) return <div className="min-h-dvh" />;
 
   if (!memory) {
     return (
@@ -270,6 +285,8 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   const videoInFront = cover ? undefined : memory.video;
   const letter = !cover && !memory.video;
   const mine = memory.addedBy === currentPersonId;
+  // Hearts and comments belong to what the family shares. A letter left for one person stays between the two of them.
+  const talk = memory.privacy === "family" || memory.reveal?.to === "family";
 
   function open(event: MouseEvent<HTMLButtonElement>) {
     opener.current = event.currentTarget;
@@ -278,6 +295,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
 
   const about = (
     <>
+      {given && <BackToLetters />}
       <div className="grid gap-3">
         <h1 className="text-[clamp(2.25rem,4vw,3.25rem)] leading-[1.05] font-normal text-ink">{memory.title}</h1>
         <p className="text-lg text-walnut lining-nums">
@@ -306,14 +324,14 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   );
 
   return (
-    <article>
+    <article className={cn(arriving && "animate-[arrive_1.4s_ease-out]")}>
       <section>
         {letter ? (
           <div className="mx-auto grid w-full max-w-3xl gap-10 px-5 pt-10 pb-12 sm:px-8 lg:pt-16">
             <div className="grid gap-5">{about}</div>
             {memory.text && <PhotoBack memory={memory} letter />}
             <div className="grid gap-6">
-              <Hearts memoryId={memory.id} />
+              {talk && <Hearts memoryId={memory.id} />}
               {mine && <ForTheAuthor memory={memory} />}
             </div>
           </div>
@@ -388,7 +406,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                   <ArrowDown aria-hidden="true" />
                 </a>
               )}
-              <Hearts memoryId={memory.id} />
+              {talk && <Hearts memoryId={memory.id} />}
               {mine && <ForTheAuthor memory={memory} />}
             </div>
           </div>
@@ -438,9 +456,9 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
           </section>
         )}
 
-        <Conversation memory={memory} />
+        {talk && <Conversation memory={memory} />}
 
-        <Neighbours id={memory.id} />
+        {given ? <NextLetter id={memory.id} /> : <Neighbours id={memory.id} />}
       </div>
 
       {viewing !== null && (

@@ -3,12 +3,17 @@
  * the questions that help someone start writing, and the hearts and words under the memories. All of it is invented.
  */
 
-/** A memory someone kept for one person, opened on a day they chose. */
+/**
+ * A memory someone kept for one person: opened on a day they chose, or given after they passed away.
+ * Its id is the id of the memory.
+ */
 export interface Kept {
   id: string;
   /** Id of the person who left it */
   from: string;
-  /** YYYY-MM-DD */
+  /** How the person opening it knows them, when the family tree tells: "Your mother" */
+  who?: string;
+  /** YYYY-MM-DD: the day it opens, or the day it was given after its author's passing */
   opensOn: string;
   /** The words they wrote on the outside */
   note: string;
@@ -22,13 +27,28 @@ export const waitingForYou: Kept | null = {
   note: "For Clara, who kept us all together.",
 };
 
+/** Left by Clara's mother Hélène, to be given to Clara after her passing. Clara was told by email this week. */
+export const leftForYou: Kept | null = {
+  id: "maman-for-clara",
+  from: "helene",
+  who: "Your mother",
+  opensOn: "2026-12-02",
+  note: "",
+};
+
 /** Still closed. Thomas chose to let Clara know that it is coming, and when. */
 export const comingForYou: Kept | null = {
   id: "christmas-letter",
   from: "thomas",
   opensOn: "2026-12-24",
-  note: "",
+  note: "For Christmas morning",
 };
+
+/**
+ * Every letter left for Clara, opened or not: the Letters page lists them. Each one shows its opening screen
+ * the first time only, and none opens before its day.
+ */
+export const givenToYou: Kept[] = [waitingForYou, leftForYou, comingForYou].filter((kept) => kept !== null);
 
 /** One a day, in turn: about homes, meeting, children growing up and the grandparents' stories. */
 export const prompts = [
