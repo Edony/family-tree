@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About us · Family Tree</title>
+<meta name="description" content="Who we are, how Family Tree started, and what we promise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Instrument+Sans:wght@400;500;600&family=Nothing+You+Could+Do&family=Cedarville+Cursive&display=swap">
+<style>
+:root{
+  --forest:#1F3A2E; --forest-deep:#15291F; --ivory:#F4EFE4; --paper:#FAF7F0; --ivory-2:#EAE3D3;
+  --sage:#A9B49E; --sage-light:#DCE0D2; --oak:#B08A62; --walnut:#6B4A33;
+  --ink:#1C2420; --ink-soft:#4B564F; --on-forest:#F4EFE4; --on-forest-soft:#BFC7B8; --line:#D6CCB8;
+  --display:"Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --sans:"Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --wrap:1320px; --gut:max(20px, 4vw);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--oak);outline-offset:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(42px,4.8vw,72px);line-height:1.0;font-weight:300}
+em{font-style:italic}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 28px;border-radius:999px;font:500 15px/1 var(--sans);text-decoration:none;transition:background .2s,color .2s,transform .2s}
+.btn-primary{background:var(--oak);color:var(--forest-deep)}
+.btn-primary:hover{background:#c39c72}
+.link{font:500 15px/1 var(--sans);text-decoration:none;border-bottom:1px solid var(--oak);padding-bottom:5px;display:inline-flex;gap:8px;align-items:center}
+
+.btn-dark{background:var(--forest);color:var(--on-forest)}
+.btn-dark:hover{background:var(--forest-deep)}
+
+/* ---------- header: light here, so this page is not the front page ---------- */
+.nav{display:flex;align-items:center;justify-content:space-between;height:84px;gap:24px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:500 23px/1 var(--display);letter-spacing:.01em;color:var(--forest)}
+.logo svg{flex:none}
+.nav ul{display:flex;gap:34px;list-style:none;margin:0;padding:0;font-size:14.5px}
+.nav ul a{text-decoration:none;color:var(--ink-soft)}
+.nav ul a:hover{color:var(--forest)}
+.nav ul a[aria-current]{color:var(--forest);border-bottom:1px solid var(--oak);padding-bottom:4px}
+.nav-right{display:flex;align-items:center;gap:22px;font-size:14.5px}
+.nav-right .login{text-decoration:none;color:var(--ink-soft)}
+.nav-right .btn{height:42px;padding:0 20px;font-size:14px}
+
+/* ---------- title and the box ---------- */
+.ab-title{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 60px;padding-top:clamp(20px,2.6vw,44px);padding-bottom:clamp(24px,2.8vw,42px)}
+.ab-title h1{font-weight:300;font-size:clamp(68px,10.5vw,164px);line-height:.82;color:var(--forest);letter-spacing:-.03em}
+.ab-title p{width:min-content;min-width:11.6em;padding-bottom:.1em;font:400 clamp(21px,1.9vw,28px)/1.3 var(--display);color:var(--ink-soft);text-wrap:balance}
+.ab-box{width:100%;height:clamp(300px,44vw,620px);object-fit:cover;object-position:50% 82%}
+
+/* ---------- the letter ---------- */
+.ab-letter{position:relative;width:min(760px,calc(100% - 2*var(--gut)));margin:calc(clamp(48px,5.6vw,84px)*-1) auto 0;padding:clamp(36px,5.2vw,78px) clamp(26px,5.6vw,88px) clamp(36px,4.6vw,66px);background:var(--paper);box-shadow:0 1px 2px rgba(60,40,20,.16),0 30px 60px -38px rgba(60,40,20,.6)}
+.ab-letter p{font:400 clamp(21px,1.75vw,25px)/1.5 var(--display);color:#33392F;text-wrap:pretty}
+.ab-letter p+p{margin-top:1em}
+.ab-letter .first{font-size:clamp(34px,3.2vw,46px);line-height:1.12;font-weight:400;color:var(--forest);text-wrap:balance}
+.ab-letter .sign{margin-top:1.2em;font:400 clamp(27px,2.5vw,34px)/1.2 "Cedarville Cursive",cursive;color:var(--walnut)}
+
+/* ---------- what we promise ---------- */
+.ab-keep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);gap:clamp(36px,6vw,100px);align-items:center;padding-top:clamp(72px,9vw,140px);padding-bottom:clamp(72px,9vw,130px)}
+.ab-keep h2{color:var(--forest)}
+.ab-keep dl{margin:clamp(28px,3vw,46px) 0 0;display:grid;gap:26px}
+.ab-keep dt{font:500 clamp(24px,2vw,29px)/1.15 var(--display);color:var(--ink)}
+.ab-keep dd{margin:5px 0 0;max-width:30em;font-size:17px;color:var(--ink-soft);text-wrap:balance}
+.ab-keep img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 0}
+
+/* ---------- footer ---------- */
+footer{background:var(--forest-deep);color:var(--on-forest-soft);font-size:13.5px;border-top:1px solid rgba(176,138,98,.25)}
+.foot{display:flex;justify-content:space-between;gap:24px;padding-top:36px;padding-bottom:40px;flex-wrap:wrap;align-items:center}
+.foot nav{display:flex;gap:26px;flex-wrap:wrap}
+.foot a{text-decoration:none}
+.foot .logo{font-size:20px}
+footer{background:none;color:var(--ink-soft);border-top:1px solid var(--line)}
+footer a,footer .foot{color:var(--ink-soft)}
+.foot .logo{color:var(--forest)}
+
+@media (max-width:900px){
+  .nav{flex-wrap:wrap;height:auto;padding-top:16px;padding-bottom:14px;gap:12px 20px}
+  .nav ul{order:3;width:100%;justify-content:center;gap:28px;padding-top:12px;border-top:1px solid var(--line)}
+  .nav ul a{display:block;padding:6px 0}
+  .ab-title{display:block}
+  .ab-title p{margin-top:24px}
+  .ab-keep{grid-template-columns:minmax(0,1fr)}
+  .ab-keep img{aspect-ratio:1}
+}
+@media (max-width:560px){
+  .nav-right .login{display:none}
+  .nav-right .btn{height:38px;padding:0 14px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="landing.html" aria-label="Family Tree home">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><ellipse cx="15" cy="15" rx="13.5" ry="13" stroke="#B08A62" stroke-width="1.2"/><ellipse cx="14" cy="15.5" rx="9" ry="8.6" stroke="#A9B49E" stroke-width="1.2"/><ellipse cx="13.4" cy="15.8" rx="4.4" ry="4.1" stroke="#1F3A2E" stroke-width="1.2"/></svg>
+      Family Tree
+    </a>
+    <ul>
+      <li><a href="landing.html#tree">Family Tree</a></li>
+      <li><a href="landing.html#timeline">Timeline</a></li>
+      <li><a href="about.html" aria-current="page">About us</a></li>
+    </ul>
+    <div class="nav-right">
+      <a class="login" href="dashboard.html">Log in</a>
+      <a class="btn btn-dark" href="dashboard.html">Start your family tree</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap ab-title">
+  <h1>About us</h1>
+  <p>We help families keep what they would hate to lose.</p>
+</div>
+<img class="ab-box" src="assets/photos/photos-chest.jpg" alt="An old wooden box full of family photographs">
+
+<article class="ab-letter">
+  <p class="first">It started with a box of photographs.</p>
+  <p>It sat on top of a wardrobe for thirty years. Weddings, babies, a man in uniform, a picnic by a lake. On the back, almost nothing was written.</p>
+  <p>We took it to the one person who still knew the faces. She talked for a whole afternoon. By the evening, strangers had become our family.</p>
+  <p>We kept thinking about all the other boxes, and everyone who could still explain them. So we made a place to keep the pictures and the stories together.</p>
+  <p class="sign">All of us at Family Tree</p>
+</article>
+
+<section class="wrap ab-keep" aria-labelledby="keep-title">
+  <div>
+    <h2 id="keep-title">What we promise</h2>
+    <dl>
+      <div><dt>Your family stays yours</dt><dd>Only the people you invite can come in.</dd></div>
+      <div><dt>Easy at any age</dt><dd>If a grandparent can’t use it, we haven’t finished it.</dd></div>
+      <div><dt>Made together</dt><dd>Everyone remembers something different, so everyone can add to it.</dd></div>
+      <div><dt>Made to last</dt><dd>We build it for the people who will read it after us.</dd></div>
+    </dl>
+  </div>
+  <img src="assets/photos/grandma-baby.jpg" alt="A grandmother with a newborn in her arms">
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="logo" href="landing.html"><svg width="24" height="24" viewBox="0 0 30 30" fill="none" aria-hidden="true"><ellipse cx="15" cy="15" rx="13.5" ry="13" stroke="#B08A62" stroke-width="1.3"/><ellipse cx="14" cy="15.5" rx="9" ry="8.6" stroke="#A9B49E" stroke-width="1.3"/><ellipse cx="13.4" cy="15.8" rx="4.4" ry="4.1" stroke="#1F3A2E" stroke-width="1.3"/></svg>Family Tree</a>
+    <nav><a href="landing.html#tree">Family Tree</a><a href="landing.html#timeline">Timeline</a><a href="about.html">About us</a><a href="dashboard.html">Log in</a></nav>
+    <span>Private by default · © 2026 Family Tree</span>
+  </div>
+</footer>
+
+</body>
+</html>

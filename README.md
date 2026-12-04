@@ -1,14 +1,45 @@
 # Family Tree
 
-Design prototype: Heartwood pages with three kinds of family tree.
+A private home for a family's memories. Front end only for now.
 
-The pages are plain HTML in `public/concepts-g` (landing, dashboard, timeline, tree), with their
-photographs in `public/concepts-g/assets/photos`. `/` leads to the landing page.
+The landing page is `src/app/page.tsx`, its sections are in `src/features/landing` and its photographs in
+`public/photos`. `/about`, `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/invite` and `/onboarding`
+are built too. `/dashboard`, `/privacy` and `/terms` are stand-ins for now.
+
+No back end yet: `src/features/account/account-service.ts` only waits a moment. An email starting with `error@`
+always fails, to show the error state, and logging in with an email starting with `wrong@` shows the message for a
+wrong password. The page the reset email links to opens with any token, such as `/reset-password?token=demo`.
+With no token, or `?token=expired`, it shows the expired link; `?token=error` fails on saving.
+
+The invitation page works the same way, with made-up invitations in
+`src/features/invitation/invitation-service.ts`: `/invite?token=demo` (with a note and a profile already waiting),
+`simple`, `error`, `expired`, `used` and `other-account`. Joining leads to `/onboarding?invited=1`, which tells
+onboarding to leave out the step for making a family.
+
+Onboarding asks each step on one screen, beside the card it makes (`together.tsx`).
+Onboarding (`src/features/onboarding`) keeps everything in the open tab: chosen photos stay on the device and are
+gone after a reload. At the end, inviting an email that starts with `error@` fails, to show the error state.
+
+The approved design (landing, dashboard, timeline, tree) is plain HTML in `public/concepts-g`.
 
 ```bash
 npm install
 npm run dev
 ```
+
+## The design system
+
+`/design-system` shows every token and component on one page.
+
+| What | Where |
+| --- | --- |
+| Colours, type, space, radius, shadow | `src/app/globals.css` |
+| Components | `src/components/ui` |
+| Platform name and logo | `src/config/platform.ts` |
+| Sample family and memories | `src/data/mock-family.ts`, photographs in `public/sample` |
+
+New pages are built in `src/app` from these. The HTML pages in `public/concepts-g` stay as the approved
+design until each one has been rebuilt.
 
 The earlier concepts (A to F, Heartwood, Keepsake, Quiet Archive) are in the git history up to commit `31f81e9`.
 

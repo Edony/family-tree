@@ -1,0 +1,16 @@
+/* Each new screen eases in from just below. */
+.ob-enter{animation:ob-enter .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ob-enter{from{opacity:0;transform:translateY(14px)}}
+
+/* The first memory: hidden while time runs back, then it drops gently into its year. */
+.tl-card{opacity:0;transform:translate(-50%,-48px) rotate(-6deg)}
+.tl-card.is-landed{animation:tl-land .9s cubic-bezier(.25,1.4,.45,1) forwards}
+@keyframes tl-land{to{opacity:1;transform:translate(-50%,0) rotate(0)}}
+
+.tl-pulse{animation:tl-pulse 2.4s ease-out .6s 3}
+@keyframes tl-pulse{0%{box-shadow:0 0 0 0 rgb(176 138 98 / .45)}100%{box-shadow:0 0 0 18px rgb(176 138 98 / 0)}}
+
+@media (prefers-reduced-motion:reduce){
+  .ob-enter,.tl-pulse{animation:none}
+  .tl-card,.tl-card.is-landed{animation:none;opacity:1;transform:translate(-50%,0)}
+}

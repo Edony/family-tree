@@ -12,12 +12,11 @@ const nextConfig: NextConfig = {
     browserToTerminal: false,
   },
   partialPrefetching: true,
-  // The site is the static pages in /public/concepts-g. Old overview and
-  // concept addresses lead to its landing page.
+  // Addresses from earlier rounds of the concept lead to the front page.
   async redirects() {
-    return ["/", "/collection-1", "/collection-2", "/concepts/:path*", "/concepts-2/:path*"].map((source) => ({
+    return ["/collection-1", "/collection-2", "/concepts/:path*", "/concepts-2/:path*"].map((source) => ({
       source,
-      destination: "/concepts-g/landing.html",
+      destination: "/",
       permanent: false,
     }));
   },

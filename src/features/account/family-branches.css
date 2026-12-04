@@ -1,0 +1,33 @@
+/* One branch grows out from behind the card on each side. Each finished field brings one more of the family onto them. */
+.fb{background:var(--color-ivory);isolation:isolate}
+.fb-rings{position:absolute;left:50%;top:50%;width:max(110vw,110vh);max-width:none;translate:-50% -50%;opacity:.7;pointer-events:none}
+.fb-svg{position:absolute;display:block;height:auto}
+.fb-svg.left,.fb-svg.right{top:50%;width:min(calc(50% - 13.5rem),66dvh);translate:0 -50%}
+.fb-svg.left{right:calc(50% + 13.5rem)}
+.fb-svg.right{left:calc(50% + 13.5rem)}
+.fb-band{position:absolute;inset:3.5rem 0 0}
+.fb-svg.above{left:50%;bottom:-1.25rem;height:calc(100% + .25rem);width:auto;max-width:96%;translate:-50% 0}
+
+.fb .grow{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .6s ease-in}
+.fb .twig{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .4s ease-in}
+.fb .lf{transform:scale(0);transition:transform .4s ease-in}
+.fb .pin{transform:scale(0);opacity:0;transition:transform .4s ease-in,opacity .3s ease-in}
+.fb .hang{transform:scaleY(0);transition:transform .4s ease-in}
+
+:is(.s1 .b1,.s2 .b2,.s3 .b3,.s4 .b4,.s5 .b5,.s6 .b6) .grow{stroke-dashoffset:0;transition:stroke-dashoffset 1.6s cubic-bezier(.35,.1,.3,1)}
+:is(.s1 .b1,.s2 .b2,.s3 .b3,.s4 .b4,.s5 .b5,.s6 .b6) .twig{stroke-dashoffset:0;transition:stroke-dashoffset .8s ease-out var(--d)}
+:is(.s1 .b1,.s2 .b2,.s3 .b3,.s4 .b4,.s5 .b5,.s6 .b6) .lf{transform:none;transition:transform .9s cubic-bezier(.3,1.5,.5,1) var(--d)}
+:is(.s1 .w1,.s2 .w2,.s3 .w3,.s4 .w4,.s5 .w5,.s6 .w6) .pin{transform:none;opacity:1;transition:transform .8s cubic-bezier(.3,1.6,.5,1) var(--d),opacity .4s ease var(--d)}
+:is(.s1 .w1,.s2 .w2,.s3 .w3,.s4 .w4,.s5 .w5,.s6 .w6) .hang{transform:none;transition:transform 1s cubic-bezier(.3,1.4,.5,1) var(--d)}
+
+/* once grown, the leaves move in the air and what hangs there swings */
+.fb .tw{transform-box:view-box;transform-origin:var(--o)}
+:is(.s1 .b1,.s2 .b2,.s3 .b3,.s4 .b4,.s5 .b5,.s6 .b6) .tw{animation:fb-air 6.5s ease-in-out 2.4s infinite alternate}
+.b2 .tw{animation-duration:7.5s!important;animation-direction:alternate-reverse!important}
+:is(.s1 .w1,.s2 .w2,.s3 .w3,.s4 .w4,.s5 .w5,.s6 .w6) .sway{animation:fb-swing 4.2s ease-in-out 2.6s infinite alternate}
+@keyframes fb-air{from{rotate:-1.6deg}to{rotate:1.8deg}}
+@keyframes fb-swing{from{rotate:3deg}to{rotate:-3deg}}
+
+@media (prefers-reduced-motion:reduce){
+  .fb *{transition:none!important;animation:none!important}
+}

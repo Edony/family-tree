@@ -1,0 +1,136 @@
+"use client";
+
+import { CircleAlert } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState, type FormEvent } from "react";
+import { Button, PasswordInput, TextInput } from "@/components/ui";
+import { platform } from "@/config/platform";
+import { CardHeading, textLink } from "./account-parts";
+import { logIn, WrongDetails } from "./account-service";
+import { AccountShell } from "./account-shell";
+import type { BranchDrawings } from "./art";
+import { FamilyBranches } from "./family-branches";
+import { rememberEmail } from "./remembered-email";
+import { emailError, passwordError } from "./rules";
+import { useFamilyGathering } from "./use-family-gathering";
+
+/** Where a member lands once they are in */
+const HOME = "/dashboard";
+
+type Field = "email" | "password";
+type Problem = "wrong" | "away" | null;
+
+const said: Record<Exclude<Problem, null>, string> = {
+  wrong: "That email and password don’t match. Please check them and try again.",
+  away: "We couldn’t reach your family space just now. Nothing is wrong on your side, please try again in a moment.",
+};
+
+export function LogIn({ drawings }: { drawings: BranchDrawings }) {
+  const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
+  const grown = useFamilyGathering();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [shown, setShown] = useState<Partial<Record<Field, boolean>>>({});
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<Problem>(null);
+
+  const found = { email: emailError(email), password: passwordError(password) };
+  const error = (field: Field) => (shown[field] ? found[field] : undefined);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (sending) return;
+    setShown({ email: true, password: true });
+    const first = (["email", "password"] as const).find((field) => found[field]);
+    if (first) {
+      form.current?.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus();
+      return;
+    }
+    setSending(true);
+    setProblem(null);
+    try {
+      await logIn({ email: email.trim(), password });
+      router.push(HOME);
+    } catch (reason) {
+      const wrong = reason instanceof WrongDetails;
+      setProblem(wrong ? "wrong" : "away");
+      setSending(false);
+      if (wrong) form.current?.querySelector<HTMLInputElement>("[name=password]")?.select();
+    }
+  }
+
+  return (
+    <AccountShell around={<FamilyBranches drawings={drawings} grown={grown} />}>
+      <CardHeading>Welcome back to your family</CardHeading>
+
+      <form ref={form} noValidate onSubmit={onSubmit} className="mt-5 grid gap-5 max-sm:short:mt-3 max-sm:short:gap-3 sm:mt-7">
+        <TextInput
+          label="Email"
+          name="email"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
+          value={email}
+          error={error("email")}
+          readOnly={sending}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setProblem(null);
+          }}
+          onBlur={() => email && setShown((now) => ({ ...now, email: true }))}
+        />
+        <PasswordInput
+          label="Password"
+          name="password"
+          autoComplete="current-password"
+          maxLength={128}
+          value={password}
+          error={error("password")}
+          readOnly={sending}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            setProblem(null);
+          }}
+          corner={
+            <Link
+              href="/forgot-password"
+              onClick={() => rememberEmail(emailError(email) ? "" : email.trim())}
+              className={textLink}
+            >
+              Forgot password?
+            </Link>
+          }
+        />
+
+        <div className="grid gap-2">
+          <p role="alert" className="empty:hidden flex items-start gap-2 text-base font-medium text-danger">
+            {problem && (
+              <>
+                <CircleAlert aria-hidden="true" className="mt-1 size-5 shrink-0" />
+                {said[problem]}
+              </>
+            )}
+          </p>
+          <Button type="submit" loading={sending} className="w-full cursor-pointer">
+            {sending ? "Logging in" : "Log in"}
+          </Button>
+        </div>
+      </form>
+
+      <p className="mt-5 text-center text-ink-soft max-sm:short:mt-2">
+        New to {platform.name}?{" "}
+        <Link
+          href="/signup"
+          className={textLink}
+        >
+          Create an account
+        </Link>
+      </p>
+    </AccountShell>
+  );
+}

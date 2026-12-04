@@ -56,17 +56,11 @@ p{margin:0}
 .faces-mini img:first-child{margin-left:0}
 
 
-.review{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:16px;z-index:50;display:flex;align-items:center;gap:4px;background:var(--forest-deep);color:var(--on-forest-soft);font:500 11.5px/1 var(--sans);padding:6px 6px 6px 14px;border-radius:999px;border:1px solid rgba(176,138,98,.5);box-shadow:0 6px 20px -8px rgba(0,0,0,.45)}
-.review b{font:italic 500 14px/1 var(--display);color:var(--ivory);margin-right:8px}
-.review a{padding:7px 9px;border-radius:999px}
-.review a:hover{color:var(--ivory)}
-.review a[aria-current]{background:var(--oak);color:var(--forest-deep)}
-.review .all{border-left:1px solid rgba(176,138,98,.4);border-radius:0 999px 999px 0;margin-left:4px;padding-left:12px}
 
 @media (max-width:1100px){
   .work{grid-template-columns:1fr;height:auto}
   .canvas{height:620px}
-  .panel{border-left:0;border-top:1px solid var(--line);padding-bottom:100px}
+  .panel{border-left:0;border-top:1px solid var(--line);padding-bottom:32px}
 }
 @media (max-width:860px){
   .side{position:sticky;top:0;bottom:auto;width:auto;height:auto;flex-direction:row;align-items:center;padding:12px max(16px,env(safe-area-inset-left,0px));gap:12px;overflow-x:auto}
@@ -90,14 +84,9 @@ p{margin:0}
   .tools .hide-s{display:none}
   .cbar{padding:0 10px}
   .panel{padding:24px 16px 100px}
-  .review b{display:none}
-  .review{padding-left:6px}
-  .review a{padding:7px 7px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* review bar: bottom centre, clear of the viewer's own corner controls */
-.review{left:50% !important;right:auto !important;transform:translateX(-50%) !important;bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;max-width:calc(100vw - 32px) !important}
 
 /* expanded menu: inert items look like links; account group sits above the profile */
 .side nav button.mi{display:flex;align-items:center;gap:14px;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14.5px;text-align:left;cursor:pointer;transition:background .15s,color .15s}
@@ -258,10 +247,6 @@ p{margin:0}
   </div>
 </div>
 
-<nav class="review" aria-label="Concept pages">
-  <b>Family Tree</b>
-  <a target="_self" href="landing.html">Landing</a><a target="_self" href="dashboard.html">Dashboard</a><a target="_self" href="timeline.html">Timeline</a><a target="_self" href="tree.html" aria-current="page">Tree</a>
-</nav>
 
 <script src="tree-data.js"></script>
 <script src="tree.js"></script>

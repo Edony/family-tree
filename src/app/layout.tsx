@@ -1,16 +1,43 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Cedarville_Cursive, Cormorant_Garamond, Instrument_Sans, Nothing_You_Could_Do } from "next/font/google";
+import { ToastProvider } from "@/components/ui";
+import { platform } from "@/config/platform";
 import "./globals.css";
 
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin", "latin-ext"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+});
+const instrument = Instrument_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-instrument" });
+const cedarville = Cedarville_Cursive({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-cedarville",
+  preload: false,
+});
+const nothing = Nothing_You_Could_Do({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-nothing",
+  preload: false,
+});
+
 export const metadata: Metadata = {
-  title: "Family Tree",
-  description: "A private home for a family's photographs, stories and letters.",
+  title: { default: platform.name, template: `%s · ${platform.name}` },
+  description: platform.description,
   robots: { index: false, follow: false },
 };
 
+export const viewport: Viewport = { themeColor: "#1f3a2e" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={`${cormorant.variable} ${instrument.variable} ${cedarville.variable} ${nothing.variable}`}>
+      <body>
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

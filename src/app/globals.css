@@ -1,1 +1,212 @@
 @import "tailwindcss";
+
+/*
+ * Heartwood: the design tokens of the whole product.
+ *
+ * Everything a page needs (colour, type, space, radius, shadow) comes from here, and Tailwind's own
+ * palette, type scale, radii and shadows are switched off so nothing off-brand can slip in.
+ * Sizes are in rem: they grow when a reader makes the text larger in their browser.
+ */
+@theme static {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /* Forest: the trunk. Dark surfaces, main buttons, headings. */
+  --color-forest: #1f3a2e;
+  --color-forest-deep: #15291f;
+
+  /* Paper: the rooms. From the lightest sheet to the warmest wall. */
+  --color-paper: #faf7f0;
+  --color-ivory: #f4efe4;
+  --color-linen: #eae3d3;
+
+  /* Earth: gold is for lines, icons and fills. Gold-tinted TEXT is always walnut on light surfaces. */
+  --color-sage: #a9b49e;
+  --color-sage-light: #dce0d2;
+  --color-gold: #b08a62;
+  --color-gold-bright: #c39c72;
+  --color-gold-soft: #f1e4d0;
+  --color-walnut: #6b4a33;
+
+  /* Words */
+  --color-ink: #1c2420;
+  --color-ink-soft: #4b564f;
+  --color-ink-faint: #5f635a;
+  --color-on-forest: #f4efe4;
+  --color-on-forest-soft: #bfc7b8;
+  --color-on-forest-gold: #d9be98;
+
+  /* Lines: "line" separates, "line-strong" outlines anything that can be used (3:1 or more). */
+  --color-line: #d6ccb8;
+  --color-line-strong: #8a7c62;
+
+  /* States */
+  --color-danger: #8a3b2a;
+  --color-danger-soft: #f6e7df;
+  --color-success: #2f5d46;
+  --color-success-soft: #e3eadb;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Type */
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Garamond, "Times New Roman", serif;
+  --font-sans: var(--font-instrument), "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-hand: var(--font-cedarville), "Cedarville Cursive", cursive;
+
+  /* 16px is the smallest text anywhere; reading text is 18px. */
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.625rem;
+  --text-xl--line-height: 1.25;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: clamp(2.25rem, 1.8rem + 1.6vw, 3rem);
+  --text-3xl--line-height: 1.08;
+  --text-4xl: clamp(2.625rem, 1.9rem + 3vw, 4.5rem);
+  --text-4xl--line-height: 1;
+  --text-5xl: clamp(3.25rem, 2rem + 5vw, 6.5rem);
+  --text-5xl--line-height: 0.95;
+
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 2.5rem;
+  --radius-full: 999px;
+
+  /* Shadow: warm and low, like a print lying on a table */
+  --shadow-soft: 0 1px 2px rgb(60 40 20 / 0.08), 0 10px 22px -16px rgb(60 40 20 / 0.35);
+  --shadow-lifted: 0 1px 2px rgb(60 40 20 / 0.1), 0 22px 38px -22px rgb(60 40 20 / 0.5);
+  --shadow-over: 0 2px 6px rgb(21 41 31 / 0.14), 0 40px 80px -30px rgb(21 41 31 / 0.6);
+
+  /* Layout: the widest a page gets, and a comfortable reading width */
+  --container-page: 82.5rem;
+  --container-read: 42rem;
+
+  --animate-skeleton: skeleton 1.8s ease-in-out infinite;
+  --animate-ring: ring 2.1s ease-in-out infinite;
+  --animate-rise: rise 0.22s ease-out;
+
+  @keyframes skeleton {
+    50% {
+      opacity: 0.5;
+    }
+  }
+  @keyframes ring {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
+/* Screens too low for a whole form: spacing closes up before anything has to scroll. */
+@custom-variant short (@media (max-height: 43.75rem));
+
+/* Every tap target is at least 48px (tap) and fields are 56px (field). */
+@utility min-h-tap {
+  min-height: 3rem;
+}
+@utility min-w-tap {
+  min-width: 3rem;
+}
+@utility min-h-field {
+  min-height: 3.5rem;
+}
+/* The arch the concept uses for portraits */
+@utility rounded-arch {
+  border-radius: 50% 50% 0.6rem 0.6rem / 40% 40% 0.6rem 0.6rem;
+}
+@utility page-wrap {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: max(1.25rem, 4vw);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* An open modal: the page behind stays put, and the empty scrollbar strip is dimmed with it. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+    background: color-mix(in srgb, var(--color-ivory) 40%, var(--color-forest-deep));
+  }
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button,
+  select,
+  label,
+  summary,
+  [role="tab"],
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-forest);
+    outline-offset: 3px;
+  }
+  .bg-forest :focus-visible,
+  .bg-forest-deep :focus-visible {
+    outline-color: var(--color-on-forest-gold);
+  }
+  ::selection {
+    background: var(--color-sage);
+    color: var(--color-forest-deep);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
