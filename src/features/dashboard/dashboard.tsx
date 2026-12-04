@@ -1,11 +1,11 @@
-import { ImagePlus } from "lucide-react";
+import { ImagePlus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type CSSProperties, type ReactNode } from "react";
 import { Avatar, ButtonLink } from "@/components/ui";
 import { ADD_MEMORY } from "@/features/app-shell/places";
 import { cn } from "@/lib/cn";
-import { formatMonth } from "@/lib/dates";
+import { formatWhen } from "@/lib/dates";
 import { ComingUp, OnThisDay, PartOfDay, StoryPrompt } from "./dashboard-today";
 import { SectionHead } from "./section-head";
 import { familyFigures, me, recentlyAdded, waiting, type WallMemory } from "./dashboard-data";
@@ -29,6 +29,17 @@ export function Dashboard() {
             </Suspense>
             , <em className="text-forest">{me.firstName}.</em>
           </>
+        }
+        action={
+          <ButtonLink
+            variant="gold"
+            size="lg"
+            href={ADD_MEMORY}
+            icon={<Plus aria-hidden="true" strokeWidth={2.25} />}
+            className="shrink-0 shadow-soft max-lg:hidden [&_svg]:size-6"
+          >
+            Add memory
+          </ButtonLink>
         }
       >
         <Figures />
@@ -70,7 +81,7 @@ export function Dashboard() {
 }
 
 /** The greeting, on the curve of sage the concept opens with. */
-function Greet({ title, children }: { title: ReactNode; children?: ReactNode }) {
+function Greet({ title, action, children }: { title: ReactNode; action?: ReactNode; children?: ReactNode }) {
   return (
     <section aria-labelledby="greeting" className="relative isolate overflow-hidden">
       <span
@@ -78,12 +89,15 @@ function Greet({ title, children }: { title: ReactNode; children?: ReactNode }) 
         className="absolute inset-x-0 top-0 -z-10 h-[23rem] bg-sage-light [clip-path:ellipse(95%_100%_at_30%_0%)] sm:h-[25rem]"
       />
       <div className={cn(page, "pt-10 lg:pt-20")}>
-        <h1
-          id="greeting"
-          className="text-[clamp(2.75rem,5.2vw,5rem)] leading-[0.98] font-light tracking-[-0.02em] text-balance text-ink"
-        >
-          {title}
-        </h1>
+        <div className="flex items-end justify-between gap-8">
+          <h1
+            id="greeting"
+            className="text-[clamp(2.75rem,5.2vw,5rem)] leading-[0.98] font-light tracking-[-0.02em] text-balance text-ink"
+          >
+            {title}
+          </h1>
+          {action}
+        </div>
         {children}
       </div>
     </section>
@@ -184,7 +198,7 @@ function Tile({
         <span className="absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent to-forest-deep/80 px-4 pt-12 pb-3.5 text-ivory">
           <span className="block font-display text-[1.375rem] leading-[1.1] font-medium">{memory.title}</span>
           <span className="mt-1 block text-[0.9375rem] leading-snug text-ivory/90">
-            {formatMonth(memory.eventDate)} · added by {memory.by.firstName}
+            {formatWhen(memory.eventDate, memory.dateKnown, true)} · added by {memory.by.firstName}
           </span>
         </span>
       </Link>

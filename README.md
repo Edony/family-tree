@@ -12,7 +12,15 @@ Home (`/dashboard`, in `src/features/dashboard`) is built in the shape of the co
 `/dashboard?empty=1` shows it as a brand new family sees it. The greeting, "On this day" and "Coming up" follow the
 visitor's own clock, so "On this day" shows only on days with a memory, such as 4 December. The memory waiting for
 Clara, the one still closed and the daily questions are in `src/data/mock-activity.ts`.
-`/timeline`, `/tree`, `/members`, `/vault`, `/memories/new`, `/memories/[id]`, `/reveal/[id]`, `/profile`,
+The Timeline (`/timeline`, in `src/features/timeline`) is built in the shape of the concept's timeline: memories sit in
+the year they happened, with four kinds of date (day, month, year, "Around 1975"). `/timeline?person=lucy` shows one
+person's years and `/timeline?empty=1` a family with no memories yet.
+Add memory (`/memories/new`) and Edit memory (`/memories/[id]/edit`) are one page, in `src/features/memory-editor`:
+photos (order and cover), one video, title, story, the date as far as it is known, place, people, and the four levels
+of who can see it (Only me, The family, Opens on a date, After I'm gone). The video limit is in
+`src/config/memory.ts`. Nothing is kept yet: a photo with "fail" in its file name stops halfway the first time it
+uploads, and a title with "fail" in it shows what happens when a save does not go through.
+`/tree`, `/members`, `/vault`, `/memories/[id]`, `/reveal/[id]`, `/profile`,
 `/settings` and `/notifications` are stand-ins inside the shell for now.
 
 No back end yet: `src/features/account/account-service.ts` only waits a moment. An email starting with `error@`

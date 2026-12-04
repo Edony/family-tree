@@ -1,0 +1,8 @@
+/*
+ * The back of a photograph, as the concept's photo view has it: photographic paper with its faint
+ * maker's print, a little crooked, with the family's words written on it in pen or pencil.
+ */
+.photo-back {
+  background-color: #eeeae0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='64'%3E%3Ctext x='0' y='14' font-family='Arial' font-size='7' letter-spacing='2' fill='%236B4A33' fill-opacity='.10' transform='rotate(-24 75 32)'%3EPHOTOGRAPHIC PAPER %C2%B7 PHOTOGRAPHIC PAPER%3C/text%3E%3Ctext x='-40' y='50' font-family='Arial' font-size='7' letter-spacing='2' fill='%236B4A33' fill-opacity='.10' transform='rotate(-24 75 32)'%3EPHOTOGRAPHIC PAPER %C2%B7 PHOTOGRAPHIC PAPER%3C/text%3E%3C/svg%3E");
+}

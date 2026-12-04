@@ -27,8 +27,8 @@ export function useToast(): ShowToast {
 
 const icons = { success: CircleCheck, info: Info, error: CircleAlert };
 
-/** Long enough to be read slowly. Problems stay until they are closed. */
-const STAY_MS = 9000;
+/** A few seconds, long enough to be read; a problem a little longer. Pointing at a message holds it. */
+const STAY_MS = { success: 5000, info: 5000, error: 7000 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // As a popover it can sit above an open modal. One that opened later covers it, so then it is raised again.
-  // While a modal is open the messages move to the top, clear of the modal's buttons.
+  // While a modal is open the messages move to the top, clear of the modal's buttons; above a page's Save bar, clear of it.
   useEffect(() => {
     const node = region.current;
     if (!node?.showPopover) return;
@@ -67,7 +67,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         popover="manual"
         role="region"
         aria-label="Messages"
-        className="fixed inset-x-0 top-auto bottom-0 m-auto w-full max-w-xl overflow-visible bg-transparent p-4 sm:pb-8 in-[html:has(dialog[open])]:top-0 in-[html:has(dialog[open])]:bottom-auto"
+        className="fixed inset-x-0 top-auto bottom-0 m-auto w-full max-w-xl overflow-visible bg-transparent p-4 sm:pb-8 in-[html[data-save-bar]]:pb-[calc(10rem+env(safe-area-inset-bottom))] lg:in-[html[data-save-bar]]:pb-28 in-[html:has(dialog[open])]:top-0 in-[html:has(dialog[open])]:bottom-auto"
       >
         <div className="grid gap-3">
           {toasts.map((toast) => (
@@ -85,8 +85,8 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
   const Icon = icons[tone];
 
   useEffect(() => {
-    if (paused || tone === "error") return;
-    const timer = setTimeout(() => onClose(id), STAY_MS);
+    if (paused) return;
+    const timer = setTimeout(() => onClose(id), STAY_MS[tone]);
     return () => clearTimeout(timer);
   }, [paused, tone, id, onClose]);
 

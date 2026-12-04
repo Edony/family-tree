@@ -1,6 +1,7 @@
 import { comingForYou, waitingForYou } from "@/data/mock-activity";
 import { currentPersonId, family, getPerson } from "@/data/mock-family";
 import type { Memory, Person } from "@/data/types";
+import { shared } from "@/lib/memories";
 
 export interface WallMemory extends Memory {
   by: Person;
@@ -13,6 +14,7 @@ function withPeople(memory: Memory): WallMemory {
 /** The newest memories with a photograph: Home shows what is new on the wall, not every word. */
 export function latestMemories(count = 7): WallMemory[] {
   return family.memories
+    .filter(shared)
     .filter((memory) => memory.photo)
     .toSorted((a, b) => b.addedOn.localeCompare(a.addedOn))
     .slice(0, count)
@@ -39,6 +41,8 @@ export function recentlyAdded() {
 export function onThisDay(today: string): WallMemory[] {
   const recent = new Set(latestMemories(4).map((memory) => memory.id));
   return family.memories
+    .filter(shared)
+    .filter((memory) => memory.dateKnown === "day")
     .filter((memory) => memory.eventDate.slice(5) === today.slice(5) && memory.eventDate < today)
     .filter((memory) => !recent.has(memory.id))
     .toSorted((a, b) => a.eventDate.localeCompare(b.eventDate))
@@ -48,12 +52,13 @@ export function onThisDay(today: string): WallMemory[] {
 
 /** The family in five figures, under the greeting. */
 export function familyFigures() {
-  const years = family.memories.map((memory) => Number(memory.eventDate.slice(0, 4)));
+  const memories = family.memories.filter(shared);
+  const years = memories.map((memory) => Number(memory.eventDate.slice(0, 4)));
   return [
     { value: family.people.length, label: "family members" },
     { value: Math.max(...family.people.map((person) => person.generation)), label: "generations" },
-    { value: family.memories.filter((memory) => memory.photo).length, label: "photographs" },
-    { value: family.memories.filter((memory) => memory.kind !== "photo").length, label: "stories written" },
+    { value: memories.filter((memory) => memory.photo).length, label: "photographs" },
+    { value: memories.filter((memory) => memory.kind !== "photo").length, label: "stories written" },
     { value: Math.min(...years), label: "earliest memory", year: true },
   ];
 }

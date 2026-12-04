@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cedarville_Cursive, Cormorant_Garamond, Instrument_Sans, Nothing_You_Could_Do } from "next/font/google";
 import { ToastProvider } from "@/components/ui";
 import { platform } from "@/config/platform";
+import { SIDEBAR_SCRIPT } from "@/features/app-shell/sidebar-fold";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -34,7 +35,15 @@ export const viewport: Viewport = { themeColor: "#1f3a2e" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${instrument.variable} ${cedarville.variable} ${nothing.variable}`}>
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${instrument.variable} ${cedarville.variable} ${nothing.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* A side bar the member made narrow stays narrow, from the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
+      </head>
       <body>
         <ToastProvider>{children}</ToastProvider>
       </body>

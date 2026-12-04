@@ -1,0 +1,206 @@
+import { memoryLimits } from "@/config/memory";
+import { currentPersonId } from "@/data/mock-family";
+import type { DateKnown, Memory, Photo, Privacy } from "@/data/types";
+import { formatWhen } from "@/lib/dates";
+
+export type Upload = "uploading" | "done" | "failed";
+
+export interface PhotoItem {
+  key: string;
+  src: string;
+  /** The file's own name, for messages about it */
+  name: string;
+  state: Upload;
+  /** 0 to 1 */
+  progress: number;
+  /** Chosen on this device in this visit, so its address is freed when it goes */
+  local: boolean;
+  /** Its size, once known: a photo from the device is measured after it is chosen */
+  width?: number;
+  height?: number;
+}
+
+export interface VideoItem extends Omit<PhotoItem, "key"> {
+  seconds: number;
+}
+
+/** Everything the page holds while a member writes. Kept as the fields show it, turned into a Memory on save. */
+export interface Draft {
+  title: string;
+  text: string;
+  photos: PhotoItem[];
+  video: VideoItem | null;
+  dateKnown: DateKnown;
+  /** YYYY-MM-DD, for an exact day */
+  day: string;
+  /** "1" to "12" */
+  month: string;
+  year: string;
+  place: string;
+  people: string[];
+  privacy: Privacy;
+  /** YYYY-MM-DD, for "on-date" */
+  opensOn: string;
+  /** The whole family, or only the people chosen in `recipients` */
+  to: "family" | "chosen";
+  recipients: string[];
+  /** "on-date": let them know something is waiting, or keep it a surprise */
+  tell: boolean;
+}
+
+export type Problems = Partial<
+  Record<"title" | "content" | "year" | "day" | "opensOn" | "recipients" | "uploads", string>
+>;
+
+export function emptyDraft(title = ""): Draft {
+  return {
+    title,
+    text: "",
+    photos: [],
+    video: null,
+    dateKnown: "year",
+    day: "",
+    month: "",
+    year: "",
+    place: "",
+    people: [currentPersonId],
+    privacy: "family",
+    opensOn: "",
+    to: "family",
+    recipients: [],
+    tell: true,
+  };
+}
+
+/** An existing memory, as the page shows it for editing. */
+export function draftOf(memory: Memory): Draft {
+  const photos = memory.photo ? [memory.photo, ...(memory.photos ?? [])] : [];
+  const reveal = memory.reveal;
+  return {
+    title: memory.title,
+    text: memory.text,
+    photos: photos.map((photo) => ({
+      key: photo.src,
+      src: photo.src,
+      name: photo.alt,
+      width: photo.width,
+      height: photo.height,
+      state: "done",
+      progress: 1,
+      local: photo.src.startsWith("blob:"),
+    })),
+    video: memory.video
+      ? { ...memory.video, state: "done", progress: 1, local: memory.video.src.startsWith("blob:") }
+      : null,
+    dateKnown: memory.dateKnown,
+    day: memory.dateKnown === "day" ? memory.eventDate : "",
+    month: String(Number(memory.eventDate.slice(5, 7))),
+    year: memory.eventDate.slice(0, 4),
+    place: memory.place ?? "",
+    people: memory.people,
+    privacy: memory.privacy,
+    opensOn: reveal?.opensOn ?? "",
+    to: !reveal || reveal.to === "family" ? "family" : "chosen",
+    recipients: reveal && reveal.to !== "family" ? reveal.to : [],
+    tell: reveal?.tell ?? true,
+  };
+}
+
+const pad = (n: string) => n.padStart(2, "0");
+
+/** The date as it is kept, YYYY-MM-DD, with 01 for what is not known. Empty while the year is missing. */
+export function eventDateOf(draft: Draft): string {
+  if (draft.dateKnown === "day") return draft.day;
+  if (!/^\d{4}$/.test(draft.year)) return "";
+  const month = draft.dateKnown === "month" && draft.month ? pad(draft.month) : "01";
+  return `${draft.year}-${month}-01`;
+}
+
+/** How the date will read on the memory: "Around 1975" */
+export function dateInWords(draft: Draft): string {
+  const iso = eventDateOf(draft);
+  if (!iso || (draft.dateKnown === "month" && !draft.month)) return "";
+  return formatWhen(iso, draft.dateKnown);
+}
+
+/** What has to be put right before a memory can be saved. A draft can be kept with any of these. */
+export function problemsOf(draft: Draft, today: string): Problems {
+  const problems: Problems = {};
+  const thisYear = Number(today.slice(0, 4));
+  if (!draft.title.trim()) problems.title = "Give the memory a title.";
+  if (!draft.photos.length && !draft.video && !draft.text.trim()) {
+    problems.content = "Add a photo, a video or a few words about it.";
+  }
+  if (draft.dateKnown === "day") {
+    if (!draft.day) problems.day = "Choose the day it happened.";
+  } else {
+    const year = Number(draft.year);
+    if (!/^\d{4}$/.test(draft.year) || year < 1800 || year > thisYear) {
+      problems.year = `Write the year it happened, between 1800 and ${thisYear}.`;
+    } else if (draft.dateKnown === "month" && !draft.month) problems.year = "Choose the month it happened.";
+  }
+  if (draft.privacy === "on-date" && (!draft.opensOn || draft.opensOn <= today)) {
+    problems.opensOn = "Choose a day in the future for it to open.";
+  }
+  const sealed = draft.privacy === "on-date" || draft.privacy === "after-passing";
+  if (sealed && draft.to === "chosen" && !draft.recipients.length) problems.recipients = "Choose who it is for.";
+  const busy = [...draft.photos, ...(draft.video ? [draft.video] : [])];
+  if (busy.some((item) => item.state === "failed")) {
+    problems.uploads = "Something did not upload. Try it again, or take it away.";
+  } else if (busy.some((item) => item.state === "uploading")) {
+    problems.uploads = "Wait a moment for the uploads to finish.";
+  }
+  return problems;
+}
+
+export const minutes = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
+
+export const videoLimitWords = `One video, up to ${memoryLimits.videoMinutes} minutes.`;
+
+const aMoment = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The memory as it will be kept, from what the page holds. */
+export function memoryOf(draft: Draft, id: string, today: string, before?: Memory): Memory {
+  const photos: Photo[] = draft.photos.map((item) => ({
+    src: item.src,
+    alt: draft.title.trim() || "A photo of this memory",
+    width: item.width ?? 1200,
+    height: item.height ?? 900,
+  }));
+  const sealed = draft.privacy === "on-date" || draft.privacy === "after-passing";
+  return {
+    id,
+    kind: sealed ? "letter" : photos.length || draft.video ? "photo" : "story",
+    title: draft.title.trim() || "A memory still being written",
+    eventDate: eventDateOf(draft) || today,
+    dateKnown: eventDateOf(draft) ? draft.dateKnown : "day",
+    privacy: draft.privacy,
+    reveal: sealed
+      ? {
+          opensOn: draft.privacy === "on-date" ? draft.opensOn : undefined,
+          to: draft.to === "family" ? "family" : draft.recipients,
+          tell: draft.privacy === "on-date" && draft.tell,
+        }
+      : undefined,
+    place: draft.place.trim() || undefined,
+    people: draft.people,
+    text: draft.text.trim(),
+    photo: photos[0],
+    photos: photos.slice(1),
+    video: draft.video ? { src: draft.video.src, name: draft.video.name, seconds: draft.video.seconds } : undefined,
+    addedBy: before?.addedBy ?? currentPersonId,
+    addedOn: before?.addedOn ?? today,
+  };
+}
+
+/** While there is no back end: waits like a save would, and gives the new memory an address. */
+export async function saveMemory(draft: Draft, id?: string): Promise<string> {
+  await aMoment(900);
+  if (draft.title.toLowerCase().includes("fail")) throw new Error("The memory could not be saved.");
+  return id ?? `new-${Date.now().toString(36)}`;
+}
+
+export async function deleteMemory(): Promise<void> {
+  await aMoment(700);
+}

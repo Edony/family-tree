@@ -1,0 +1,311 @@
+"use client";
+
+import { Trash2 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { Button, Modal, useToast } from "@/components/ui";
+import type { Memory } from "@/data/types";
+import { cn } from "@/lib/cn";
+import { useToday } from "@/lib/use-today";
+import { forgetMemory, keepMemory, useInBrowser, useSavedMemory } from "@/features/memory/saved-memories";
+import { PeopleField, PlaceField, WhenField } from "./details-fields";
+import {
+  deleteMemory,
+  draftOf,
+  emptyDraft,
+  memoryOf,
+  problemsOf,
+  saveMemory,
+  type Draft,
+  type Problems,
+} from "./editor-state";
+import { EditorWaiting } from "./editor-waiting";
+import { PhotosField, type SetDraft } from "./photos-field";
+import { WhoCanSee } from "./who-can-see";
+
+const DRAFTS = "/vault?show=drafts";
+
+/** Where each problem is put right, top to bottom: Save takes the member to the first one. */
+const placeOf: Record<keyof Problems, string> = {
+  content: "editor-photos",
+  uploads: "editor-photos",
+  title: "editor-title",
+  day: "editor-when",
+  year: "editor-when",
+  opensOn: "editor-who",
+  recipients: "editor-who",
+};
+
+/**
+ * The page where a memory is written, or changed. It reads like a page of the family album:
+ * the photos and the story on a sheet of paper first, then when, where and who, then who can see it.
+ * Save as draft and Save memory stay in reach at the bottom of the screen.
+ */
+export function MemoryEditor({ memory }: { memory?: Memory }) {
+  const today = useToday();
+  const asked = useSearchParams().get("title")?.trim().slice(0, 120) ?? "";
+  const router = useRouter();
+  const toast = useToast();
+  const [draft, setDraftState] = useState<Draft>(() => (memory ? draftOf(memory) : emptyDraft(asked)));
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState<"save" | "draft" | "delete" | null>(null);
+  const [asking, setAsking] = useState(false);
+  const changed = useRef(false);
+  // Set once the memory is saved, kept as a draft or deleted: the page then starts afresh next time.
+  const finished = useRef(false);
+
+  const setDraft = useCallback<SetDraft>((update) => {
+    changed.current = true;
+    setDraftState(update);
+  }, []);
+  const change = (part: Partial<Draft>) => setDraft((current) => ({ ...current, ...part }));
+
+  // Messages rise above the Save bar while it is on screen. A page left behind stays mounted but hidden,
+  // so this is said on <html> only while the page is shown.
+  useEffect(() => {
+    document.documentElement.dataset.saveBar = "";
+    return () => {
+      delete document.documentElement.dataset.saveBar;
+    };
+  }, []);
+
+  // A page left behind is kept as it was. Once its memory is saved, it is put back to how it began, so
+  // coming back to it shows an empty page and a Save button that is not still busy.
+  useLayoutEffect(() => {
+    return () => {
+      if (!finished.current) return;
+      finished.current = false;
+      changed.current = false;
+      setDraftState(memory ? draftOf(memory) : emptyDraft());
+      setTried(false);
+      setBusy(null);
+      setAsking(false);
+    };
+  }, [memory]);
+
+  // Leaving with words not yet saved asks first.
+  useEffect(() => {
+    function onLeave(event: BeforeUnloadEvent) {
+      if (changed.current) event.preventDefault();
+    }
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, []);
+
+  const problems = tried ? problemsOf(draft, today) : {};
+
+  async function save() {
+    setTried(true);
+    const found = problemsOf(draft, today);
+    const first = (Object.keys(placeOf) as (keyof Problems)[]).find((key) => found[key]);
+    if (first) {
+      const place = document.getElementById(placeOf[first]);
+      place?.scrollIntoView({ behavior: "smooth", block: "start" });
+      place?.querySelector<HTMLElement>("[aria-invalid='true'], input:not([type=radio]), button")?.focus({
+        preventScroll: true,
+      });
+      toast({ tone: "error", message: "A few things are missing. They are marked in red." });
+      return;
+    }
+    setBusy("save");
+    try {
+      const id = await saveMemory(draft, memory?.id);
+      keepMemory(memoryOf(draft, id, today, memory));
+      changed.current = false;
+      finished.current = true;
+      toast({ tone: "success", message: memory ? "Your changes are saved." : "Your memory is saved." });
+      router.push(`/memories/${id}`);
+    } catch {
+      setBusy(null);
+      toast({ tone: "error", message: "The memory could not be saved. Check the connection and try again." });
+    }
+  }
+
+  async function keepDraft() {
+    setBusy("draft");
+    try {
+      await saveMemory(draft, memory?.id);
+      changed.current = false;
+      finished.current = true;
+      toast({ tone: "success", message: "Kept as a draft. You will find it in the Memory vault." });
+      router.push(DRAFTS);
+    } catch {
+      setBusy(null);
+      toast({ tone: "error", message: "The draft could not be kept. Check the connection and try again." });
+    }
+  }
+
+  async function remove() {
+    setBusy("delete");
+    await deleteMemory();
+    if (memory) forgetMemory(memory.id);
+    changed.current = false;
+    finished.current = true;
+    setAsking(false);
+    toast({ tone: "success", message: "The memory was deleted." });
+    router.push("/timeline");
+  }
+
+  return (
+    <>
+      <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
+        <h1 className="text-[clamp(2.5rem,5vw,3.75rem)] leading-tight font-light text-forest">
+          {memory ? "Edit memory" : "A new memory"}
+        </h1>
+
+        <article className="mt-8 grid gap-10 rounded-sm bg-paper p-5 shadow-lifted ring-1 ring-gold/25 sm:p-10">
+          <div id="editor-photos" className="scroll-mt-28">
+            <PhotosField draft={draft} setDraft={setDraft} error={problems.uploads ?? problems.content} />
+          </div>
+          <div className="grid gap-8 border-t border-line pt-8">
+            <TitleField value={draft.title} onChange={(title) => change({ title })} error={problems.title} />
+            <StoryField value={draft.text} onChange={(text) => change({ text })} />
+          </div>
+        </article>
+
+        <div className="mt-16 grid gap-12">
+          <div id="editor-when" className="scroll-mt-28">
+            <WhenField draft={draft} change={change} problems={problems} today={today} />
+          </div>
+          <PlaceField draft={draft} change={change} />
+          <PeopleField draft={draft} change={change} />
+        </div>
+
+        <div id="editor-who" className="mt-16 scroll-mt-28 border-t border-line pt-12">
+          <WhoCanSee draft={draft} change={change} problems={problems} today={today} />
+        </div>
+
+        {memory && (
+          <div className="mt-16 border-t border-line pt-8">
+            <Button
+              variant="outline"
+              onClick={() => setAsking(true)}
+              className="border-danger/60 text-danger hover:border-danger hover:bg-danger-soft"
+            >
+              <Trash2 aria-hidden="true" />
+              Delete this memory
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-ivory/95 backdrop-blur-sm lg:bottom-0">
+        <div className="mx-auto flex w-full max-w-4xl gap-3 px-5 py-3 sm:justify-end sm:px-8 sm:py-4">
+          <Button
+            variant="outline"
+            loading={busy === "draft"}
+            disabled={busy !== null && busy !== "draft"}
+            onClick={keepDraft}
+            className="max-sm:flex-1 max-sm:px-3"
+          >
+            Save as draft
+          </Button>
+          <Button
+            loading={busy === "save"}
+            disabled={busy !== null && busy !== "save"}
+            onClick={save}
+            className="max-sm:flex-1 max-sm:px-3"
+          >
+            Save memory
+          </Button>
+        </div>
+      </div>
+
+      {memory && (
+        <Modal
+          open={asking}
+          onClose={() => setAsking(false)}
+          title={`Delete “${memory.title}”?`}
+          description="It will be taken away for everyone in the family, with its photos and its story. This cannot be undone."
+          actions={
+            <>
+              <Button variant="outline" onClick={() => setAsking(false)}>
+                Keep it
+              </Button>
+              <Button variant="danger" loading={busy === "delete"} onClick={remove}>
+                Delete memory
+              </Button>
+            </>
+          }
+        />
+      )}
+    </>
+  );
+}
+
+function TitleField({ value, onChange, error }: { value: string; onChange: (value: string) => void; error?: string }) {
+  const id = useId();
+  return (
+    <div id="editor-title" className="grid scroll-mt-28 gap-2">
+      <label htmlFor={id} className="font-medium text-ink">
+        Title
+      </label>
+      <input
+        id={id}
+        name="title"
+        maxLength={120}
+        autoComplete="off"
+        placeholder="Grandma’s garden in summer"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn(
+          "block w-full border-0 border-b-2 bg-transparent px-0 pt-1 pb-2 font-display text-[clamp(1.875rem,4.5vw,2.75rem)] leading-tight text-ink transition-colors placeholder:text-ink-faint/70 focus-visible:outline-none",
+          error ? "border-danger" : "border-line-strong hover:border-forest focus:border-forest",
+        )}
+      />
+      {error && (
+        <p id={`${id}-error`} className="font-medium text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The story, written on the ruled lines of the page. */
+function StoryField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  return (
+    <div className="grid gap-2">
+      <label htmlFor={id} className="font-medium text-ink">
+        The story <span className="font-normal text-ink-soft">(optional)</span>
+      </label>
+      <p id={`${id}-hint`} className="-mt-1 text-sm text-ink-soft">
+        What happened, who was there, what you remember.
+      </p>
+      <textarea
+        id={id}
+        name="story"
+        rows={7}
+        maxLength={10000}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-describedby={`${id}-hint`}
+        className="block w-full resize-y rounded-md border-2 border-line-strong bg-[linear-gradient(transparent_calc(2.25rem-1px),var(--color-line)_calc(2.25rem-1px))] bg-[length:100%_2.25rem] bg-local px-4 py-0 text-lg leading-[2.25rem] text-ink transition-colors hover:border-forest focus:border-forest"
+      />
+    </div>
+  );
+}
+
+/**
+ * Edit memory: the memory as last saved in this tab, or as the family has it.
+ * A memory added in this tab is only known once the page is in the browser.
+ */
+export function EditMemory({ id, memory }: { id: string; memory?: Memory }) {
+  const saved = useSavedMemory(id);
+  const inBrowser = useInBrowser();
+  const shown = saved ?? memory;
+  if (!shown) {
+    if (!inBrowser) return <EditorWaiting edit />;
+    return (
+      <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
+        <h1 className="text-[clamp(2.25rem,5vw,3.25rem)] leading-tight font-light text-forest">
+          This memory is no longer here
+        </h1>
+      </div>
+    );
+  }
+  return <MemoryEditor key={saved ? "saved" : "family"} memory={shown} />;
+}

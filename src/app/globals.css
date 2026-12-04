@@ -120,6 +120,9 @@
 /* Screens too low for a whole form: spacing closes up before anything has to scroll. */
 @custom-variant short (@media (max-height: 43.75rem));
 
+/* The side bar made narrow by the member (see features/app-shell/sidebar-fold.ts). */
+@custom-variant folded (&:where([data-sidebar="folded"] *));
+
 /* Every tap target is at least 48px (tap) and fields are 56px (field). */
 @utility min-h-tap {
   min-height: 3rem;
@@ -152,6 +155,43 @@
   html:has(dialog[open]) {
     overflow: hidden;
     background: color-mix(in srgb, var(--color-ivory) 40%, var(--color-forest-deep));
+  }
+  /*
+   * Scrollbars: a thin rounded walnut line with no track, darker while it is held.
+   * Firefox has only the standard properties; the others draw it with the -webkit- parts.
+   */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--color-walnut) 45%, transparent) transparent;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-walnut) 38%, transparent) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-walnut) 62%, transparent);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-walnut);
+  }
+  .bg-forest::-webkit-scrollbar-thumb,
+  .bg-forest ::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--color-on-forest-soft) 35%, transparent);
+  }
+  .bg-forest::-webkit-scrollbar-thumb:hover,
+  .bg-forest ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-on-forest-soft) 60%, transparent);
   }
   body {
     background: var(--color-ivory);

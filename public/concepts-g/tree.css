@@ -34,7 +34,7 @@
 .ft-strip button.chip{border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--ivory)}
 .ft-strip button.chip[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:var(--ivory)}
 .ft-strip .end{margin-left:auto;display:flex;gap:16px}
-.ft-scroll{height:clamp(440px,calc(100vh - 300px),900px);overflow:auto;cursor:grab;scrollbar-width:thin;scrollbar-color:var(--sage) transparent;position:relative}
+.ft-scroll{height:clamp(440px,calc(100vh - 300px),900px);overflow:auto;cursor:grab;position:relative}
 .ft-scroll.drag{cursor:grabbing;user-select:none}
 .ft-sizer{position:relative;margin:0 auto;min-width:0}
 .ft-stage{position:absolute;left:0;top:0;transform-origin:0 0}

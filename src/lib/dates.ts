@@ -1,3 +1,5 @@
+import type { DateKnown } from "@/data/types";
+
 /** Dates are kept as "YYYY-MM-DD". Read as UTC so no time zone can move the day. */
 function parse(iso: string): Date {
   return new Date(`${iso}T00:00:00Z`);
@@ -30,4 +32,15 @@ export function dayAndMonth(iso: string): { day: string; month: string } {
     day: parts.find((part) => part.type === "day")!.value,
     month: parts.find((part) => part.type === "month")!.value.slice(0, 3),
   };
+}
+
+/**
+ * A memory's date, told only as far as the family knows it:
+ * "21 September 1974", "September 1974", "1974" or "Around 1975". `short` stops at the month.
+ */
+export function formatWhen(iso: string, known: DateKnown, short = false): string {
+  if (known === "around") return `Around ${yearOf(iso)}`;
+  if (known === "year") return String(yearOf(iso));
+  if (known === "month" || short) return formatMonth(iso);
+  return formatDate(iso);
 }

@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Avatar } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { LOG_OUT, isHere, session, yours } from "./places";
+import { sideTip } from "./sidebar-fold";
 
 const icons = { "/profile": UserRound, "/settings": Settings } as Record<string, typeof UserRound>;
 
@@ -58,7 +59,7 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
           "flex cursor-pointer items-center rounded-full",
           inSidebar
             ? cn(
-                "w-full gap-3 rounded-xl p-2 text-left text-on-forest hover:bg-on-forest/8",
+                "group relative w-full gap-3 rounded-xl p-2 text-left text-on-forest hover:bg-on-forest/8 folded:justify-center folded:p-1",
                 (open || here) && "bg-on-forest/10",
               )
             : "size-12 justify-center",
@@ -73,10 +74,13 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
         />
         {inSidebar && (
           <>
-            <span className="min-w-0 flex-1 truncate font-medium">{session.name}</span>
+            <span className={cn("min-w-0 flex-1 truncate font-medium", sideTip)}>{session.name}</span>
             <ChevronDown
               aria-hidden="true"
-              className={cn("size-5 shrink-0 text-on-forest-soft transition-transform", !open && "rotate-180")}
+              className={cn(
+                "size-5 shrink-0 text-on-forest-soft transition-transform folded:hidden",
+                !open && "rotate-180",
+              )}
             />
           </>
         )}

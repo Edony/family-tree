@@ -43,3 +43,6 @@ export const prompts = [
   "What did your grandfather do for work?",
   "Which song takes you straight back home?",
 ];
+
+/** The people who will tell the platform when the signed-in member has passed away. None chosen yet. */
+export const trustedContacts: string[] = [];
