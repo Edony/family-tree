@@ -6,6 +6,9 @@ The landing page is `src/app/page.tsx`, its sections are in `src/features/landin
 `public/photos`. `/about`, `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/invite` and `/onboarding`
 are built too. `/privacy` and `/terms` are stand-ins for now.
 
+To log in, use the demo account in `src/config/demo-account.ts`. It is Clara Bennett, the member the sample
+family is seen by, and it only works on this front end.
+
 The pages of a signed-in member live in `src/app/(app)` and share one shell (`src/features/app-shell`): a side bar
 on a computer, and a top bar with a bottom bar on a phone or tablet. Its places are listed once, in `places.ts`.
 Home (`/dashboard`, in `src/features/dashboard`) is built in the shape of the concept's dashboard:
@@ -20,7 +23,11 @@ photos (order and cover), one video, title, story, the date as far as it is know
 of who can see it (Only me, The family, Opens on a date, After I'm gone). The video limit is in
 `src/config/memory.ts`. Nothing is kept yet: a photo with "fail" in its file name stops halfway the first time it
 uploads, and a title with "fail" in it shows what happens when a save does not go through.
-`/tree`, `/members`, `/vault`, `/memories/[id]`, `/reveal/[id]`, `/profile`,
+The Memory page (`/memories/[id]`, in `src/features/memory`) shows a photo, video or text-only memory in full, with
+hearts, the family's comments, and the memories just before and after it on the timeline. Edit, Change who sees it
+and Delete show only to the member who added it. The hearts and comments the family already gave are in
+`src/data/mock-activity.ts`; new ones are kept in the browser tab.
+`/tree`, `/members`, `/members/[id]`, `/vault`, `/reveal/[id]`, `/profile`,
 `/settings` and `/notifications` are stand-ins inside the shell for now.
 
 No back end yet: `src/features/account/account-service.ts` only waits a moment. An email starting with `error@`

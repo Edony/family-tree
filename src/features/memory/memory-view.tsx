@@ -1,16 +1,33 @@
 "use client";
 
-import { ArrowDown, Hourglass, Lock, Mail, Pencil } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  Eye,
+  Feather,
+  Hourglass,
+  Lock,
+  Mail,
+  Pencil,
+  Trash2,
+  Users,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState, type MouseEvent } from "react";
-import { Avatar, ButtonLink, Loading } from "@/components/ui";
-import { family, fullName, getPerson } from "@/data/mock-family";
+import { Avatar, Badge, Button, ButtonLink, Loading, Modal, useToast } from "@/components/ui";
+import { currentPersonId, family, fullName, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatWhen } from "@/lib/dates";
+import { isSealed } from "@/lib/memories";
+import { deleteMemory } from "@/features/memory-editor/editor-state";
 import { PhotoViewer } from "@/features/timeline/photo-viewer";
-import { useInBrowser, useSavedMemory } from "./saved-memories";
+import { memoriesOf } from "@/features/timeline/timeline-data";
+import { Conversation, Hearts, personHref } from "./memory-talk";
+import { forgetMemory, useInBrowser, useSavedMemory } from "./saved-memories";
 
 /** Photos from before 1990 keep the warmth of an old print, and their backs were written in pencil. */
 const OLD = 1990;
@@ -21,26 +38,24 @@ function namesOf(to: "family" | string[]): string {
   return names.length < 2 ? (names[0] ?? "them") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
-/** Who can see it, in one line, for every level but the family's own. */
-function Keeping({ memory }: { memory: Memory }) {
+/** Who can see it, in a word or two. */
+function SeenBy({ memory }: { memory: Memory }) {
   const { privacy, reveal } = memory;
-  if (privacy === "family" || (privacy !== "me" && !reveal)) return null;
   const [Icon, words] =
     privacy === "me"
-      ? [Lock, "Only you can see this memory."]
+      ? [Lock, "Only you"]
       : privacy === "after-passing"
-        ? [Hourglass, `Kept sealed for ${namesOf(reveal!.to)}, until after your passing.`]
-        : [
-            Mail,
-            `Sealed until ${formatDate(reveal!.opensOn!)}, for ${namesOf(reveal!.to)}. ${
-              reveal!.tell ? "They know it is waiting." : "It will be a surprise."
-            }`,
-          ];
+        ? [Hourglass, "After passing"]
+        : privacy === "on-date" && reveal && isSealed(memory)
+          ? [Mail, `Opens ${formatDate(reveal.opensOn!)}`]
+          : privacy === "on-date" && reveal && reveal.to !== "family"
+            ? [Mail, `For ${namesOf(reveal.to)}`]
+            : [Users, "The family"];
   return (
-    <p className="flex items-start gap-3 text-ink-soft">
-      <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-walnut" strokeWidth={1.75} />
+    <Badge tone={privacy === "family" ? "sage" : "gold"} icon={<Icon aria-hidden="true" strokeWidth={1.75} />}>
+      <span className="sr-only">Who can see it: </span>
       {words}
-    </p>
+    </Badge>
   );
 }
 
@@ -100,13 +115,125 @@ function PhotoBack({ memory, letter }: { memory: Memory; letter?: boolean }) {
   );
 }
 
-const editLink =
-  "inline-flex min-h-tap items-center gap-2 rounded-full border-2 border-line-strong bg-paper px-5 font-medium text-forest transition-colors hover:border-forest [&_svg]:size-5";
+const pill =
+  "inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full border-2 border-line-strong bg-paper px-5 font-medium text-forest transition-colors hover:border-forest [&_svg]:size-5 [&_svg]:shrink-0";
+
+/** Only the member who added a memory can change it, choose who sees it, or delete it. */
+function ForTheAuthor({ memory }: { memory: Memory }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    setBusy(true);
+    await deleteMemory();
+    forgetMemory(memory.id);
+    setAsking(false);
+    setBusy(false);
+    toast({ tone: "success", message: "The memory was deleted." });
+    router.push("/timeline");
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2.5">
+      <Link href={`/memories/${memory.id}/edit`} className={pill}>
+        <Pencil aria-hidden="true" />
+        Edit
+      </Link>
+      <Link href={`/memories/${memory.id}/edit#editor-who`} className={pill}>
+        <Eye aria-hidden="true" />
+        Change who sees it
+      </Link>
+      <button
+        type="button"
+        onClick={() => setAsking(true)}
+        className={cn(pill, "text-danger hover:border-danger hover:bg-danger-soft")}
+      >
+        <Trash2 aria-hidden="true" />
+        Delete
+      </button>
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        title={`Delete “${memory.title}”?`}
+        description="It will be taken away for everyone in the family, with its photos, its story and what the family wrote under it. This cannot be undone."
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setAsking(false)}>
+              Keep it
+            </Button>
+            <Button variant="danger" loading={busy} onClick={remove}>
+              Delete memory
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+/** The memories just before and just after this one on the family's timeline. */
+function Neighbours({ id }: { id: string }) {
+  const list = memoriesOf(null);
+  const at = list.findIndex((memory) => memory.id === id);
+  if (at < 0) return null;
+  const earlier = list[at - 1];
+  const later = list[at + 1];
+  return (
+    <nav
+      aria-label="Earlier and later on the timeline"
+      className="grid gap-4 border-t border-line pt-10 sm:grid-cols-2"
+    >
+      {earlier ? <Neighbour memory={earlier} later={false} /> : <span className="max-sm:hidden" />}
+      {later && <Neighbour memory={later} later />}
+    </nav>
+  );
+}
+
+function Neighbour({ memory, later }: { memory: Memory; later: boolean }) {
+  const Arrow = later ? ArrowRight : ArrowLeft;
+  const old = Number(memory.eventDate.slice(0, 4)) < OLD;
+  return (
+    <Link
+      href={`/memories/${memory.id}`}
+      className={cn(
+        "group flex items-center gap-4 rounded-sm bg-paper p-3 pr-5 shadow-soft ring-1 ring-gold/25 transition hover:-translate-y-0.5 hover:ring-gold motion-reduce:hover:translate-y-0",
+        later && "sm:flex-row-reverse sm:pr-3 sm:pl-5 sm:text-right",
+      )}
+    >
+      <span className="relative grid size-18 shrink-0 place-items-center overflow-hidden bg-linen">
+        {memory.photo ? (
+          <Image
+            src={memory.photo.src}
+            alt=""
+            fill
+            sizes="72px"
+            unoptimized={memory.photo.src.startsWith("blob:")}
+            className={cn("object-cover", old && "contrast-95 sepia-35")}
+          />
+        ) : (
+          <Feather aria-hidden="true" className="size-7 text-walnut" strokeWidth={1.5} />
+        )}
+      </span>
+      <span className="grid min-w-0 gap-0.5">
+        <span className={cn("flex items-center gap-1.5 text-ink-soft", later && "sm:justify-end")}>
+          {!later && <Arrow aria-hidden="true" className="size-4.5" />}
+          {later ? "Later" : "Earlier"}
+          {later && <Arrow aria-hidden="true" className="size-4.5" />}
+        </span>
+        <span className="font-display text-xl leading-snug text-ink group-hover:text-forest">{memory.title}</span>
+        <span className="text-walnut lining-nums">{formatWhen(memory.eventDate, memory.dateKnown)}</span>
+      </span>
+    </Link>
+  );
+}
 
 /**
  * A memory on its own page, in the shape of the concept's photo view: the photo large on its paper mat,
  * and beside it the title, the date and what the family wrote on the back. A memory without a
- * photo is shown as the letter it is. A memory saved in this tab is shown as it was saved.
+ * photo is shown as the letter it is. Under it, the family talks about it. A memory saved in this tab
+ * is shown as it was saved.
  */
 export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }) {
   const saved = useSavedMemory(id);
@@ -142,6 +269,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   const by = getPerson(memory.addedBy);
   const videoInFront = cover ? undefined : memory.video;
   const letter = !cover && !memory.video;
+  const mine = memory.addedBy === currentPersonId;
 
   function open(event: MouseEvent<HTMLButtonElement>) {
     opener.current = event.currentTarget;
@@ -157,27 +285,37 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
           {memory.place && <> · {memory.place}</>}
         </p>
       </div>
-      <Keeping memory={memory} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="flex items-center gap-2.5 text-ink-soft">
+          {by && <Avatar name={fullName(by)} photo={by.photo} size="xs" decorative />}
+          <span>
+            Added by{" "}
+            {by ? (
+              <Link href={personHref(by.id)} className="text-ink underline-offset-4 hover:underline">
+                {mine ? "you" : by.firstName}
+              </Link>
+            ) : (
+              family.name
+            )}{" "}
+            on <span className="lining-nums">{formatDate(memory.addedOn)}</span>
+          </span>
+        </p>
+        <SeenBy memory={memory} />
+      </div>
     </>
-  );
-
-  const edit = (
-    <Link href={`/memories/${memory.id}/edit`} className={editLink}>
-      <Pencil aria-hidden="true" />
-      Edit
-    </Link>
   );
 
   return (
     <article>
       <section>
         {letter ? (
-          <div className="mx-auto grid w-full max-w-3xl gap-10 px-5 pt-10 pb-16 sm:px-8 lg:pt-16 lg:pb-20">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div className="grid gap-4">{about}</div>
-              {edit}
-            </div>
+          <div className="mx-auto grid w-full max-w-3xl gap-10 px-5 pt-10 pb-12 sm:px-8 lg:pt-16">
+            <div className="grid gap-5">{about}</div>
             {memory.text && <PhotoBack memory={memory} letter />}
+            <div className="grid gap-6">
+              <Hearts memoryId={memory.id} />
+              {mine && <ForTheAuthor memory={memory} />}
+            </div>
           </div>
         ) : (
           <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 pt-8 pb-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)] lg:items-center lg:gap-14 lg:px-12 lg:pt-12 lg:pb-16">
@@ -239,7 +377,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
               )}
             </div>
             <div className="grid content-center gap-6">
-              <div className="grid gap-6 max-lg:hidden">{about}</div>
+              <div className="grid gap-5 max-lg:hidden">{about}</div>
               {memory.text && <PhotoBack memory={memory} />}
               {isLong(memory) && (
                 <a
@@ -250,13 +388,14 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                   <ArrowDown aria-hidden="true" />
                 </a>
               )}
-              <div>{edit}</div>
+              <Hearts memoryId={memory.id} />
+              {mine && <ForTheAuthor memory={memory} />}
             </div>
           </div>
         )}
       </section>
 
-      <div className="mx-auto grid w-full max-w-4xl gap-12 px-5 pt-4 pb-16 sm:px-8">
+      <div className="mx-auto grid w-full max-w-4xl gap-14 px-5 pt-4 pb-16 sm:px-8">
         {!letter && isLong(memory) && (
           <section id="story" aria-labelledby="story-title" className="scroll-mt-24">
             <h2 id="story-title" className="text-[1.75rem] text-ink">
@@ -283,20 +422,25 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             <h2 id="in-this-memory" className="text-[1.75rem] text-ink">
               In this memory
             </h2>
-            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-4">
+            <ul className="mt-5 flex flex-wrap gap-x-3 gap-y-3">
               {people.map((person) => (
-                <li key={person.id} className="flex items-center gap-3 text-lg">
-                  <Avatar name={fullName(person)} photo={person.photo} size="md" decorative />
-                  {person.firstName}
+                <li key={person.id}>
+                  <Link
+                    href={personHref(person.id)}
+                    className="inline-flex min-h-tap items-center gap-3 rounded-full py-1 pr-4 pl-1 text-lg text-ink transition-colors hover:bg-linen hover:text-forest"
+                  >
+                    <Avatar name={fullName(person)} photo={person.photo} size="md" decorative />
+                    {person.firstName}
+                  </Link>
                 </li>
               ))}
             </ul>
           </section>
         )}
 
-        <p className="border-t border-line pt-5 text-ink-soft">
-          Added by {by ? by.firstName : family.name} on {formatDate(memory.addedOn)}.
-        </p>
+        <Conversation memory={memory} />
+
+        <Neighbours id={memory.id} />
       </div>
 
       {viewing !== null && (

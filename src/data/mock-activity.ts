@@ -1,6 +1,6 @@
 /**
  * What the family has been doing around the memories, while there is no back end: memories left for one person,
- * and the questions that help someone start writing. All of it is invented.
+ * the questions that help someone start writing, and the hearts and words under the memories. All of it is invented.
  */
 
 /** A memory someone kept for one person, opened on a day they chose. */
@@ -46,3 +46,115 @@ export const prompts = [
 
 /** The people who will tell the platform when the signed-in member has passed away. None chosen yet. */
 export const trustedContacts: string[] = [];
+
+/** What a member wrote under a memory: often what they remember of the same day. */
+export interface Comment {
+  id: string;
+  memoryId: string;
+  /** Id of the person who wrote it */
+  by: string;
+  /** YYYY-MM-DD */
+  on: string;
+  text: string;
+}
+
+/** The family talking about their memories. A few memories have a conversation; most have none yet. */
+export const comments: Comment[] = [
+  {
+    id: "c-orchard-1",
+    memoryId: "orchard-wedding",
+    by: "eleanor",
+    on: "2026-01-19",
+    text: "I remember that day too. Thomas carried the cake down the garden like it was made of glass, and I could not watch.",
+  },
+  {
+    id: "c-orchard-2",
+    memoryId: "orchard-wedding",
+    by: "hannah",
+    on: "2026-01-20",
+    text: "Theo was one and slept through the speeches in the wheelbarrow. Minh pushed him round the orchard all afternoon.",
+  },
+  {
+    id: "c-orchard-3",
+    memoryId: "orchard-wedding",
+    by: "thomas",
+    on: "2026-01-24",
+    text: "The best day this garden has had. The trees have not stopped showing off about it since.",
+  },
+  {
+    id: "c-wedding-1",
+    memoryId: "wedding",
+    by: "daniel",
+    on: "2026-02-09",
+    text: "Dad, did the car get back by six?",
+  },
+  {
+    id: "c-wedding-2",
+    memoryId: "wedding",
+    by: "thomas",
+    on: "2026-02-09",
+    text: "Ten past. We never told Uncle Ron.",
+  },
+  {
+    id: "c-power-cut-1",
+    memoryId: "power-cut",
+    by: "daniel",
+    on: "2026-04-03",
+    text: "I still think those were the best sausages I have ever eaten. Lucy, ask Grandma about the coat hanger.",
+  },
+  {
+    id: "c-power-cut-2",
+    memoryId: "power-cut",
+    by: "eleanor",
+    on: "2026-04-05",
+    text: "The coat hanger was your father's idea. The fire brigade was nearly mine.",
+  },
+  {
+    id: "c-theo-born-1",
+    memoryId: "theo-born",
+    by: "eleanor",
+    on: "2026-04-04",
+    text: "Minh rang us at half past four and could not say a single word. We knew from the breathing.",
+  },
+  {
+    id: "c-eleanor-75-1",
+    memoryId: "eleanor-75",
+    by: "lucy",
+    on: "2026-06-04",
+    text: "It was me who gave the hug. It was very long on purpose.",
+  },
+  {
+    id: "c-sunday-lunch-1",
+    memoryId: "sunday-lunch",
+    by: "theo",
+    on: "2026-11-23",
+    text: "There were not that many potatoes.",
+  },
+  {
+    id: "c-sunday-lunch-2",
+    memoryId: "sunday-lunch",
+    by: "minh",
+    on: "2026-11-23",
+    text: "There were twenty-two. I counted the tray.",
+  },
+  {
+    id: "c-first-christmas-1",
+    memoryId: "first-christmas",
+    by: "daniel",
+    on: "2026-02-22",
+    text: "The hen is in the loft. I checked. It still frightens me a little.",
+  },
+];
+
+/** Who has given a memory a heart. One each: a second tap takes it back. */
+export const hearts: Record<string, string[]> = {
+  "orchard-wedding": ["eleanor", "thomas", "hannah", "minh", "daniel"],
+  wedding: ["daniel", "hannah", "clara", "lucy", "theo"],
+  "power-cut": ["daniel", "eleanor", "thomas", "clara"],
+  "theo-born": ["eleanor", "thomas", "minh", "clara"],
+  "eleanor-75": ["lucy", "theo", "daniel", "hannah", "minh", "clara", "thomas"],
+  "sunday-lunch": ["eleanor", "theo"],
+  "first-christmas": ["eleanor"],
+  "lucy-born": ["eleanor", "thomas", "hannah"],
+  "week-by-the-sea": ["lucy"],
+};

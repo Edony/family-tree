@@ -83,6 +83,13 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     };
   }, [memory]);
 
+  // "Change who sees it" on the Memory page opens this page at that part. The page is drawn in the browser,
+  // after the browser has already looked for the part named in the address, so it is found here.
+  useEffect(() => {
+    const part = window.location.hash.slice(1);
+    if (part) document.getElementById(part)?.scrollIntoView({ block: "start" });
+  }, []);
+
   // Leaving with words not yet saved asks first.
   useEffect(() => {
     function onLeave(event: BeforeUnloadEvent) {
