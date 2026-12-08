@@ -124,7 +124,7 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
       place?.querySelector<HTMLElement>("[aria-invalid='true'], input:not([type=radio]), button")?.focus({
         preventScroll: true,
       });
-      toast({ tone: "error", message: "A few things are missing. They are marked in red." });
+      toast({ tone: "error", message: "A few things are missing. They are marked below." });
       return;
     }
     setBusy("save");
@@ -138,7 +138,10 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
       router.push(`/memories/${id}`);
     } catch {
       setBusy(null);
-      toast({ tone: "error", message: "The memory could not be saved. Check the connection and try again." });
+      toast({
+        tone: "error",
+        message: "We couldn’t save the memory. Nothing you wrote is lost. Check your internet and try again.",
+      });
     }
   }
 
@@ -153,7 +156,10 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
       router.push(DRAFTS);
     } catch {
       setBusy(null);
-      toast({ tone: "error", message: "The draft could not be kept. Check the connection and try again." });
+      toast({
+        tone: "error",
+        message: "We couldn’t keep the draft. Nothing you wrote is lost. Check your internet and try again.",
+      });
     }
   }
 

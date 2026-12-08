@@ -123,7 +123,7 @@ export function PhotoViewer({
               <ChevronLeft aria-hidden="true" />
               <span className="sr-only">Previous photo</span>
             </button>
-            <ul className="flex max-w-[calc(100vw-9rem)] gap-2 overflow-x-auto p-1 sm:max-w-full">
+            <ul className="flex max-w-[calc(100vw-9rem)] gap-2 relative overflow-x-auto p-1 sm:max-w-full">
               {photos.map((thumb, i) => (
                 <li key={thumb.src}>
                   <button

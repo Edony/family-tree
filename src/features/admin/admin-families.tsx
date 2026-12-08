@@ -93,7 +93,7 @@ export function AdminFamilies() {
         <FilterButton label="Status" icon={Lock} options={statuses} value={status} onChange={setStatus} />
       </div>
 
-      <div className="mt-5 overflow-x-auto rounded-xl bg-paper ring-1 ring-line">
+      <div className="mt-5 relative overflow-x-auto rounded-xl bg-paper ring-1 ring-line">
         <table className="w-full min-w-[40rem]">
           <thead className="border-b border-line">
             <tr>

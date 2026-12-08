@@ -89,7 +89,7 @@ export function useSave() {
       toast({ tone: "success", message: saved });
       return true;
     } catch {
-      toast({ tone: "error", message: "We couldn’t save. Check your connection and try again." });
+      toast({ tone: "error", message: "We couldn’t save. Check your internet and try again." });
       return false;
     } finally {
       setBusy(false);

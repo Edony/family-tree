@@ -30,7 +30,7 @@ function scale(max: number): number[] {
 
 function Frame({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <figure className="grid content-start rounded-xl bg-paper p-5 ring-1 ring-line">
+    <figure className="relative grid min-w-0 grid-cols-[minmax(0,1fr)] content-start rounded-xl bg-paper p-5 ring-1 ring-line">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="font-display text-xl text-ink">{title}</span>
         {aside && <span className="text-sm text-ink-soft lining-nums">{aside}</span>}
@@ -72,7 +72,7 @@ function Grid({ steps }: { steps: number[] }) {
           className={cn("absolute inset-x-0 border-t", step === 0 ? "border-line-strong" : "border-line/70")}
           style={{ bottom: `${(step / top) * 100}%` }}
         >
-          <span className="absolute -top-2.5 -left-9 w-7 text-right text-xs leading-5 text-ink-soft lining-nums">
+          <span className="absolute -top-2.5 -left-9 w-7 text-right text-sm leading-5 text-ink-soft lining-nums">
             {step}
           </span>
         </span>
@@ -119,7 +119,7 @@ export function ColumnChart({
             {points.map((point) => {
               const height = (point.value / top) * 100;
               return (
-                <span key={point.full} className="group relative flex h-full flex-1 items-end">
+                <span key={point.full} className="group relative flex h-full min-w-0 flex-1 items-end">
                   <span
                     className={cn(
                       "block w-full rounded-t-[4px] transition-colors",
@@ -141,7 +141,7 @@ export function ColumnChart({
         </div>
         <div className="mt-2 flex gap-2 sm:gap-3.5">
           {points.map((point) => (
-            <span key={point.full} className="flex-1 text-center text-xs text-ink-soft">
+            <span key={point.full} className="min-w-0 flex-1 text-center text-sm text-ink-soft max-sm:even:invisible">
               {point.short}
             </span>
           ))}
@@ -212,13 +212,13 @@ export function LineChart({
             </>
           )}
         </div>
-        <div className="relative mt-2 h-4">
+        <div className="relative mt-2 h-5">
           {/* Every other month, so the names never run into each other. */}
           {points.map((point, index) =>
             index % 2 ? null : (
               <span
                 key={point.full}
-                className="absolute top-0 -translate-x-1/2 text-xs leading-4 text-ink-soft"
+                className="absolute top-0 -translate-x-1/2 text-sm leading-5 text-ink-soft"
                 style={{ left: `${x(index)}%` }}
               >
                 {point.short}

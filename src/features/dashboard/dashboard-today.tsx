@@ -87,7 +87,7 @@ export function ComingUp() {
             >
               <span className="text-center leading-none">
                 <b className="block font-display text-[1.875rem] font-normal text-forest lining-nums">{day}</b>
-                <span className="text-[0.8125rem] font-semibold tracking-[0.14em] text-walnut uppercase">{month}</span>
+                <span className="text-sm font-semibold tracking-[0.14em] text-walnut uppercase">{month}</span>
               </span>
               <Avatar
                 name={`${item.person.firstName} ${item.person.lastName}`}

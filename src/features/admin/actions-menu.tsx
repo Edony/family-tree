@@ -81,7 +81,7 @@ export function ActionsMenu({ label, actions, inRow = false }: { label: string; 
         className={cn(
           "grid cursor-pointer place-items-center rounded-full text-forest transition-colors",
           inRow
-            ? "size-10 hover:bg-linen aria-expanded:bg-linen [&_svg]:size-5"
+            ? "size-11 hover:bg-linen aria-expanded:bg-linen [&_svg]:size-5"
             : "size-13 border-2 border-line-strong bg-paper hover:border-forest aria-expanded:border-forest [&_svg]:size-6",
         )}
       >

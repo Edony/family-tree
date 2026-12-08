@@ -159,7 +159,7 @@ function YearJump({
 
   return (
     <nav aria-label="Jump to a year" className="grid min-w-0 gap-1">
-      <div ref={tiles} className="-mx-2 flex gap-1.5 overflow-x-auto px-2 pt-1 pb-1.5 [scrollbar-width:none]">
+      <div ref={tiles} className="-mx-2 flex gap-1.5 relative overflow-x-auto px-2 pt-1 pb-1.5 [scrollbar-width:none]">
         {allDecades.map((decade) => {
           const inDecade = years.get(decade);
           return (
@@ -181,7 +181,7 @@ function YearJump({
       </div>
       <ul
         aria-label={open === null ? "Years" : `Years in the ${open}s`}
-        className="-mx-2 flex gap-x-1 overflow-x-auto px-2 [scrollbar-width:none]"
+        className="-mx-2 flex gap-x-1 relative overflow-x-auto px-2 [scrollbar-width:none]"
       >
         {inOpen.map((year) => (
           <li key={year}>

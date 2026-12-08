@@ -45,7 +45,7 @@ export function Tabs({ label, tabs, initial, className }: TabsProps) {
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="flex gap-1 overflow-x-auto border-b-2 border-line [scrollbar-width:none]"
+        className="flex gap-1 relative overflow-x-auto border-b-2 border-line [scrollbar-width:none]"
       >
         {tabs.map((tab) => {
           const selected = tab.id === active;

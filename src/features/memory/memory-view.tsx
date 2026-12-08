@@ -387,7 +387,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                   />
                 )}
                 {(rest.length > 0 || (cover && memory.video)) && (
-                  <ul className="flex max-w-full gap-2.5 overflow-x-auto p-1">
+                  <ul className="flex max-w-full gap-2.5 relative overflow-x-auto p-1">
                     {rest.map((photo, i) => (
                       <li key={photo.src}>
                         <button
