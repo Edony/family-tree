@@ -12,6 +12,13 @@ export function formatDate(iso: string): string {
   return long.format(parse(iso));
 }
 
+const shortDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/** "1974-09-21" → "21 Sept 1974", where a whole date would take too much room */
+export function formatShortDate(iso: string): string {
+  return shortDay.format(parse(iso));
+}
+
 export function yearOf(iso: string): number {
   return parse(iso).getUTCFullYear();
 }

@@ -4,7 +4,7 @@ import { ChevronDown, LogOut, Mail, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { Avatar } from "@/components/ui";
+import { Avatar, menuPanel, menuRow } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { LETTERS } from "@/features/letters/letters";
 import { WaitingCount } from "@/features/letters/waiting-count";
@@ -45,8 +45,7 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
   }, [open]);
 
   const here = yours.some((item) => isHere(pathname, item.href));
-  const item =
-    "flex min-h-13 items-center gap-3 rounded-md px-3 text-base text-ink hover:bg-linen aria-[current]:font-medium aria-[current]:text-forest [&_svg]:size-5 [&_svg]:text-walnut";
+  const item = cn(menuRow, "[&_svg]:size-5 [&_svg]:text-walnut");
 
   return (
     <div ref={holder} className="relative">
@@ -90,10 +89,7 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
       <div
         id={`${id}-menu`}
         hidden={!open}
-        className={cn(
-          "absolute z-40 w-64 rounded-lg bg-paper p-2 text-ink shadow-over ring-1 ring-line",
-          inSidebar ? "bottom-full left-0 mb-2" : "top-full right-0 mt-2",
-        )}
+        className={cn(menuPanel, "w-64", inSidebar ? "bottom-full left-0 mt-0 mb-2" : "top-full right-0")}
       >
         {!inSidebar && <p className="truncate px-3 pt-2 pb-3 font-display text-xl text-forest">{session.name}</p>}
         <ul>

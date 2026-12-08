@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
     browserToTerminal: false,
   },
   partialPrefetching: true,
+  // forbidden(): a memory kept for someone else shows "This isn't shared with you".
+  experimental: {
+    authInterrupts: true,
+  },
   // Addresses from earlier rounds of the concept lead to the front page.
   async redirects() {
     return ["/collection-1", "/collection-2", "/concepts/:path*", "/concepts-2/:path*"].map((source) => ({

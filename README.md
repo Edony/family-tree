@@ -4,7 +4,9 @@ A private home for a family's memories. Front end only for now.
 
 The landing page is `src/app/page.tsx`, its sections are in `src/features/landing` and its photographs in
 `public/photos`. `/about`, `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/invite` and `/onboarding`
-are built too. `/privacy` and `/terms` are stand-ins for now.
+are built too. The Privacy policy (`/privacy`) and the Terms (`/terms`) are built as reading pages, for visitors
+and members alike; their words go in `src/content/legal` when the client sends them (a table of contents, numbered sections
+with their own addresses, and Print appear with the text). Until then they show a draft notice.
 
 To log in, use the demo account in `src/config/demo-account.ts`. It is Clara Bennett, the member the sample
 family is seen by, and it only works on this front end.
@@ -38,8 +40,53 @@ It is in the side bar with a count, and on a phone in the menu under the member'
 shows one line about it. Letters do not appear on the timeline.
 The Family tree (`/tree`) shows the concept's three trees, 1 Generations, 2 Portraits and 3 Growing tree, so the
 client can choose one. For now it frames `public/concepts-g/tree-embed.html`, the concept page without its own menu;
-the chosen tree will be built into the app. `/members`, `/members/[id]`, `/vault`, `/profile`, `/settings` and
-`/notifications` are stand-ins inside the shell for now.
+the chosen tree will be built into the app.
+The Memory vault (`/vault`, in `src/features/vault`) shows everything the member added, in five views: All, Private,
+Drafts, Waiting to be revealed and Shared with family (`/vault?show=private`, `drafts`, `waiting`, `shared`). It
+filters by kind, person and year. Each memory can be edited, given to other people, kept back from
+its reveal or deleted. The sample drafts are in `drafts` in `src/data/mock-family.ts`, and the sample video is in
+`public/videos`. What is changed in the vault is kept in the browser tab only.
+Family members (`/members`, in `src/features/members`) shows everyone in the family with their place in it and whether
+they are a Member, a Profile or In loving memory, the invitations waiting for an answer in the Invited tab (Resend,
+Cancel), and the Invite
+and Add profile dialogs. The Founder also removes people, and changes the family's name and cover in Account settings (`/settings`). Who is the Founder, who
+has an account and who may invite are set in `src/data/mock-members.ts`. Changes are kept in the browser tab only.
+
+A person's profile (`/members/[id]`, in `src/features/profile`) shows their photo, dates and place in the family, their
+story and interests, their closest family and the memories they are in, year by year. It comes in three kinds: your own
+(`/profile` leads there; Edit profile opens My profile in `/settings`), one the family keeps for someone without an
+account (Edit profile, and Invite to take over this profile from 16), and one kept In loving memory, which asks the
+family to add memories.
+
+Account settings (`/settings`, in `src/features/settings`) shows one part at a time, each with its own address:
+My profile (`#my-profile`), Email and password, Notifications, Trusted contacts (`#trusted-contacts`, which Reveal
+After Passing in the memory editor reads) and, for the Founder, Your family. Below them are the Privacy policy and
+Terms, and Delete my account. Log out, in the profile menu, leads back to the landing page. Every Save waits a moment like a real one, and fails
+with a message when the device is offline. Changes are kept in the browser tab; a new password only until the page is
+reloaded. The bell (in the side bar, or at the top on a phone) opens the latest five notifications, with Mark all as read and View
+all, which leads to `/notifications` (in `src/features/notifications`): everything, by Today, This week and Earlier.
+Each one is a sentence about the family and leads to the memory, the profile or the letter it is about. The sample is in
+`src/data/mock-notifications.ts`, with every kind, including a report about your account in Reveal After Passing, which
+asks "I'm still here". What is read is kept in the browser tab; `/notifications?empty=1` shows the empty page.
+
+The admin area (`/admin`, in `src/app/admin` and `src/features/admin`) is for the Family Tree team, with its own
+layout: the family app's side bar, which folds to icons the same way. Log in with the admin demo account in
+`src/config/demo-account.ts` (or "Admin demo" on `/login`). It has the Dashboard (four key numbers, memories added
+each month, members over the year, who can see the memories, storage by family, and what needs attention), Users
+(search, status and family filters, sortable columns; edit, password reset, make Founder, take out of the family,
+suspend and delete, from the person's page or the three dots on their row; a person's page also counts their
+comments, hearts and storage, and shows who can see their memories, their trusted contacts, requests about them,
+their account and what the team did with them), Families (search and status
+filters; edit name and cover, change Founder, lock and delete, from the family's page or its row; each
+person in it has the same three dots), Requests (Reveal After Passing and
+reports, each with its own page where it is answered; support questions come by email), Activity (everything the team did, filtered by what and who), Settings
+(waiting days, storage, the same for every family, longest video, and the team) and My profile (photo, name, email and password,
+from the face at the bottom of the side bar). A click anywhere on a row opens its page, and a family has one
+Founder at a time. Users, Families and Activity show 10 at a time, with pages below once there are more. The charts are in
+`src/features/admin/charts.tsx`. A Reveal After Passing request can be confirmed only after the waiting days (14 to
+start with), and only through a second step. The admin area counts memories
+but never shows what private ones hold. The sample is in `src/data/mock-admin.ts`; decisions are kept in the browser
+tab. Clara's request follows her "I'm still here" in Notifications.
 
 No back end yet: `src/features/account/account-service.ts` only waits a moment. An email starting with `error@`
 always fails, to show the error state, and logging in with an email starting with `wrong@` shows the message for a
@@ -54,6 +101,14 @@ onboarding to leave out the step for making a family.
 Onboarding asks each step on one screen, beside the card it makes (`together.tsx`).
 Onboarding (`src/features/onboarding`) keeps everything in the open tab: chosen photos stay on the device and are
 gone after a reload. At the end, inviting an email that starts with `error@` fails, to show the error state.
+
+When something goes wrong, the pages say so warmly (`src/components/site`): an address that doesn't exist shows
+"We couldn't find this page" (try `/nowhere`, or `/memories/does-not-exist` inside the app), a memory that isn't
+shared with you shows "This isn't shared with you" (`/memories/thomas-notes`), and an error shows "Something went
+wrong" with Try again. Members, the Family tree and Letters for you show their empty page with `?empty=1`, like Home,
+the Timeline and Notifications; a memory with no comments, such as `/memories/first-snow`, invites the first one.
+While the device is offline a line at the top says so. A profile photo or family cover with "fail" in its file name
+fails to upload the first time, with Try again. While a page is on its way, it shows its own shape in soft blocks.
 
 The approved design (landing, dashboard, timeline, tree) is plain HTML in `public/concepts-g`.
 

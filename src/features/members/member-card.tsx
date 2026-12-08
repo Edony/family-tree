@@ -1,0 +1,195 @@
+"use client";
+
+import { Ellipsis, Flower2, UserRound, UserRoundCheck, UserRoundMinus } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { Badge, Button, Modal, menuPanel, menuRow, useToast } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { yearOf } from "@/lib/dates";
+import { aMoment, type Relative } from "./members-data";
+import { removePerson } from "./members-store";
+
+const statusLook = {
+  member: { Icon: UserRoundCheck, words: "Member", tone: "sage" },
+  profile: { Icon: UserRound, words: "Profile", tone: "neutral" },
+  remembered: { Icon: Flower2, words: "In loving memory", tone: "gold" },
+} as const;
+
+/** Always a word with an icon, never only a colour. */
+export function StatusBadge({ status }: { status: Relative["status"] }) {
+  const { Icon, words, tone } = statusLook[status];
+  return (
+    <Badge tone={tone} icon={<Icon aria-hidden="true" strokeWidth={1.75} />}>
+      {words}
+    </Badge>
+  );
+}
+
+/** "1946 – 2026", or as much of it as the family knows. */
+function lifeYears(person: Relative): string {
+  const born = person.birthDate ? String(yearOf(person.birthDate)) : "";
+  const died = person.deathDate ? String(yearOf(person.deathDate)) : "";
+  return born || died ? `${born || "?"} – ${died || "?"}` : "";
+}
+
+/** The portrait, arched as the concept frames a person who is the subject. Initials when there is no photo. */
+function Portrait({ person }: { person: Relative }) {
+  const remembered = person.status === "remembered";
+  return (
+    <span
+      className={cn(
+        "relative grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded-arch bg-sage-light shadow-soft ring-1 ring-gold/30",
+        "sm:h-40 sm:w-32",
+        remembered && "ring-2 ring-gold/60",
+      )}
+    >
+      {person.photo ? (
+        <Image
+          src={person.photo}
+          alt=""
+          fill
+          sizes="(min-width: 640px) 256px, 160px"
+          unoptimized={!person.photo.startsWith("/")}
+          className={cn(
+            "object-cover object-[50%_25%] transition duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+            remembered && "sepia-30",
+          )}
+        />
+      ) : (
+        <span aria-hidden="true" className="font-display text-2xl text-forest sm:text-4xl">
+          {person.firstName[0]}
+          {person.lastName[0]}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** One face on the family's wall: who they are to you, and whether they are a member, a profile or remembered. */
+export function MemberCard({ person, founderView }: { person: Relative; founderView: boolean }) {
+  const name = `${person.firstName} ${person.lastName}`;
+  const years = person.status === "remembered" ? lifeYears(person) : "";
+  const inside = (
+    <>
+      <Portrait person={person} />
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-2.5 sm:mt-4 sm:items-center sm:self-stretch">
+        <span className="grid gap-0.5">
+          <span className="font-display text-[1.375rem] leading-snug text-ink group-hover:text-forest">
+            {name}
+            {person.you && <span className="sr-only"> (you)</span>}
+          </span>
+          <span className="text-ink-soft">
+            {person.relationship}
+            {person.founder && " · Family founder"}
+          </span>
+          {years && <span className="text-walnut lining-nums">{years}</span>}
+        </span>
+        <span className="sm:mt-auto sm:pt-1.5">
+          <StatusBadge status={person.status} />
+        </span>
+      </span>
+    </>
+  );
+  // A row on a phone, the portrait beside the name; a portrait above the name from a tablet up.
+  const card =
+    "flex h-full items-center gap-4 py-4 pr-14 pl-4 text-left sm:flex-col sm:gap-0 sm:px-4 sm:pt-6 sm:pb-5 sm:text-center";
+  return (
+    <li className="group relative rounded-xl bg-paper shadow-[0_1px_2px_rgb(28_36_32/0.06),0_12px_28px_-20px_rgb(28_36_32/0.45)] ring-1 ring-line transition duration-300 has-[[aria-expanded=true]]:z-30 has-[a:hover]:-translate-y-0.5 has-[a:hover]:shadow-over motion-reduce:transition-none motion-reduce:has-[a:hover]:translate-y-0">
+      <Link href={`/members/${person.id}?from=members`} className={cn(card, "rounded-xl")}>
+        {inside}
+      </Link>
+      {founderView && !person.you && <Remove person={person} name={name} />}
+    </li>
+  );
+}
+
+/** The Founder's way to take someone off the family, behind "…" on their card. */
+function Remove({ person, name }: { person: Relative; name: string }) {
+  const [open, setOpen] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  async function remove() {
+    setBusy(true);
+    await aMoment();
+    removePerson(person.id);
+    setBusy(false);
+    setAsking(false);
+    toast({ tone: "success", message: `${person.firstName} was removed from the family.` });
+  }
+
+  const what =
+    person.status === "member"
+      ? `${person.firstName} will no longer be able to open the family’s space. The memories they added stay with the family.`
+      : person.status === "remembered"
+        ? `${person.firstName}’s place on the family tree and their remembrance profile will be taken away. The memories about them stay.`
+        : `${person.firstName}’s profile and their place on the family tree will be taken away. The memories about them stay.`;
+
+  return (
+    <div ref={root} className="absolute top-3 right-3">
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((now) => !now)}
+        className="grid size-12 cursor-pointer place-items-center rounded-full text-walnut transition-colors hover:bg-linen hover:text-forest aria-expanded:bg-linen"
+      >
+        <Ellipsis aria-hidden="true" className="size-6" />
+        <span className="sr-only">Options for {name}</span>
+      </button>
+      {open && (
+        <div className={cn(menuPanel, "top-full right-0 w-64")}>
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setAsking(true);
+            }}
+            className={cn(menuRow, "text-danger [&_svg]:size-5")}
+          >
+            <UserRoundMinus aria-hidden="true" />
+            Remove from the family
+          </button>
+        </div>
+      )}
+      <Modal
+        open={asking}
+        onClose={() => !busy && setAsking(false)}
+        title={`Remove ${name}?`}
+        description={what}
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setAsking(false)} disabled={busy}>
+              Keep {person.firstName}
+            </Button>
+            <Button variant="danger" onClick={remove} loading={busy}>
+              Remove
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}

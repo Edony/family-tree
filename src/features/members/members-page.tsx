@@ -1,0 +1,163 @@
+"use client";
+
+import { Mail, UserRoundPlus } from "lucide-react";
+import { useState } from "react";
+import { Button, smallPill, Tabs, useToast } from "@/components/ui";
+import { currentPersonId } from "@/data/mock-family";
+import type { Invitation } from "@/data/mock-members";
+import { cn } from "@/lib/cn";
+import { useShowEmpty } from "@/features/app-shell/show-empty";
+import { formatShortDate } from "@/lib/dates";
+import { AddProfileDialog, type ProfileStart } from "./add-profile-dialog";
+import { InviteDialog } from "./invite-dialog";
+import { MemberCard } from "./member-card";
+import { aMoment, canInvite, isFounder, relationshipLabel, relativesOf, todayHere } from "./members-data";
+import { cancelInvite, resendInvite, useFamilyLook, useInvitations, useMembersStore } from "./members-store";
+
+type Open = "invite" | "profile" | null;
+
+/**
+ * Everyone in the family, as portraits on a wall, and in a tab beside them the invitations still waiting for an answer.
+ * Every member can add a profile; inviting can be kept to the Founder, who alone removes people and changes the family.
+ */
+export function MembersPage() {
+  const { added, removed, edits } = useMembersStore();
+  const empty = useShowEmpty();
+  const waiting = useInvitations();
+  const invites = empty ? [] : waiting;
+  const { name: familyName } = useFamilyLook();
+  const [open, setOpen] = useState<Open>(null);
+  const [profileStart, setProfileStart] = useState<ProfileStart>();
+  // A fresh Add profile form each time it opens, started from the Invite form when it comes from there.
+  const [round, setRound] = useState(0);
+  // A dialog that closes as another opens in its place leaves the new one open.
+  const shut = (which: Open) => setOpen((now) => (now === which ? null : now));
+  const everyone = relativesOf(added, removed, edits);
+  const relatives = empty ? everyone.filter((person) => person.id === currentPersonId) : everyone;
+  const founder = isFounder(currentPersonId);
+  const alone = relatives.length === 1;
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-5 pt-8 pb-16 sm:px-8 lg:px-14 lg:pt-14">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+        <h1 className="font-display text-4xl leading-tight font-light text-forest sm:text-[2.75rem]">Family members</h1>
+        <div className="grid w-full grid-cols-2 gap-2.5 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
+          <Button
+            variant="outline"
+            icon={<UserRoundPlus aria-hidden="true" />}
+            onClick={() => {
+              setProfileStart(undefined);
+              setRound((now) => now + 1);
+              setOpen("profile");
+            }}
+            className={cn("max-sm:px-4", !canInvite(currentPersonId) && "col-span-2")}
+          >
+            Add profile
+          </Button>
+          {canInvite(currentPersonId) && (
+            <Button icon={<Mail aria-hidden="true" />} onClick={() => setOpen("invite")} className="max-sm:px-4">
+              Invite
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <Tabs
+        label="Who to show"
+        className="mt-8"
+        tabs={[
+          {
+            id: "family",
+            label: "Family",
+            content: (
+              <>
+                {alone && (
+                  <div className="mb-6 grid justify-items-center gap-2 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center">
+                    <p className="font-display text-2xl text-pretty text-ink">{familyName} begins with you</p>
+                    <p className="max-w-[30em] text-lg text-pretty text-ink-soft">
+                      Invite the people you share your memories with, or add a profile for someone who isn’t here to
+                      join.
+                    </p>
+                  </div>
+                )}
+                <ul className="grid gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+                  {relatives.map((person) => (
+                    <MemberCard key={person.id} person={person} founderView={founder} />
+                  ))}
+                </ul>
+              </>
+            ),
+          },
+          {
+            id: "invited",
+            label: "Invited",
+            content:
+              invites.length > 0 ? (
+                <ul className="divide-y divide-line rounded-xl bg-paper px-4 ring-1 ring-line sm:px-5">
+                  {invites.map((invite) => (
+                    <WaitingRow key={invite.id} invite={invite} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center text-lg text-pretty text-ink-soft">
+                  No one is waiting to join. When you invite someone, you’ll see them here until they say yes.
+                </p>
+              ),
+          },
+        ]}
+      />
+
+      <InviteDialog
+        open={open === "invite"}
+        onClose={() => shut("invite")}
+        onProfileInstead={(start) => {
+          setProfileStart(start);
+          setRound((now) => now + 1);
+          setOpen("profile");
+        }}
+      />
+      <AddProfileDialog key={round} open={open === "profile"} start={profileStart} onClose={() => shut("profile")} />
+    </div>
+  );
+}
+
+/** An invitation sent and not yet answered, with a way to send it again or take it back. */
+function WaitingRow({ invite }: { invite: Invitation }) {
+  const [sending, setSending] = useState(false);
+  const toast = useToast();
+  const first = invite.name.split(" ")[0];
+
+  async function resend() {
+    setSending(true);
+    await aMoment();
+    resendInvite(invite.id, todayHere());
+    setSending(false);
+    toast({ tone: "success", message: `The invitation was sent to ${first} again.` });
+  }
+
+  function cancel() {
+    const undo = cancelInvite(invite.id);
+    toast({ tone: "info", message: `${first}’s invitation was cancelled.`, action: { label: "Undo", onClick: undo } });
+  }
+
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+      {/* One line on a computer; on a phone the buttons go under the name. */}
+      <p className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 max-sm:basis-full">
+        <span className="font-display text-lg text-ink">{invite.name}</span>
+        <span className="text-sm text-ink-soft">
+          {relationshipLabel(invite.relationship)} · sent{" "}
+          <span className="lining-nums">{formatShortDate(invite.sentOn)}</span>
+        </span>
+      </p>
+      <button type="button" onClick={resend} disabled={sending} className={smallPill}>
+        {sending ? "Sending…" : "Resend"}
+        <span className="sr-only"> the invitation to {invite.name}</span>
+      </button>
+      <button type="button" onClick={cancel} className={smallPill}>
+        Cancel
+        <span className="sr-only"> the invitation to {invite.name}</span>
+      </button>
+    </li>
+  );
+}

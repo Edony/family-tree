@@ -139,11 +139,11 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
 
       <form ref={form} noValidate onSubmit={onSubmit} className="mt-3 grid gap-2 sm:mt-6 sm:gap-4 short:sm:mt-3 short:sm:gap-2">
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
-          <TextInput label="First name" autoComplete="given-name" maxLength={60} {...text("firstName")} />
-          <TextInput label="Last name" autoComplete="family-name" maxLength={60} {...text("lastName")} />
+          <TextInput label="First name" placeholder="e.g. Clara" autoComplete="given-name" maxLength={60} {...text("firstName")} />
+          <TextInput label="Last name" placeholder="e.g. Bennett" autoComplete="family-name" maxLength={60} {...text("lastName")} />
         </div>
         <TextInput
-          label="Email"
+          label="Email" placeholder="name@example.com"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -153,7 +153,7 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
           {...text("email")}
         />
         <PasswordInput
-          label="Password"
+          label="Password" placeholder="At least 8 characters"
           autoComplete="new-password"
           maxLength={128}
           feedback={<PasswordStrength password={details.password} />}

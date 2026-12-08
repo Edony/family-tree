@@ -1,24 +1,17 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Avatar } from "@/components/ui";
 import { fullName } from "@/data/mock-family";
 import { cn } from "@/lib/cn";
+import { BackLink } from "@/features/app-shell/back-link";
 import { LETTERS, openHref, useLetters } from "./letters";
 
 /** Back to all the letters, above a letter that was left for this member. */
 export function BackToLetters() {
-  return (
-    <Link
-      href={LETTERS}
-      className="-ml-2 inline-flex min-h-tap items-center gap-2 justify-self-start rounded-full px-2 text-lg text-ink-soft transition-colors hover:text-forest"
-    >
-      <ArrowLeft aria-hidden="true" className="size-5" />
-      Letters for you
-    </Link>
-  );
+  return <BackLink href={LETTERS}>Letters for you</BackLink>;
 }
 
 function Next({ id }: { id: string }) {

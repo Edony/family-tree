@@ -44,11 +44,21 @@ export const comingForYou: Kept | null = {
   note: "For Christmas morning",
 };
 
+/** A photograph Daniel kept for Clara, which opened this week. */
+export const photoForYou: Kept | null = {
+  id: "lucy-first-morning",
+  from: "daniel",
+  opensOn: "2026-12-07",
+  note: "For an ordinary day",
+};
+
 /**
  * Every letter left for Clara, opened or not: the Letters page lists them. Each one shows its opening screen
  * the first time only, and none opens before its day.
  */
-export const givenToYou: Kept[] = [waitingForYou, leftForYou, comingForYou].filter((kept) => kept !== null);
+export const givenToYou: Kept[] = [waitingForYou, photoForYou, leftForYou, comingForYou].filter(
+  (kept) => kept !== null,
+);
 
 /** One a day, in turn: about homes, meeting, children growing up and the grandparents' stories. */
 export const prompts = [

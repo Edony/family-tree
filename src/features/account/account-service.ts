@@ -2,14 +2,15 @@
  * Stands in for the back end. Nothing is sent, stored or emailed: each call only waits a moment.
  * Replace the bodies when the real service exists; the pages do not need to change.
  *
- * The demo account in src/config/demo-account.ts logs in with its own password only.
+ * The demo accounts in src/config/demo-account.ts log in with their own password only. The admin one is told apart,
+ * so it can be taken to the admin area.
  *
  * To show how mistakes look: an email starting with "error@" always fails as if the service were away,
  * and logging in with an email starting with "wrong@" fails as if the password did not match.
  * A reset link opens the form with any token, such as /reset-password?token=demo. With no token, or the token
  * "expired", the link has run out; with the token "error", saving fails as if the service were away.
  */
-import { demoAccount } from "@/config/demo-account";
+import { adminAccount, demoAccount } from "@/config/demo-account";
 
 export interface NewAccount {
   firstName: string;
@@ -32,12 +33,19 @@ export async function createAccount(account: NewAccount): Promise<void> {
 /** The email and password do not belong together. Said kindly to the person, never which one was wrong. */
 export class WrongDetails extends Error {}
 
-export async function logIn({ email, password }: { email: string; password: string }): Promise<void> {
+export async function logIn({ email, password }: { email: string; password: string }): Promise<{ admin: boolean }> {
   await pretend(email);
-  const demo = email.toLowerCase() === demoAccount.email;
-  if (email.toLowerCase().startsWith("wrong@") || (demo && password !== demoAccount.password)) {
+  const typed = email.toLowerCase();
+  const demo = typed === demoAccount.email;
+  const admin = typed === adminAccount.email;
+  if (
+    typed.startsWith("wrong@") ||
+    (demo && password !== demoAccount.password) ||
+    (admin && password !== adminAccount.password)
+  ) {
     throw new WrongDetails("The email and password do not match.");
   }
+  return { admin };
 }
 
 export async function resendVerification(email: string): Promise<void> {

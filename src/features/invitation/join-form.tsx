@@ -112,13 +112,13 @@ export function JoinForm({ invitation, announce }: { invitation: Invitation; ann
 
       <form ref={form} noValidate onSubmit={onSubmit} className="mt-6 grid gap-5 lg:mt-5 lg:gap-4">
         <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
-          <TextInput label="First name" autoComplete="given-name" maxLength={60} {...text("firstName")} />
-          <TextInput label="Last name" autoComplete="family-name" maxLength={60} {...text("lastName")} />
+          <TextInput label="First name" placeholder="e.g. Clara" autoComplete="given-name" maxLength={60} {...text("firstName")} />
+          <TextInput label="Last name" placeholder="e.g. Bennett" autoComplete="family-name" maxLength={60} {...text("lastName")} />
         </div>
         {/* Lets a password manager save the new password under the right email. */}
         <input type="email" name="username" autoComplete="username" value={you.email} readOnly hidden />
         <PasswordInput
-          label="Choose a password"
+          label="Choose a password" placeholder="At least 8 characters"
           autoComplete="new-password"
           maxLength={128}
           corner={error("password") ? undefined : <PasswordStrength password={details.password} />}

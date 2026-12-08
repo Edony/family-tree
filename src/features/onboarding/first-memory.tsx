@@ -213,6 +213,7 @@ function InviteOne({ memory, familyName }: { memory: Memory; familyName: string 
             <TextInput
               ref={field}
               label="Their email"
+              placeholder="name@example.com"
               name="relativeEmail"
               type="email"
               inputMode="email"

@@ -11,12 +11,23 @@ export interface Person {
   /** 1 is the oldest generation */
   generation: number;
   photo: string;
+  /** One line under the name */
   about: string;
+  /** A few lines about their life, told by them or by the family */
+  story?: string;
+  hobbies?: string[];
+  /** Only to name them right: "his daughter", "her husband" */
+  gender?: "female" | "male";
 }
+
+/** What someone is to the member who brings them into the family, as the Invite and Add profile forms ask it. */
+export type Relationship =
+  "parent" | "child" | "partner" | "sibling" | "grandparent" | "grandchild" | "aunt-uncle" | "niece-nephew" | "cousin";
 
 /** A couple and the children they have together. */
 export interface Union {
-  partners: [string, string];
+  /** One partner when the other is not on the tree */
+  partners: [string] | [string, string];
   /** YYYY-MM-DD */
   marriedOn?: string;
   children: string[];

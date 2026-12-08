@@ -13,6 +13,7 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 import { Shell, border, control, described, shape, type FieldProps } from "./field";
+import { menuArrow, menuPanel, menuRow } from "./menu";
 
 /*
  * The dropdown and the date are drawn by the site, not by the browser, so they look and read the same on every
@@ -21,9 +22,8 @@ import { Shell, border, control, described, shape, type FieldProps } from "./fie
 
 type PickerField = Omit<FieldProps, "compact"> & { className?: string };
 
-const panelClass =
-  "absolute top-full left-0 z-30 mt-2 rounded-lg bg-paper p-2 shadow-over ring-1 ring-line " +
-  "data-up:top-auto data-up:bottom-full data-up:mt-0 data-up:mb-2 data-right:right-0 data-right:left-auto";
+/** Placed by usePanel, above everything, so no dialog or scrolling box around the field can cut it off. */
+const panelClass = cn(menuPanel, "max-h-none overflow-visible");
 
 function triggerClass(open: boolean, error?: string) {
   return cn(
@@ -35,8 +35,12 @@ function triggerClass(open: boolean, error?: string) {
   );
 }
 
-/** Opens and closes the panel, and puts it below the field, or above it when there is no room below. */
-function usePanel() {
+/**
+ * Opens and closes the panel, and puts it below the field, or above it when there is no room below.
+ * The panel is shown on the browser's top layer, so a dialog or a scrolling box around the field can't cut it off;
+ * it follows the field while the page scrolls. `matchWidth` makes it as wide as the field, as a list is.
+ */
+function usePanel(matchWidth = false) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -44,22 +48,40 @@ function usePanel() {
 
   useLayoutEffect(() => {
     const box = panel.current;
-    const field = trigger.current?.getBoundingClientRect();
-    if (!open || !box || !field) return;
-    const { height, width } = box.getBoundingClientRect();
-    // Buttons fixed to the bottom of a phone's screen cover the page under them.
-    const bar = [...document.querySelectorAll<HTMLElement>("[data-bottom-bar]")].find(
-      (element) => getComputedStyle(element).position === "fixed",
-    );
-    const floor = bar ? bar.getBoundingClientRect().top : window.innerHeight;
-    const roomBelow = floor - field.bottom - 16;
-    const up = height > roomBelow && field.top - height - 16 > 0;
-    const right = field.left + width > document.documentElement.clientWidth - 8;
-    box.toggleAttribute("data-up", up);
-    box.toggleAttribute("data-right", right);
-    // No room either way: the page moves up so the whole panel can be seen.
-    if (!up && height > roomBelow) window.scrollBy({ top: height - roomBelow });
-  }, [open]);
+    if (!open || !box) return;
+    if (!box.matches(":popover-open")) box.showPopover();
+    let first = true;
+
+    function place() {
+      const field = trigger.current?.getBoundingClientRect();
+      if (!box || !field) return;
+      Object.assign(box.style, { position: "fixed", inset: "auto", margin: "0" });
+      if (matchWidth) box.style.width = `${field.width}px`;
+      const { height, width } = box.getBoundingClientRect();
+      // Buttons fixed to the bottom of a phone's screen cover the page under them.
+      const bar = [...document.querySelectorAll<HTMLElement>("[data-bottom-bar]")].find(
+        (element) => getComputedStyle(element).position === "fixed",
+      );
+      const inDialog = trigger.current?.closest("dialog") !== null;
+      const floor = bar && !inDialog ? bar.getBoundingClientRect().top : window.innerHeight;
+      const roomBelow = floor - field.bottom - 16;
+      const up = height > roomBelow && field.top - height - 16 > 0;
+      const right = field.left + width > document.documentElement.clientWidth - 8;
+      box.style.top = `${up ? field.top - height - 8 : field.bottom + 8}px`;
+      box.style.left = `${Math.max(8, right ? field.right - width : field.left)}px`;
+      // No room either way on a page: it moves up so the whole panel can be seen.
+      if (first && !up && height > roomBelow && !inDialog) window.scrollBy({ top: height - roomBelow });
+      first = false;
+    }
+
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [open, matchWidth]);
 
   useEffect(() => {
     if (!open) return;
@@ -187,7 +209,7 @@ function Dropdown({
   disabled,
   className,
 }: DropdownProps) {
-  const { open, setOpen, close, onBlur, root, trigger, panel } = usePanel();
+  const { open, setOpen, close, onBlur, root, trigger, panel } = usePanel(true);
   const [active, setActive] = useState(0);
   const list = useRef<HTMLUListElement>(null);
   const chosen = options.find((option) => option.value === current);
@@ -266,13 +288,10 @@ function Dropdown({
         <span id={`${id}-value`} className={cn("truncate", !chosen && "text-ink-faint")}>
           {chosen?.label ?? placeholder}
         </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={cn("size-6 shrink-0 text-walnut transition-transform", open && "rotate-180")}
-        />
+        <ChevronDown aria-hidden="true" className={cn(menuArrow, open && "rotate-180")} />
       </button>
       {open && (
-        <div ref={panel} className={cn(panelClass, "w-full min-w-56")}>
+        <div ref={panel} popover="manual" className={cn(panelClass, "min-w-56")}>
           <ul
             ref={list}
             id={`${id}-list`}
@@ -293,14 +312,10 @@ function Dropdown({
                   aria-selected={selected}
                   onMouseMove={() => setActive(i)}
                   onClick={() => choose(i)}
-                  className={cn(
-                    "flex min-h-tap cursor-pointer items-center justify-between gap-3 rounded-md px-3 py-2",
-                    i === active && "bg-linen",
-                    selected && "font-medium text-forest",
-                  )}
+                  className={cn(menuRow, "justify-between py-2", i === active && "bg-linen")}
                 >
                   {option.label}
-                  {selected && <Check aria-hidden="true" strokeWidth={2.5} className="size-5 shrink-0" />}
+                  {selected && <Check aria-hidden="true" strokeWidth={2.5} className="size-5 shrink-0 text-forest" />}
                 </li>
               );
             })}
@@ -500,12 +515,13 @@ export function DateInput({
           <span id={`${id}-value`} className={cn("truncate lining-nums", !current && "text-ink-faint")}>
             {formatDay(current) || placeholder}
           </span>
-          <CalendarDays aria-hidden="true" className="size-6 shrink-0 text-walnut" />
+          <CalendarDays aria-hidden="true" className={menuArrow} />
         </button>
         <Hidden name={name} value={current} ref={hidden} />
         {open && (
           <div
             ref={panel}
+            popover="manual"
             role="dialog"
             aria-labelledby={`${id}-label`}
             className={cn(panelClass, "w-[20.25rem] max-w-[calc(100vw-2.5rem)]")}

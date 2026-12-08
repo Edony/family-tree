@@ -25,7 +25,9 @@ export default function AboutPage() {
           <h1 className="-ml-1 font-light tracking-tight text-forest text-[clamp(4.25rem,10.5vw,10.25rem)] leading-[0.82]">
             About us
           </h1>
-          <p className="max-w-[13em] font-display text-xl text-ink-soft">We help families keep what they would hate to lose.</p>
+          <p className="max-w-[13em] font-display text-xl text-ink-soft">
+            We help families keep what they would hate to lose.
+          </p>
         </div>
         <Image
           src="/photos/photos-chest.jpg"
@@ -40,16 +42,16 @@ export default function AboutPage() {
         <article className="relative mx-auto -mt-[clamp(3rem,5.6vw,5.25rem)] grid w-[min(47.5rem,100%-2.5rem)] gap-[1.4rem] bg-paper px-[clamp(1.6rem,5.6vw,5.5rem)] py-[clamp(2.25rem,5vw,4.75rem)] font-display text-[clamp(1.375rem,1.75vw,1.5625rem)] leading-normal text-ink shadow-lifted">
           <h2 className="text-3xl text-forest">It started with a box of photographs.</h2>
           <p>
-            It sat on top of a wardrobe for thirty years. Weddings, babies, a man in uniform, a picnic by a lake. On the back,
-            almost nothing was written.
+            It sat on top of a wardrobe for thirty years. Weddings, babies, a man in uniform, a picnic by a lake. On the
+            back, almost nothing was written.
           </p>
           <p>
-            We took it to the one person who still knew the faces. She talked for a whole afternoon. By the evening, strangers
-            had become our family.
+            We took it to the one person who still knew the faces. She talked for a whole afternoon. By the evening,
+            strangers had become our family.
           </p>
           <p>
-            We kept thinking about all the other boxes, and everyone who could still explain them. So we made a place to keep
-            the pictures and the stories together.
+            We kept thinking about all the other boxes, and everyone who could still explain them. So we made a place to
+            keep the pictures and the stories together.
           </p>
           <p className="mt-2 font-hand text-2xl text-walnut">All of us at {platform.name}</p>
         </article>

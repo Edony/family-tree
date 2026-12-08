@@ -77,7 +77,12 @@ export function MobileMenu({ pages, current, dark }: MobileMenuProps) {
               </li>
             ))}
           </ul>
-          <ButtonLink variant={dark ? "gold" : "primary"} href="/signup" onClick={close} className="mt-6 w-full sm:hidden">
+          <ButtonLink
+            variant={dark ? "gold" : "primary"}
+            href="/signup"
+            onClick={close}
+            className="mt-6 w-full sm:hidden"
+          >
             Start your family space
           </ButtonLink>
         </nav>

@@ -6,6 +6,8 @@ import { cn } from "@/lib/cn";
 interface Tab {
   id: string;
   label: string;
+  /** How many wait in it, shown beside the label; nothing when none */
+  count?: number;
   content: ReactNode;
 }
 
@@ -72,6 +74,16 @@ export function Tabs({ label, tabs, initial, className }: TabsProps) {
               )}
             >
               {tab.label}
+              {!!tab.count && (
+                <span
+                  className={cn(
+                    "ml-2 inline-grid min-w-6 place-items-center rounded-full px-1.5 text-sm leading-6 font-semibold lining-nums",
+                    selected ? "bg-gold text-forest-deep" : "bg-linen text-ink-soft",
+                  )}
+                >
+                  {tab.count}
+                </span>
+              )}
             </button>
           );
         })}

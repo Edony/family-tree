@@ -1,0 +1,85 @@
+/**
+ * What the family did that concerns Clara, while there is no back end. All of it is invented. Each one says how
+ * many minutes ago it happened, so the sample always reads as recent: today, this week and earlier.
+ */
+
+export type NoticeKind =
+  /** Someone Clara invited joined the family */
+  | "joined"
+  /** A new memory Clara can see */
+  | "memory"
+  /** Someone wrote under one of Clara's memories */
+  | "comment"
+  /** One or more people left a heart on one of Clara's memories */
+  | "hearts"
+  /** A memory kept for Clara opened on its day */
+  | "opened"
+  /** A memory left for Clara after its author's passing */
+  | "left"
+  /** Someone chose Clara as one of their trusted contacts */
+  | "trusted"
+  /** Someone reported that Clara has passed away, in Reveal After Passing */
+  | "report";
+
+export interface Notice {
+  id: string;
+  kind: NoticeKind;
+  /** Minutes ago */
+  ago: number;
+  /** Ids of the people it is about, the first one shown */
+  from: string[];
+  /** Id of the memory it is about */
+  memory?: string;
+  /** For a comment: what they wrote */
+  quote?: string;
+  /** Already read in the sample */
+  read?: boolean;
+}
+
+const HOUR = 60;
+const DAY = 24 * HOUR;
+
+export const notices: Notice[] = [
+  { id: "n-report", kind: "report", ago: 40, from: [] },
+  { id: "n-moon", kind: "memory", ago: 2 * HOUR, from: ["thomas"], memory: "moon-landing" },
+  { id: "n-hearts-lucy", kind: "hearts", ago: 5 * HOUR, from: ["daniel", "hannah"], memory: "lucy-born" },
+  {
+    id: "n-star",
+    kind: "comment",
+    ago: DAY + 3 * HOUR,
+    from: ["eleanor"],
+    memory: "nativity",
+    quote: "She practised that one line all week in my kitchen.",
+  },
+  {
+    id: "n-first-morning",
+    kind: "opened",
+    ago: DAY + 6 * HOUR,
+    from: ["daniel"],
+    memory: "lucy-first-morning",
+    read: true,
+  },
+  { id: "n-trusted", kind: "trusted", ago: 3 * DAY, from: ["thomas"], read: true },
+  { id: "n-eleanor-75", kind: "memory", ago: 4 * DAY, from: ["hannah"], memory: "eleanor-75", read: true },
+  { id: "n-maman", kind: "left", ago: 6 * DAY, from: ["helene"], memory: "maman-for-clara", read: true },
+  { id: "n-for-clara", kind: "opened", ago: 7 * DAY, from: ["eleanor"], memory: "for-clara", read: true },
+  {
+    id: "n-orchard",
+    kind: "comment",
+    ago: 10 * DAY,
+    from: ["daniel"],
+    memory: "orchard-wedding",
+    quote: "I still have the ribbon from your hair.",
+    read: true,
+  },
+  {
+    id: "n-hearts-lyon",
+    kind: "hearts",
+    ago: 12 * DAY,
+    from: ["thomas", "eleanor", "hannah"],
+    memory: "lyon-arrive",
+    read: true,
+  },
+  { id: "n-cardigan", kind: "memory", ago: 15 * DAY, from: ["eleanor"], memory: "good-cardigan", read: true },
+  { id: "n-hannah", kind: "joined", ago: 20 * DAY, from: ["hannah"], read: true },
+];

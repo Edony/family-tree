@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronsLeft, Mail, Plus } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, Mail, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,7 +10,9 @@ import { platform } from "@/config/platform";
 import { cn } from "@/lib/cn";
 import { LETTERS } from "@/features/letters/letters";
 import { WaitingCount } from "@/features/letters/waiting-count";
-import { ADD_MEMORY, HOME, NOTIFICATIONS, isHere, places, session } from "./places";
+import { NotificationBell } from "@/features/notifications/notification-bell";
+import { ADD_MEMORY, HOME, NOTIFICATIONS, isHere, places } from "./places";
+import { useFamilyLook } from "@/features/members/members-store";
 import { ProfileMenu } from "./profile-menu";
 import { sideTip, tip, toggleSidebar } from "./sidebar-fold";
 
@@ -22,7 +24,7 @@ import { sideTip, tip, toggleSidebar } from "./sidebar-fold";
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <div className="min-h-dvh bg-ivory text-ink lg:pl-72 lg:motion-safe:transition-[padding] lg:folded:pl-20">
+    <div data-app-shell className="min-h-dvh bg-ivory text-ink lg:pl-72 lg:motion-safe:transition-[padding] lg:folded:pl-20">
       <a
         href="#content"
         className="sr-only z-50 rounded-full bg-forest px-5 py-3 text-on-forest focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -40,10 +42,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 function FamilyName({ dark }: { dark?: boolean }) {
+  const look = useFamilyLook();
   return (
     <span className="flex min-w-0 items-center gap-3 folded:justify-center">
       <span className="relative size-10 shrink-0 overflow-hidden rounded-md ring-1 ring-gold/50">
-        <Image src={session.cover} alt="" fill sizes="80px" className="object-cover" />
+        <Image
+          src={look.cover}
+          alt=""
+          fill
+          sizes="80px"
+          unoptimized={!look.cover.startsWith("/")}
+          className="object-cover"
+        />
       </span>
       <span
         className={cn(
@@ -51,28 +61,11 @@ function FamilyName({ dark }: { dark?: boolean }) {
           dark ? "text-on-forest" : "text-forest",
         )}
       >
-        {session.family}
+        {look.name}
       </span>
     </span>
   );
 }
-
-function Count({ className }: { className?: string }) {
-  if (!session.unread) return null;
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "grid min-w-6 place-items-center rounded-full bg-gold px-1.5 text-sm leading-6 font-semibold text-forest-deep lining-nums",
-        className,
-      )}
-    >
-      {session.unread}
-    </span>
-  );
-}
-
-const unreadWords = session.unread ? `, ${session.unread} unread` : "";
 
 function SideBar({ pathname }: { pathname: string }) {
   const link =
@@ -83,11 +76,24 @@ function SideBar({ pathname }: { pathname: string }) {
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-20 flex w-72 flex-col overflow-y-auto bg-forest px-5 pt-7 pb-5 text-on-forest-soft max-lg:hidden motion-safe:transition-[width] folded:w-20 folded:overflow-visible folded:px-4">
-        <Link href={HOME} className="self-start rounded-md px-1 folded:self-center folded:px-0">
-          <Wordmark tone="dark" className="folded:hidden" />
-          <RingMark className="hidden size-10 text-on-forest folded:block" />
-          <span className="sr-only">{platform.name}: Home</span>
-        </Link>
+        {/* The name, and beside it a small button that makes the bar narrow; when narrow, it sits under the mark. */}
+        <div className="flex items-center justify-between gap-2 folded:flex-col folded:gap-3">
+          <Link href={HOME} className="rounded-md px-1 folded:px-0">
+            <Wordmark tone="dark" className="folded:hidden" />
+            <RingMark className="hidden size-10 text-on-forest folded:block" />
+            <span className="sr-only">{platform.name}: Home</span>
+          </Link>
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="group relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-md text-on-forest-soft/60 transition-colors hover:bg-on-forest/8 hover:text-on-forest [&_svg]:size-4"
+          >
+            <ChevronsLeft aria-hidden="true" strokeWidth={1.75} className="folded:hidden" />
+            <ChevronsRight aria-hidden="true" strokeWidth={1.75} className="hidden folded:block" />
+            <span className="sr-only folded:hidden">Make the side bar narrow</span>
+            <span className={cn(tip, "hidden folded:block")}>Make the side bar wide</span>
+          </button>
+        </div>
         <div className="mt-7 border-y border-on-forest-soft/15 py-4">
           <FamilyName dark />
         </div>
@@ -113,58 +119,29 @@ function SideBar({ pathname }: { pathname: string }) {
         </nav>
 
         <div className="mt-auto grid gap-2 border-t border-on-forest-soft/15 pt-4">
-          <Link
-            href={NOTIFICATIONS}
-            aria-current={isHere(pathname, NOTIFICATIONS) ? "page" : undefined}
-            className={link}
-          >
-            <Bell aria-hidden="true" strokeWidth={1.75} />
-            <span className={sideTip}>
-              Notifications<span className="sr-only">{unreadWords}</span>
-            </span>
-            <Count className="ml-auto folded:absolute folded:top-0.5 folded:right-0.5 folded:ml-0" />
-          </Link>
+          <NotificationBell inSidebar className={link} here={isHere(pathname, NOTIFICATIONS)} />
           <ProfileMenu inSidebar />
         </div>
       </aside>
-
-      <button
-        type="button"
-        onClick={toggleSidebar}
-        className="group fixed top-8 left-[16.75rem] z-30 grid size-10 cursor-pointer place-items-center rounded-full bg-paper text-forest shadow-soft ring-1 ring-line transition-colors hover:bg-gold-soft max-lg:hidden motion-safe:transition-[left] folded:left-[3.75rem]"
-      >
-        <ChevronsLeft aria-hidden="true" className="size-5 folded:rotate-180" strokeWidth={2} />
-        <span className={tip}>
-          <span className="folded:hidden">Make the side bar narrow</span>
-          <span className="hidden folded:inline">Make the side bar wide</span>
-        </span>
-      </button>
     </>
   );
 }
 
 function TopBar({ pathname }: { pathname: string }) {
   const atBell = isHere(pathname, NOTIFICATIONS);
+  const { name } = useFamilyLook();
   return (
     <header className="sticky top-0 z-20 flex h-17 items-center gap-2 border-b border-line bg-ivory/95 pr-3 pl-4 backdrop-blur-sm sm:pr-5 sm:pl-6 lg:hidden">
       <Link href={HOME} className="flex min-w-0 flex-1 items-center gap-3 rounded-md py-1">
         <RingMark className="text-forest" />
         <span className="sr-only">{platform.name}: Home. </span>
         <span className="h-7 w-px shrink-0 bg-line" aria-hidden="true" />
-        <span className="truncate font-display text-xl text-forest">{session.family}</span>
+        <span className="truncate font-display text-xl text-forest">{name}</span>
       </Link>
-      <Link
-        href={NOTIFICATIONS}
-        aria-current={atBell ? "page" : undefined}
-        className={cn(
-          "relative grid size-12 shrink-0 place-items-center rounded-full text-forest hover:bg-linen",
-          atBell && "bg-sage-light",
-        )}
-      >
-        <Bell aria-hidden="true" className="size-6.5" strokeWidth={1.75} />
-        <span className="sr-only">Notifications{unreadWords}</span>
-        <Count className="absolute -top-0.5 -right-0.5 ring-2 ring-ivory" />
-      </Link>
+      <NotificationBell
+        className="relative grid size-12 shrink-0 place-items-center rounded-full text-forest hover:bg-linen aria-[current]:bg-sage-light"
+        here={atBell}
+      />
       <ProfileMenu />
     </header>
   );

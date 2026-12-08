@@ -15,7 +15,18 @@ const round =
  * All the photos of one memory, large, on the deep green of the concept's photo view.
  * Arrows, the arrow keys, a swipe on a phone or a tap on a small photo move between them; Escape closes.
  */
-export function PhotoViewer({ memory, onClose, start = 0 }: { memory: Memory; onClose: () => void; start?: number }) {
+export function PhotoViewer({
+  memory,
+  onClose,
+  start = 0,
+  onMemory = false,
+}: {
+  memory: Memory;
+  onClose: () => void;
+  start?: number;
+  /** Opened on the memory's own page, so there is no "Open the memory". */
+  onMemory?: boolean;
+}) {
   const photos = memory.photo ? [memory.photo, ...(memory.photos ?? [])] : [];
   const [at, setAt] = useState(start);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -146,12 +157,14 @@ export function PhotoViewer({ memory, onClose, start = 0 }: { memory: Memory; on
               <span className="sr-only">Next photo</span>
             </button>
           </div>
-          <Link
-            href={`/memories/${memory.id}`}
-            className="inline-flex min-h-tap items-center font-medium text-ivory underline decoration-gold underline-offset-6 hover:decoration-ivory"
-          >
-            Open the memory
-          </Link>
+          {!onMemory && (
+            <Link
+              href={`/memories/${memory.id}`}
+              className="inline-flex min-h-tap items-center font-medium text-ivory underline decoration-gold underline-offset-6 hover:decoration-ivory"
+            >
+              Open the memory
+            </Link>
+          )}
         </footer>
       </div>
     </dialog>

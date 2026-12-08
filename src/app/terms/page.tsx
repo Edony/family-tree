@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ComingPage } from "@/components/site/coming-page";
+import { LegalPage } from "@/components/site/legal-page";
+import { terms } from "@/content/legal/terms";
 
-export const metadata: Metadata = { title: "Terms" };
+export const metadata: Metadata = { title: terms.title };
 
 export default function TermsPage() {
-  return <ComingPage title="Terms" text="Our terms are being written." />;
+  return <LegalPage text={terms} />;
 }

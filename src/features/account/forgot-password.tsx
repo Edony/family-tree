@@ -100,6 +100,7 @@ function AskForLink({ start, again, onSent }: AskForLinkProps) {
         <TextInput
           ref={field}
           label="Email"
+          placeholder="name@example.com"
           name="email"
           type="email"
           inputMode="email"

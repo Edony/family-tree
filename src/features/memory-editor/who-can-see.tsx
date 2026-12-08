@@ -3,12 +3,12 @@
 import { CalendarHeart, Hourglass, Lock, ShieldCheck, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useId, type ReactNode } from "react";
-import { DateInput } from "@/components/ui";
-import { trustedContacts } from "@/data/mock-activity";
+import { DateInput, pickState } from "@/components/ui";
 import { currentPersonId, family, getPerson } from "@/data/mock-family";
 import type { Privacy } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
+import { useSettings } from "@/features/settings/settings-store";
 import { Choices, PeoplePicker } from "./details-fields";
 import type { Draft, Problems } from "./editor-state";
 
@@ -78,7 +78,7 @@ export function WhoCanSee({ draft, change, problems, today }: Props) {
                 key={key}
                 className={cn(
                   "relative flex min-h-24 cursor-pointer items-start gap-4 rounded-xl border-2 bg-paper p-4 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest sm:p-5",
-                  on ? "border-forest bg-sage-light/60" : "border-line hover:border-forest",
+                  pickState(on),
                 )}
               >
                 <input
@@ -207,7 +207,7 @@ function OnDate({ draft, change, problems, today }: Props) {
                       : { to: "chosen" as const, recipients: [person.id] }),
                   })
                 }
-                className="inline-flex min-h-tap cursor-pointer items-center rounded-full border-2 border-gold/60 bg-paper px-4 text-left text-ink transition-colors hover:border-walnut aria-pressed:border-walnut aria-pressed:bg-gold-soft"
+                className="inline-flex min-h-tap cursor-pointer items-center rounded-full border-2 border-line-strong bg-paper px-4 text-left text-ink transition-colors hover:border-forest aria-pressed:border-forest aria-pressed:bg-sage-light aria-pressed:text-forest"
               >
                 <span>
                   {person.firstName} turns 18 <span className="text-ink-soft lining-nums">· {formatDate(day)}</span>
@@ -237,7 +237,7 @@ function OnDate({ draft, change, problems, today }: Props) {
                 key={option.title}
                 className={cn(
                   "grid cursor-pointer gap-1 rounded-xl border-2 bg-paper p-4 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest",
-                  on ? "border-walnut" : "border-line hover:border-walnut",
+                  pickState(on),
                 )}
               >
                 <input
@@ -252,7 +252,7 @@ function OnDate({ draft, change, problems, today }: Props) {
                     aria-hidden="true"
                     className={cn(
                       "size-5 shrink-0 rounded-full border-2",
-                      on ? "border-walnut bg-walnut shadow-[inset_0_0_0_3px_var(--color-paper)]" : "border-line-strong",
+                      on ? "border-forest bg-forest shadow-[inset_0_0_0_3px_var(--color-paper)]" : "border-line-strong",
                     )}
                   />
                   {option.title}
@@ -283,7 +283,8 @@ const steps = [
 ];
 
 function AfterPassing({ draft, change, problems }: Omit<Props, "today">) {
-  const trusted = trustedContacts.map((id) => getPerson(id)?.firstName).filter(Boolean);
+  const { trusted: ids } = useSettings();
+  const trusted = ids.map((id) => getPerson(id)?.firstName).filter(Boolean);
   return (
     <>
       <div className="grid gap-4">

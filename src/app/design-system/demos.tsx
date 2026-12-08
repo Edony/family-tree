@@ -59,7 +59,12 @@ export function FormDemo() {
         />
       </div>
       <TextArea name="story" label="The story" optional rows={4} placeholder="Who was there? What happened next?" />
-      <Checkbox name="share" label="Everyone in the family can see this" hint="You can change it later." defaultChecked />
+      <Checkbox
+        name="share"
+        label="Everyone in the family can see this"
+        hint="You can change it later."
+        defaultChecked
+      />
       <div className="flex flex-wrap gap-4">
         <Button type="submit">Add this memory</Button>
         <Button type="reset" variant="outline" onClick={() => setError(undefined)}>
@@ -143,7 +148,10 @@ export function ToastDemo() {
   const toast = useToast();
   return (
     <div className="flex flex-wrap gap-4">
-      <Button variant="outline" onClick={() => toast({ tone: "success", message: "Your letter is sealed until 2031." })}>
+      <Button
+        variant="outline"
+        onClick={() => toast({ tone: "success", message: "Your letter is sealed until 2031." })}
+      >
         Good news
       </Button>
       <Button variant="outline" onClick={() => toast({ tone: "info", message: "Hannah added 12 photographs." })}>
@@ -151,7 +159,9 @@ export function ToastDemo() {
       </Button>
       <Button
         variant="outline"
-        onClick={() => toast({ tone: "error", message: "The photo did not upload. Check your internet and try again." })}
+        onClick={() =>
+          toast({ tone: "error", message: "The photo did not upload. Check your internet and try again." })
+        }
       >
         A problem
       </Button>

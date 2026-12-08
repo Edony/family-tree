@@ -75,12 +75,16 @@ export function Conversation({ memory }: { memory: Memory }) {
       <h2 id="remembered" className="text-[1.75rem] text-ink">
         Remembered together
       </h2>
-      {said.length > 0 && (
+      {said.length > 0 ? (
         <ol className="grid gap-8">
           {said.map((comment) => (
             <Said key={comment.id} comment={comment} />
           ))}
         </ol>
+      ) : (
+        <p className="-mt-4 max-w-read text-lg text-pretty text-ink-soft">
+          No one has written here yet. Be the first to say what you remember.
+        </p>
       )}
       <AddYourOwn memory={memory} />
     </section>

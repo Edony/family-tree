@@ -1,7 +1,8 @@
 "use client";
 
-import { CircleAlert, ImagePlus } from "lucide-react";
-import { useId, useState, type DragEvent } from "react";
+import { CircleAlert, ImagePlus, RotateCcw } from "lucide-react";
+import { useId, useRef, useState, type DragEvent } from "react";
+import { Spinner } from "@/components/ui/loading";
 import { cn } from "@/lib/cn";
 import type { Picked } from "./onboarding-service";
 
@@ -17,11 +18,38 @@ interface PhotoPickerProps {
   frame?: string;
 }
 
-/** One photo from this device. On a phone this opens the gallery or the camera; on a computer a photo can be dropped. */
+/** A photo on its way up: shown at once, and given to the form only once it has arrived. */
+interface Sending extends Picked {
+  failed: boolean;
+}
+
+/**
+ * One photo from this device. On a phone this opens the gallery or the camera; on a computer a photo can be dropped.
+ * While there is no back end, the upload is played out: it takes a moment, and it fails when the device is offline,
+ * or the first time for a photo with "fail" in its file name, to show what a failed upload looks like.
+ */
 export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFrame }: PhotoPickerProps) {
   const id = useId();
   const [over, setOver] = useState(false);
   const [wrong, setWrong] = useState(false);
+  const [sending, setSending] = useState<Sending | null>(null);
+  const failedOnce = useRef(new Set<string>());
+
+  function send(picked: Picked) {
+    setSending({ ...picked, failed: false });
+    window.setTimeout(() => {
+      const fails =
+        !navigator.onLine || (picked.name.toLowerCase().includes("fail") && !failedOnce.current.has(picked.name));
+      if (fails) {
+        failedOnce.current.add(picked.name);
+        setSending({ ...picked, failed: true });
+        return;
+      }
+      if (photo) URL.revokeObjectURL(photo.url);
+      setSending(null);
+      onPick(picked);
+    }, 900);
+  }
 
   function take(file: File | undefined) {
     if (!file) return;
@@ -30,8 +58,8 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
       return;
     }
     setWrong(false);
-    if (photo) URL.revokeObjectURL(photo.url);
-    onPick({ url: URL.createObjectURL(file), name: file.name });
+    if (sending) URL.revokeObjectURL(sending.url);
+    send({ url: URL.createObjectURL(file), name: file.name });
   }
 
   function onDrop(event: DragEvent) {
@@ -40,7 +68,12 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
     take(event.dataTransfer.files[0]);
   }
 
-  const problem = wrong ? "That isn’t a photo. Please choose a picture." : error;
+  const problem = wrong
+    ? "That isn’t a photo. Please choose a picture."
+    : sending?.failed
+      ? "The photo didn’t upload. Check your internet and try again."
+      : error;
+  const shown = sending ?? photo;
   const frame = {
     round: "mx-auto size-44 rounded-full sm:size-52",
     wide: "aspect-[5/2] w-full rounded-2xl max-sm:aspect-[16/10]",
@@ -73,14 +106,24 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
         className={cn(
           "relative grid cursor-pointer place-items-center overflow-hidden transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-forest",
           box,
-          photo ? "bg-linen shadow-lifted" : "border-2 border-dashed bg-paper hover:border-forest hover:bg-ivory",
-          !photo && (problem ? "border-danger" : over ? "border-forest bg-sage-light" : "border-line-strong"),
+          shown ? "bg-linen shadow-lifted" : "border-2 border-dashed bg-paper hover:border-forest hover:bg-ivory",
+          !shown && (problem ? "border-danger" : over ? "border-forest bg-sage-light" : "border-line-strong"),
         )}
       >
-        {photo ? (
+        {shown ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- a photo from this device, not from the site */}
-            <img src={photo.url} alt="" className="absolute inset-0 size-full object-cover" />
+            <img
+              src={shown.url}
+              alt=""
+              className={cn("absolute inset-0 size-full object-cover", sending && "opacity-50 grayscale-[0.4]")}
+            />
+            {sending && !sending.failed && (
+              <span className="relative flex items-center gap-2 rounded-full bg-paper/90 px-4 py-2 font-medium text-forest">
+                <Spinner />
+                Uploading…
+              </span>
+            )}
             <span className="sr-only">{label}: chosen. Choose another photo</span>
           </>
         ) : (
@@ -92,7 +135,7 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
           </span>
         )}
       </label>
-      {photo && (
+      {shown && !sending && (
         <label
           htmlFor={id}
           className="mx-auto inline-flex min-h-tap cursor-pointer items-center font-medium text-forest underline decoration-gold underline-offset-4 hover:decoration-forest"
@@ -101,10 +144,20 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
         </label>
       )}
       {problem && (
-        <p id={`${id}-error`} className="flex justify-center gap-2 text-sm font-medium text-danger">
+        <p id={`${id}-error`} role="alert" className="flex justify-center gap-2 text-sm font-medium text-danger">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           {problem}
         </p>
+      )}
+      {sending?.failed && (
+        <button
+          type="button"
+          onClick={() => send(sending)}
+          className="mx-auto inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full border-2 border-forest px-5 font-medium text-forest transition-colors hover:bg-sage-light"
+        >
+          <RotateCcw aria-hidden="true" className="size-4" />
+          Try again
+        </button>
       )}
     </div>
   );

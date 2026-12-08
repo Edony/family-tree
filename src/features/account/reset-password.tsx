@@ -77,7 +77,7 @@ function ChooseNew({ token, onDone }: { token: string; onDone: (stage: Stage) =>
 
       <form ref={form} noValidate onSubmit={onSubmit} className="mt-6 grid gap-5 max-sm:short:mt-4 max-sm:short:gap-3 sm:mt-7">
         <PasswordInput
-          label="New password"
+          label="New password" placeholder="At least 8 characters"
           name="password"
           autoComplete="new-password"
           maxLength={128}
@@ -92,7 +92,7 @@ function ChooseNew({ token, onDone }: { token: string; onDone: (stage: Stage) =>
           onBlur={() => password && setShown((now) => ({ ...now, password: true }))}
         />
         <PasswordInput
-          label="Type it again"
+          label="Type it again" placeholder="The same password again"
           name="repeat"
           autoComplete="new-password"
           maxLength={128}

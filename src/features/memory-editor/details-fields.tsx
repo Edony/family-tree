@@ -2,7 +2,7 @@
 
 import { Check, Search } from "lucide-react";
 import { useId, useState } from "react";
-import { Avatar, DateInput, Select, TextInput } from "@/components/ui";
+import { Avatar, DateInput, Select, TextInput, pickState } from "@/components/ui";
 import { currentPersonId, family, fullName } from "@/data/mock-family";
 import type { DateKnown, Person } from "@/data/types";
 import { cn } from "@/lib/cn";
@@ -58,9 +58,8 @@ export function Choices<T extends string>({
           key={key}
           className={cn(
             "inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full border-2 px-5 font-medium transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest",
-            value === key
-              ? "border-forest bg-forest text-on-forest"
-              : "border-line-strong bg-paper text-ink hover:border-forest",
+            "bg-paper text-ink",
+            pickState(value === key),
           )}
         >
           <input
@@ -158,6 +157,7 @@ export function PlaceField({ draft, change }: Pick<FieldsProps, "draft" | "chang
     <>
       <TextInput
         label="Where it happened"
+        placeholder="e.g. Whitstable, Kent"
         name="place"
         optional
         maxLength={80}
@@ -231,7 +231,8 @@ export function PeoplePicker({
                 onClick={() => onChange(on ? chosen.filter((id) => id !== person.id) : [...chosen, person.id])}
                 className={cn(
                   "inline-flex min-h-13 cursor-pointer items-center gap-2.5 rounded-full border-2 py-1 pr-4 pl-1 font-medium transition-colors",
-                  on ? "border-forest bg-sage-light text-forest" : "border-line bg-paper text-ink hover:border-forest",
+                  "bg-paper text-ink",
+                  pickState(on),
                   error && !chosen.length && "border-danger",
                 )}
               >

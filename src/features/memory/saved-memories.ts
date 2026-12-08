@@ -10,6 +10,7 @@ import type { Memory } from "@/data/types";
 
 const KEY = "saved-memories";
 let kept: Record<string, Memory> | null = null;
+const listeners = new Set<() => void>();
 
 function all(): Record<string, Memory> {
   if (!kept) {
@@ -27,6 +28,12 @@ function write(next: Record<string, Memory>) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(next));
   } catch {}
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }
 
 export function keepMemory(memory: Memory) {
@@ -39,16 +46,23 @@ export function forgetMemory(id: string) {
   write(rest);
 }
 
-const nothing = () => () => {};
-
 /** The saved version of a memory, once the page is in the browser. On the server there is none. */
 export function useSavedMemory(id: string): Memory | undefined {
   return useSyncExternalStore(
-    nothing,
+    subscribe,
     () => all()[id],
     () => undefined,
   );
 }
+
+const none: Record<string, Memory> = {};
+
+/** Every memory saved in this tab, by id. None on the server. */
+export function useSavedMemories(): Record<string, Memory> {
+  return useSyncExternalStore(subscribe, all, () => none);
+}
+
+const nothing = () => () => {};
 
 /** False on the server and while the page first appears, true from then on. */
 export function useInBrowser(): boolean {

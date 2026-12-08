@@ -49,7 +49,11 @@ export function SiteHeader({ tone = "dark", current }: { tone?: "light" | "dark"
           >
             Log in
           </Link>
-          <ButtonLink variant={dark ? "gold" : "primary"} href="/signup" className="min-h-tap px-5 py-2 text-sm whitespace-nowrap max-sm:hidden">
+          <ButtonLink
+            variant={dark ? "gold" : "primary"}
+            href="/signup"
+            className="min-h-tap px-5 py-2 text-sm whitespace-nowrap max-sm:hidden"
+          >
             Start your family space
           </ButtonLink>
           <MobileMenu pages={pages} current={current} dark={dark} />

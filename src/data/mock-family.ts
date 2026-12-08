@@ -2,7 +2,7 @@ import type { Family, Memory, Person, Union } from "./types";
 
 /**
  * The sample family every front-end page uses: the Bennetts, 9 people in 3 generations (Clara's mother Hélène
- * among them, who died this year), with 39 memories from around 1955 to 2026. All of it is invented.
+ * among them, who died this year), with 41 memories from around 1955 to 2026. All of it is invented.
  */
 
 const people: Person[] = [
@@ -15,6 +15,10 @@ const people: Person[] = [
     generation: 1,
     photo: "/sample/thomas.jpg",
     about: "Retired joiner. Still writes the stories behind the old photographs.",
+    story:
+      "Thomas left school at fifteen to learn joinery from his uncle, and built half the kitchens in the village. He made the oak table the family still eats at. Since he retired he spends his mornings in the shed and his evenings writing down who is who in the old photographs.",
+    hobbies: ["Woodwork", "Old photographs", "Canterbury cricket", "Crosswords"],
+    gender: "male",
   },
   {
     id: "eleanor",
@@ -26,6 +30,10 @@ const people: Person[] = [
     generation: 1,
     photo: "/sample/eleanor.jpg",
     about: "Taught at the village school for thirty years. Knows every name on the back row.",
+    story:
+      "Eleanor grew up above her parents' shop in Whitstable and taught at the village school for thirty years. Most of Canterbury seems to have been in her class at some point. She keeps the garden, sings in the church choir and still bakes on Sundays.",
+    hobbies: ["Gardening", "Choir", "Baking", "Reading"],
+    gender: "female",
   },
   {
     id: "daniel",
@@ -36,6 +44,10 @@ const people: Person[] = [
     generation: 2,
     photo: "/sample/daniel.jpg",
     about: "Architect. Has his father's hands and his mother's patience.",
+    story:
+      "Daniel draws houses for a living and fixes them at weekends. He met Clara in Lyon when he was there for work, and came back with a fiancée. He is happiest on a small boat with Lucy.",
+    hobbies: ["Drawing", "Cycling", "Sailing with Lucy"],
+    gender: "male",
   },
   {
     id: "clara",
@@ -47,6 +59,10 @@ const people: Person[] = [
     generation: 2,
     photo: "/sample/clara.jpg",
     about: "Translator. Keeps the family archive, and started it with one shoebox.",
+    story:
+      "Clara grew up in Lyon and moved to Kent when she married Daniel. She translates books for a living and started the family archive with one shoebox of her mother's letters. She is still learning the piano her mother taught for forty years.",
+    hobbies: ["Old letters", "Piano", "Long walks", "French films"],
+    gender: "female",
   },
   {
     id: "hannah",
@@ -58,6 +74,10 @@ const people: Person[] = [
     generation: 2,
     photo: "/sample/hannah.jpg",
     about: "Children's nurse. Cooks Sunday lunch and takes the photographs.",
+    story:
+      "Hannah is a children's nurse at the hospital in Maidstone. She is the one with the camera at every birthday, and the one who cooks Sunday lunch for everyone.",
+    hobbies: ["Photography", "Cooking", "Running"],
+    gender: "female",
   },
   {
     id: "minh",
@@ -68,6 +88,10 @@ const people: Person[] = [
     generation: 2,
     photo: "/sample/minh.jpg",
     about: "Sound engineer. Saved every cassette in the house.",
+    story:
+      "Minh came to England from Hanoi as a student and stayed for Hannah. He works as a sound engineer and has kept every cassette anyone in the family ever gave him.",
+    hobbies: ["Music", "Cassettes", "Fishing"],
+    gender: "male",
   },
   {
     id: "theo",
@@ -78,6 +102,10 @@ const people: Person[] = [
     generation: 3,
     photo: "/sample/theo.jpg",
     about: "The eldest of the grandchildren.",
+    story:
+      "Theo is the eldest of the grandchildren. He plays football on Saturdays and is learning the guitar from his dad.",
+    hobbies: ["Football", "Guitar", "Drawing"],
+    gender: "male",
   },
   {
     id: "lucy",
@@ -88,6 +116,10 @@ const people: Person[] = [
     generation: 3,
     photo: "/sample/lucy.jpg",
     about: "Has a letter from Grandpa Thomas to open when she turns eighteen.",
+    story:
+      "Lucy is the youngest in the family. She swims, reads under the covers and bakes with her grandmother on Sundays.",
+    hobbies: ["Swimming", "Reading", "Baking with Grandma"],
+    gender: "female",
   },
   {
     id: "helene",
@@ -99,6 +131,10 @@ const people: Person[] = [
     generation: 1,
     photo: "/photos/p-grandma2.jpg",
     about: "Clara's mother. Taught piano in Lyon for forty years, and wrote to Clara every Sunday.",
+    story:
+      "Hélène was born in Lyon and lived there all her life. She taught piano for forty years, and wrote to Clara every Sunday after Clara moved to England. Her tarte Tatin is still made the way she made it.",
+    hobbies: ["Piano", "Letter writing", "Her garden in Lyon"],
+    gender: "female",
   },
 ];
 
@@ -106,6 +142,8 @@ const unions: Union[] = [
   { partners: ["thomas", "eleanor"], marriedOn: "1974-09-21", children: ["daniel", "hannah"] },
   { partners: ["daniel", "clara"], marriedOn: "2012-06-16", children: ["lucy"] },
   { partners: ["hannah", "minh"], marriedOn: "2010-07-17", children: ["theo"] },
+  // Clara's father is not on the tree.
+  { partners: ["helene"], children: ["clara"] },
 ];
 
 const memories: Memory[] = [
@@ -796,12 +834,89 @@ const memories: Memory[] = [
     addedBy: "helene",
     addedOn: "2026-03-02",
   },
+  {
+    id: "lucy-first-morning",
+    kind: "photo",
+    title: "Lucy's first morning",
+    eventDate: "2013-04-10",
+    dateKnown: "day",
+    privacy: "on-date",
+    reveal: { opensOn: "2026-12-07", to: ["clara"], tell: false },
+    people: ["clara", "lucy"],
+    text: "I took this the morning after Lucy was born. You had not slept, and you had never looked so sure of anything.\n\nI kept it back, so that you would find it again on an ordinary day.\n\nDaniel",
+    photo: {
+      src: "/photos/mother-baby.jpg",
+      alt: "Clara holding baby Lucy, the morning after she was born",
+      width: 1280,
+      height: 853,
+    },
+    addedBy: "daniel",
+    addedOn: "2026-05-30",
+  },
+  {
+    id: "lucy-and-grandma-film",
+    kind: "photo",
+    title: "Lucy will not let go",
+    eventDate: "2016-08-14",
+    dateKnown: "day",
+    privacy: "family",
+    place: "The garden at Canterbury",
+    people: ["lucy", "eleanor"],
+    text: "She held on for the whole of the film. Eleanor said that was the point of grandchildren.",
+    video: { src: "/videos/lucy-and-grandma.webm", name: "lucy-and-grandma.webm", seconds: 6 },
+    addedBy: "clara",
+    addedOn: "2026-08-20",
+  },
+];
+
+/**
+ * Memories Clara started and kept as drafts: only she sees them, in her Memory vault, until she saves them.
+ * Their addedOn is the day they were last changed.
+ */
+export const drafts: Memory[] = [
+  {
+    id: "draft-lucy-bike",
+    kind: "photo",
+    title: "Lucy learns to ride",
+    eventDate: "2020-05-01",
+    dateKnown: "month",
+    privacy: "family",
+    place: "Westgate Parks",
+    people: ["lucy", "daniel"],
+    text: "Daniel ran behind her the whole length of the park, and then",
+    photo: {
+      src: "/photos/garden-run.jpg",
+      alt: "A child running across a garden lawn",
+      width: 853,
+      height: 1280,
+    },
+    addedBy: "clara",
+    addedOn: "2026-12-05",
+  },
+  {
+    id: "draft-tarte-tatin",
+    kind: "story",
+    title: "Maman's tarte Tatin",
+    eventDate: "1998-01-01",
+    dateKnown: "around",
+    privacy: "me",
+    people: ["helene", "clara"],
+    text: "Butter, sugar, and apples cut in halves, never quarters. She said the pan had to be heavy enough to hurt your foot.",
+    addedBy: "clara",
+    addedOn: "2026-11-30",
+  },
 ];
 
 export const family: Family = { id: "bennett", name: "The Bennetts", people, unions, memories };
 
 /** The person signed in while there is no back end. */
 export const currentPersonId = "clara";
+
+/**
+ * Memories in the family that are not shared with Clara, such as Thomas's own notes. Only their ids are here: the
+ * back end would refuse to send anything else, and opening one shows "This isn't shared with you".
+ */
+export const notSharedWithYou = ["thomas-notes"];
 
 export function getPerson(id: string): Person | undefined {
   return people.find((person) => person.id === id);

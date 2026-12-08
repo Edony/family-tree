@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { ComingPage } from "@/components/site/coming-page";
+import { LegalPage } from "@/components/site/legal-page";
+import { privacy } from "@/content/legal/privacy";
 
-export const metadata: Metadata = { title: "Privacy policy" };
+export const metadata: Metadata = { title: privacy.title };
 
 export default function PrivacyPage() {
-  return <ComingPage title="Privacy policy" text="Our privacy policy is being written." />;
+  return <LegalPage text={privacy} />;
 }

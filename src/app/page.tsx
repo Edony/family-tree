@@ -48,8 +48,8 @@ export default function LandingPage() {
               How a family <em>grows.</em>
             </h2>
             <p>
-              Save your children’s first words, first steps, funny moments, proud days and the things your family always does.
-              Every decade adds a ring.
+              Save your children’s first words, first steps, funny moments, proud days and the things your family always
+              does. Every decade adds a ring.
             </p>
           </div>
           <GrowthRings drawing={growthRingsDrawing} decades={decades} />

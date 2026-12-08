@@ -27,7 +27,8 @@ export const yours = [
   { href: "/profile", label: "My profile" },
   { href: "/settings", label: "Account settings" },
 ];
-export const LOG_OUT = "/login";
+/** Logging out leads back to the landing page. */
+export const LOG_OUT = "/";
 
 /** Marked as the page you are on, also from the pages below it. */
 export function isHere(pathname: string, href: string): boolean {
@@ -43,5 +44,4 @@ export const session = {
   photo: me.photo,
   family: family.name,
   cover: "/photos/porch-family.jpg",
-  unread: 3,
 };

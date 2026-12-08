@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cedarville_Cursive, Cormorant_Garamond, Instrument_Sans, Nothing_You_Could_Do } from "next/font/google";
+import { OfflineBar } from "@/components/site/offline-bar";
 import { ToastProvider } from "@/components/ui";
 import { platform } from "@/config/platform";
 import { SIDEBAR_SCRIPT } from "@/features/app-shell/sidebar-fold";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <ToastProvider>{children}</ToastProvider>
+        <OfflineBar />
       </body>
     </html>
   );

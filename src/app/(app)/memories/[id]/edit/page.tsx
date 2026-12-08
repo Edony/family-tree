@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { family } from "@/data/mock-family";
+import { drafts, family } from "@/data/mock-family";
 import { EditorWaiting } from "@/features/memory-editor/editor-waiting";
 import { EditMemory } from "@/features/memory-editor/memory-editor";
 
 type Params = PageProps<"/memories/[id]/edit">["params"];
 
 export function generateStaticParams() {
-  return family.memories.map((memory) => ({ id: memory.id }));
+  return [...family.memories, ...drafts].map((memory) => ({ id: memory.id }));
 }
 
-const find = (id: string) => family.memories.find((memory) => memory.id === id);
+const find = (id: string) => [...family.memories, ...drafts].find((memory) => memory.id === id);
 
 /** A memory saved on the Add memory page, while there is no back end to keep it. */
 const justSaved = (id: string) => id.startsWith("new-");

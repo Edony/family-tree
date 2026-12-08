@@ -20,7 +20,7 @@ export function toggleSidebar() {
   } catch {}
 }
 
-/** A word that appears beside a control on hover or focus: for the round button that folds the side bar. */
+/** A word that appears beside a control on hover or focus: for the button that makes the side bar wide again. */
 export const tip =
   "pointer-events-none absolute top-1/2 left-full z-40 ml-3 -translate-y-1/2 rounded-md bg-forest-deep px-3 py-1.5 text-base font-medium whitespace-nowrap text-on-forest opacity-0 shadow-over transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100";
 

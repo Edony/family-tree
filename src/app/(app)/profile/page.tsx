@@ -1,8 +1,7 @@
-import type { Metadata } from "next";
-import { ComingSoon } from "@/features/app-shell/app-page";
+import { redirect } from "next/navigation";
+import { currentPersonId } from "@/data/mock-family";
 
-export const metadata: Metadata = { title: "My profile" };
-
+/** My profile is the member's own page among the family's, the same as everyone else's. */
 export default function ProfilePage() {
-  return <ComingSoon title="My profile" text="How the family sees you: your photo, your story, your memories." />;
+  redirect(`/members/${currentPersonId}`);
 }

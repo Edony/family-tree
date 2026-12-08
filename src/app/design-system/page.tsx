@@ -109,12 +109,21 @@ export default function DesignSystemPage() {
       </nav>
 
       <main className="page-wrap pb-24">
-        <Section id="colours" title="Colours" intro="Gold is for lines, icons and fills. Gold words are written in walnut, so they can be read.">
+        <Section
+          id="colours"
+          title="Colours"
+          intro="Gold is for lines, icons and fills. Gold words are written in walnut, so they can be read."
+        >
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {colours.map((colour) => (
               <li
                 key={colour.token}
-                className={cn("flex min-h-32 flex-col justify-end rounded-lg p-4", colour.token !== "line-strong" && "border border-line", colour.swatch, colour.words)}
+                className={cn(
+                  "flex min-h-32 flex-col justify-end rounded-lg p-4",
+                  colour.token !== "line-strong" && "border border-line",
+                  colour.swatch,
+                  colour.words,
+                )}
               >
                 <span className="font-medium">{colour.name}</span>
                 <span className="text-sm">{colour.token}</span>
@@ -125,29 +134,67 @@ export default function DesignSystemPage() {
 
         <Section id="type" title="Type" intro="Reading text is 18px. Nothing is smaller than 16px.">
           <dl className="grid gap-6">
-            <TypeRow name="text-5xl"><span className="font-display text-5xl font-light text-forest">The Bennetts</span></TypeRow>
-            <TypeRow name="text-4xl"><span className="font-display text-4xl font-light">The people <em>you come from</em></span></TypeRow>
-            <TypeRow name="text-3xl"><span className="font-display text-3xl">Eighty years, year by year</span></TypeRow>
-            <TypeRow name="text-2xl"><span className="font-display text-2xl">A letter for her eighteenth</span></TypeRow>
-            <TypeRow name="text-xl"><span className="font-display text-xl">The orange armchair</span></TypeRow>
-            <TypeRow name="text-lg"><span className="text-lg">Larger reading text, for the first lines of a story.</span></TypeRow>
-            <TypeRow name="text-base"><span>There was one television in our street. Fourteen of us sat on the Hendersons’ floor.</span></TypeRow>
-            <TypeRow name="text-sm"><span className="text-sm text-ink-soft">Canterbury, 21 July 1969</span></TypeRow>
-            <TypeRow name="font-hand"><span className="font-hand text-2xl text-walnut">With love, Grandpa Thomas</span></TypeRow>
+            <TypeRow name="text-5xl">
+              <span className="font-display text-5xl font-light text-forest">The Bennetts</span>
+            </TypeRow>
+            <TypeRow name="text-4xl">
+              <span className="font-display text-4xl font-light">
+                The people <em>you come from</em>
+              </span>
+            </TypeRow>
+            <TypeRow name="text-3xl">
+              <span className="font-display text-3xl">Eighty years, year by year</span>
+            </TypeRow>
+            <TypeRow name="text-2xl">
+              <span className="font-display text-2xl">A letter for her eighteenth</span>
+            </TypeRow>
+            <TypeRow name="text-xl">
+              <span className="font-display text-xl">The orange armchair</span>
+            </TypeRow>
+            <TypeRow name="text-lg">
+              <span className="text-lg">Larger reading text, for the first lines of a story.</span>
+            </TypeRow>
+            <TypeRow name="text-base">
+              <span>There was one television in our street. Fourteen of us sat on the Hendersons’ floor.</span>
+            </TypeRow>
+            <TypeRow name="text-sm">
+              <span className="text-sm text-ink-soft">Canterbury, 21 July 1969</span>
+            </TypeRow>
+            <TypeRow name="font-hand">
+              <span className="font-hand text-2xl text-walnut">With love, Grandpa Thomas</span>
+            </TypeRow>
           </dl>
         </Section>
 
         <Section id="shape" title="Shape" intro="Soft corners and low, warm shadows, like prints on a table.">
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-            <Sample name="radius sm"><span className="block h-24 rounded-sm bg-sage-light" /></Sample>
-            <Sample name="radius md"><span className="block h-24 rounded-md bg-sage-light" /></Sample>
-            <Sample name="radius lg"><span className="block h-24 rounded-lg bg-sage-light" /></Sample>
-            <Sample name="radius xl"><span className="block h-24 rounded-xl bg-sage-light" /></Sample>
-            <Sample name="radius full"><span className="block h-24 rounded-full bg-sage-light" /></Sample>
-            <Sample name="arch"><span className="mx-auto block h-24 w-20 rounded-arch bg-sage-light" /></Sample>
-            <Sample name="shadow soft"><span className="block h-24 rounded-lg bg-paper shadow-soft" /></Sample>
-            <Sample name="shadow lifted"><span className="block h-24 rounded-lg bg-paper shadow-lifted" /></Sample>
-            <Sample name="shadow over"><span className="block h-24 rounded-lg bg-paper shadow-over" /></Sample>
+            <Sample name="radius sm">
+              <span className="block h-24 rounded-sm bg-sage-light" />
+            </Sample>
+            <Sample name="radius md">
+              <span className="block h-24 rounded-md bg-sage-light" />
+            </Sample>
+            <Sample name="radius lg">
+              <span className="block h-24 rounded-lg bg-sage-light" />
+            </Sample>
+            <Sample name="radius xl">
+              <span className="block h-24 rounded-xl bg-sage-light" />
+            </Sample>
+            <Sample name="radius full">
+              <span className="block h-24 rounded-full bg-sage-light" />
+            </Sample>
+            <Sample name="arch">
+              <span className="mx-auto block h-24 w-20 rounded-arch bg-sage-light" />
+            </Sample>
+            <Sample name="shadow soft">
+              <span className="block h-24 rounded-lg bg-paper shadow-soft" />
+            </Sample>
+            <Sample name="shadow lifted">
+              <span className="block h-24 rounded-lg bg-paper shadow-lifted" />
+            </Sample>
+            <Sample name="shadow over">
+              <span className="block h-24 rounded-lg bg-paper shadow-over" />
+            </Sample>
           </div>
           <div className="mt-12 grid gap-3">
             {[
@@ -181,9 +228,15 @@ export default function DesignSystemPage() {
               <Button size="lg">Larger button</Button>
               <LoadingButtonDemo />
               <Button disabled>Not yet</Button>
-              <Button variant="outline" disabled>Not yet</Button>
-              <IconButton label="Search"><Search aria-hidden="true" /></IconButton>
-              <IconButton label="Add"><Plus aria-hidden="true" /></IconButton>
+              <Button variant="outline" disabled>
+                Not yet
+              </Button>
+              <IconButton label="Search">
+                <Search aria-hidden="true" />
+              </IconButton>
+              <IconButton label="Add">
+                <Plus aria-hidden="true" />
+              </IconButton>
             </div>
             <Card tone="forest" className="flex flex-wrap items-center gap-6">
               <p className="min-w-56 flex-1">On forest green, the gold button leads.</p>
@@ -229,7 +282,13 @@ export default function DesignSystemPage() {
             {family.memories
               .filter((memory) => ["orange-armchair", "eleanor-75", "week-by-the-sea"].includes(memory.id))
               .map((memory) => (
-                <MediaCard key={memory.id} href="#cards" title={memory.title} meta={formatDate(memory.eventDate)} photo={memory.photo}>
+                <MediaCard
+                  key={memory.id}
+                  href="#cards"
+                  title={memory.title}
+                  meta={formatDate(memory.eventDate)}
+                  photo={memory.photo}
+                >
                   {memory.text}
                 </MediaCard>
               ))}
@@ -263,8 +322,12 @@ export default function DesignSystemPage() {
         <Section id="badges" title="Badges">
           <div className="flex flex-wrap gap-4">
             <Badge>Draft</Badge>
-            <Badge tone="sage" icon={<ImageIcon aria-hidden="true" />}>12 new photos</Badge>
-            <Badge tone="gold" icon={<Lock aria-hidden="true" />}>Opens in 2031</Badge>
+            <Badge tone="sage" icon={<ImageIcon aria-hidden="true" />}>
+              12 new photos
+            </Badge>
+            <Badge tone="gold" icon={<Lock aria-hidden="true" />}>
+              Opens in 2031
+            </Badge>
             <Badge tone="success">Joined</Badge>
             <Badge tone="danger">Not sent</Badge>
             <Badge tone="forest">You</Badge>
@@ -276,9 +339,21 @@ export default function DesignSystemPage() {
             label="About Eleanor"
             tabs={[
               { id: "life", label: "Her life", content: <p className="max-w-read">{getPerson("eleanor")?.about}</p> },
-              { id: "photos", label: "Photographs", content: <p className="max-w-read">Five photographs, from 1964 to 2026.</p> },
-              { id: "stories", label: "Stories", content: <p className="max-w-read">The Christmas with no lights, and one more.</p> },
-              { id: "letters", label: "Letters", content: <p className="max-w-read">One letter, sealed until Lucy turns eighteen.</p> },
+              {
+                id: "photos",
+                label: "Photographs",
+                content: <p className="max-w-read">Five photographs, from 1964 to 2026.</p>,
+              },
+              {
+                id: "stories",
+                label: "Stories",
+                content: <p className="max-w-read">The Christmas with no lights, and one more.</p>,
+              },
+              {
+                id: "letters",
+                label: "Letters",
+                content: <p className="max-w-read">One letter, sealed until Lucy turns eighteen.</p>,
+              },
             ]}
           />
         </Section>
@@ -287,7 +362,11 @@ export default function DesignSystemPage() {
           <ModalDemo />
         </Section>
 
-        <Section id="toast" title="Toast" intro="Stays for nine seconds, and waits while it is being read. A problem stays until it is closed.">
+        <Section
+          id="toast"
+          title="Toast"
+          intro="Stays for nine seconds, and waits while it is being read. A problem stays until it is closed."
+        >
           <ToastDemo />
         </Section>
 
@@ -303,7 +382,11 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="name" title="Name" intro={`“${platform.name}” and the logo come from one file: src/config/platform.ts`}>
+        <Section
+          id="name"
+          title="Name"
+          intro={`“${platform.name}” and the logo come from one file: src/config/platform.ts`}
+        >
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="grid min-h-40 place-items-center rounded-lg border border-line bg-paper p-6">
               <Wordmark />
@@ -325,9 +408,7 @@ export default function DesignSystemPage() {
                 <Avatar name={fullName(person)} photo={person.photo} size="xl" shape="arch" decorative />
                 <div>
                   <h3 className="text-xl">{fullName(person)}</h3>
-                  <p className="text-sm font-medium text-walnut">
-                    Born {formatDate(person.birthDate)}
-                  </p>
+                  <p className="text-sm font-medium text-walnut">Born {formatDate(person.birthDate)}</p>
                 </div>
               </li>
             ))}
@@ -336,7 +417,10 @@ export default function DesignSystemPage() {
             {family.memories.map((memory) => {
               const { label, icon: Icon } = kinds[memory.kind];
               return (
-                <li key={memory.id} className="grid gap-x-8 gap-y-2 border-b border-line py-6 sm:grid-cols-[6rem_1fr_auto]">
+                <li
+                  key={memory.id}
+                  className="grid gap-x-8 gap-y-2 border-b border-line py-6 sm:grid-cols-[6rem_1fr_auto]"
+                >
                   <span className="font-display text-2xl text-walnut">{yearOf(memory.eventDate)}</span>
                   <div className="grid gap-1">
                     <h3 className="text-xl">{memory.title}</h3>
@@ -345,7 +429,9 @@ export default function DesignSystemPage() {
                       {memory.people.map((id) => getPerson(id)?.firstName).join(", ")}
                     </p>
                   </div>
-                  <Badge className="self-start justify-self-start" icon={<Icon aria-hidden="true" />}>{label}</Badge>
+                  <Badge className="self-start justify-self-start" icon={<Icon aria-hidden="true" />}>
+                    {label}
+                  </Badge>
                 </li>
               );
             })}

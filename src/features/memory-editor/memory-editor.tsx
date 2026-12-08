@@ -4,10 +4,13 @@ import { Trash2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button, Modal, useToast } from "@/components/ui";
+import { getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { useToday } from "@/lib/use-today";
 import { forgetMemory, keepMemory, useInBrowser, useSavedMemory } from "@/features/memory/saved-memories";
+import { forgetDraft, keepDraft as keepInVault, markDeleted, useVaultStore } from "@/features/vault/vault-store";
+import { BackToVault } from "@/features/vault/back-to-vault";
 import { PeopleField, PlaceField, WhenField } from "./details-fields";
 import {
   deleteMemory,
@@ -43,10 +46,20 @@ const placeOf: Record<keyof Problems, string> = {
  */
 export function MemoryEditor({ memory }: { memory?: Memory }) {
   const today = useToday();
-  const asked = useSearchParams().get("title")?.trim().slice(0, 120) ?? "";
+  const params = useSearchParams();
+  const asked = params.get("title")?.trim().slice(0, 120) ?? "";
+  // "Add a memory" on someone's profile: they are already in it.
+  const about = getPerson(params.get("with") ?? "")?.id;
   const router = useRouter();
   const toast = useToast();
-  const [draft, setDraftState] = useState<Draft>(() => (memory ? draftOf(memory) : emptyDraft(asked)));
+  const [draft, setDraftState] = useState<Draft>(() => (memory ? draftOf(memory) : emptyDraft(asked, about)));
+  // This page stays as it was left when the member goes elsewhere; coming back for someone else adds them to it.
+  const [aboutBefore, setAboutBefore] = useState(about);
+  if (about !== aboutBefore) {
+    setAboutBefore(about);
+    if (!memory && about)
+      setDraftState((now) => (now.people.includes(about) ? now : { ...now, people: [...now.people, about] }));
+  }
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState<"save" | "draft" | "delete" | null>(null);
   const [asking, setAsking] = useState(false);
@@ -118,6 +131,7 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     try {
       const id = await saveMemory(draft, memory?.id);
       keepMemory(memoryOf(draft, id, today, memory));
+      forgetDraft(id);
       changed.current = false;
       finished.current = true;
       toast({ tone: "success", message: memory ? "Your changes are saved." : "Your memory is saved." });
@@ -131,7 +145,8 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   async function keepDraft() {
     setBusy("draft");
     try {
-      await saveMemory(draft, memory?.id);
+      const id = await saveMemory(draft, memory?.id);
+      keepInVault({ ...memoryOf(draft, id, today, memory), addedOn: today });
       changed.current = false;
       finished.current = true;
       toast({ tone: "success", message: "Kept as a draft. You will find it in the Memory vault." });
@@ -145,7 +160,11 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   async function remove() {
     setBusy("delete");
     await deleteMemory();
-    if (memory) forgetMemory(memory.id);
+    if (memory) {
+      forgetMemory(memory.id);
+      forgetDraft(memory.id);
+      markDeleted(memory.id);
+    }
     changed.current = false;
     finished.current = true;
     setAsking(false);
@@ -156,6 +175,7 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   return (
     <>
       <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
+        <BackToVault />
         <h1 className="text-[clamp(2.5rem,5vw,3.75rem)] leading-tight font-light text-forest">
           {memory ? "Edit memory" : "A new memory"}
         </h1>
@@ -285,6 +305,7 @@ function StoryField({ value, onChange }: { value: string; onChange: (value: stri
       <textarea
         id={id}
         name="story"
+        placeholder="Start with what you remember most"
         rows={7}
         maxLength={10000}
         value={value}
@@ -302,8 +323,10 @@ function StoryField({ value, onChange }: { value: string; onChange: (value: stri
  */
 export function EditMemory({ id, memory }: { id: string; memory?: Memory }) {
   const saved = useSavedMemory(id);
+  const draft = useVaultStore().drafts[id];
   const inBrowser = useInBrowser();
-  const shown = saved ?? memory;
+  // A draft kept later than the memory was saved is the newer of the two.
+  const shown = draft ?? saved ?? memory;
   if (!shown) {
     if (!inBrowser) return <EditorWaiting edit />;
     return (
@@ -314,5 +337,5 @@ export function EditMemory({ id, memory }: { id: string; memory?: Memory }) {
       </div>
     );
   }
-  return <MemoryEditor key={saved ? "saved" : "family"} memory={shown} />;
+  return <MemoryEditor key={draft ? "draft" : saved ? "saved" : "family"} memory={shown} />;
 }

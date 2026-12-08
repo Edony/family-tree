@@ -197,9 +197,9 @@ export function Checkbox({ label, hint, error, compact, className, disabled, ...
     <div className={className}>
       <label
         htmlFor={id}
-        className={cn("flex min-h-tap gap-4 py-2", compact && "items-center gap-3 py-1", disabled && "cursor-not-allowed text-ink-faint")}
+        className={cn("flex min-h-tap gap-3 py-2", compact && "items-center py-1", disabled && "cursor-not-allowed text-ink-faint")}
       >
-        <span className={cn("relative grid size-7 shrink-0 place-items-center", !compact && "mt-0.5")}>
+        <span className={cn("relative grid size-6 shrink-0 place-items-center", !compact && "mt-0.5")}>
           <input
             {...rest}
             id={id}
@@ -208,15 +208,14 @@ export function Checkbox({ label, hint, error, compact, className, disabled, ...
             aria-invalid={error ? true : undefined}
             aria-describedby={described(id, hint, error)}
             className={cn(
-              "peer size-7 appearance-none border-2 bg-paper transition-colors checked:border-forest checked:bg-forest disabled:border-line disabled:bg-linen disabled:checked:bg-ink-faint",
-              compact ? "rounded-md" : "rounded-sm",
+              "peer size-5 appearance-none rounded-[0.3rem] border-2 bg-paper transition-colors checked:border-forest checked:bg-forest disabled:border-line disabled:bg-linen disabled:checked:bg-ink-faint",
               border(error),
             )}
           />
           <Check
             aria-hidden="true"
             strokeWidth={3}
-            className="pointer-events-none absolute size-5 text-paper opacity-0 peer-checked:opacity-100"
+            className="pointer-events-none absolute size-3.5 text-paper opacity-0 peer-checked:opacity-100"
           />
         </span>
         <span className="grid gap-0.5">

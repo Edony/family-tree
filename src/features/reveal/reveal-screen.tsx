@@ -1,5 +1,6 @@
 "use client";
 
+import { Play } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
 import { markOpened, useOpened } from "./opened";
+import { WaxSeal } from "./wax-seal";
 
 interface Props {
   kept: Kept;
@@ -109,7 +111,6 @@ const firstLetterLow = (words: string) => words.charAt(0).toLowerCase() + words.
  * The opening is driven by `data-state="opening"` on a parent with the `group` class.
  */
 function Envelope({ kept, memory, from }: Props) {
-  const greeting = memory.text.split("\n")[0];
   return (
     <div className="relative aspect-[16/10] w-full max-w-[26rem] -rotate-[1.5deg] animate-[arrive_1.2s_ease-out]">
       {/* Its shadow on the table */}
@@ -120,22 +121,32 @@ function Envelope({ kept, memory, from }: Props) {
       {/* The inside of the envelope, and the letter in it */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 rounded-[3px] bg-[#D6C29B] shadow-[inset_0_12px_24px_rgb(60_40_20/0.28)]"
+        className="absolute inset-0 rounded-[3px] bg-[#C9BBA2] shadow-[inset_0_14px_26px_rgb(50_35_20/0.32)]"
       />
       <span
         aria-hidden="true"
-        className="absolute inset-x-[6%] top-[5%] bottom-[4%] z-10 rounded-[2px] bg-paper px-[9%] pt-[6%] shadow-[0_1px_4px_rgb(60_40_20/0.22)] transition-transform duration-[900ms] ease-out motion-safe:group-data-[state=opening]:-translate-y-[48%] motion-safe:group-data-[state=opening]:delay-[650ms]"
+        className={cn(
+          "absolute inset-x-[6%] top-[5%] bottom-[4%] z-10 rounded-[2px] bg-paper shadow-[0_1px_4px_rgb(60_40_20/0.22)] transition-transform duration-[900ms] ease-out motion-safe:group-data-[state=opening]:-translate-y-[48%] motion-safe:group-data-[state=opening]:delay-[650ms]",
+          memory.photo || memory.video ? "p-[4%]" : "px-[9%] pt-[6%]",
+        )}
       >
-        <span className="block font-hand text-[clamp(1rem,3.4vw,1.25rem)] text-[#5A5F58]">{greeting}</span>
-        <span className="mt-[4%] block h-[55%] bg-[repeating-linear-gradient(transparent_0_1.25rem,var(--color-line)_1.25rem_calc(1.25rem+1px))]" />
+        <Inside memory={memory} />
       </span>
       {/* The side folds, then the pocket, each with the faint line of its fold */}
       <span aria-hidden="true" className="absolute inset-0 z-20 drop-shadow-[0_0_1px_rgb(110_80_45/0.35)]">
-        <span className="absolute inset-0 rounded-l-[3px] bg-[#EBDDC1] [clip-path:polygon(0_0,50%_55%,0_100%)]" />
-        <span className="absolute inset-0 rounded-r-[3px] bg-[#E7D8BA] [clip-path:polygon(100%_0,50%_55%,100%_100%)]" />
+        <span className="absolute inset-0 rounded-l-[3px] bg-[#ECE4D4] [clip-path:polygon(0_0,50%_55%,0_100%)]">
+          <span className="absolute inset-0 bg-[linear-gradient(to_right,transparent_60%,rgb(80_60_40/0.06))]" />
+          <span className="absolute inset-0 paper-grain" />
+        </span>
+        <span className="absolute inset-0 rounded-r-[3px] bg-[#E6DDCB] [clip-path:polygon(100%_0,50%_55%,100%_100%)]">
+          <span className="absolute inset-0 bg-[linear-gradient(to_left,transparent_60%,rgb(80_60_40/0.07))]" />
+          <span className="absolute inset-0 paper-grain" />
+        </span>
       </span>
       <span aria-hidden="true" className="absolute inset-0 z-20 drop-shadow-[0_-1px_1px_rgb(110_80_45/0.3)]">
-        <span className="absolute inset-0 rounded-b-[3px] bg-[linear-gradient(to_bottom,#F2E7D2,#EEE1C8)] [clip-path:polygon(0_100%,50%_46%,100%_100%)]" />
+        <span className="absolute inset-0 rounded-b-[3px] bg-[linear-gradient(to_bottom,#F3EDE2,#ECE4D4)] [clip-path:polygon(0_100%,50%_46%,100%_100%)]">
+          <span className="absolute inset-0 paper-grain" />
+        </span>
       </span>
       {kept.note && (
         <span className="absolute inset-x-[20%] bottom-[7%] z-20 text-center font-hand text-[clamp(0.95rem,3.3vw,1.2rem)] leading-snug text-walnut">
@@ -147,18 +158,42 @@ function Envelope({ kept, memory, from }: Props) {
         aria-hidden="true"
         className="absolute inset-x-0 top-0 z-30 h-[58%] origin-top drop-shadow-[0_3px_3px_rgb(60_40_20/0.2)] [transition:transform_750ms_ease-in-out_150ms,z-index_0s_linear_520ms] motion-safe:group-data-[state=opening]:z-[5] motion-safe:group-data-[state=opening]:[transform:perspective(1000px)_rotateX(180deg)]"
       >
-        <span className="absolute inset-0 rounded-t-[3px] bg-[linear-gradient(to_bottom,#E8D9BC,#E0CDAA)] [clip-path:polygon(0_0,100%_0,50%_100%)]" />
-      </span>
-      {/* The wax seal, pressed with an initial */}
-      <span
-        aria-hidden="true"
-        className="absolute top-[58%] left-1/2 z-40 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[48%_52%_50%_50%/52%_47%_53%_48%] bg-[radial-gradient(circle_at_35%_30%,#BE6049,#923A29_55%,#6B2418)] shadow-[0_3px_6px_rgb(60_20_10/0.35),inset_0_-2px_4px_rgb(0_0_0/0.25),inset_0_2px_3px_rgb(255_200_180/0.25)] transition duration-300 group-data-[state=opening]:scale-90 group-data-[state=opening]:opacity-0 sm:size-[4.5rem]"
-      >
-        <span className="grid size-[72%] place-items-center rounded-full border border-[rgb(60_15_8/0.35)] font-display text-[1.6rem] text-[rgb(255_222_205/0.85)] italic shadow-[inset_0_1px_2px_rgb(0_0_0/0.3),0_1px_0_rgb(255_210_190/0.2)] [text-shadow:0_-1px_0_rgb(0_0_0/0.35)]">
-          {from.firstName.charAt(0)}
+        <span className="absolute inset-0 rounded-t-[3px] bg-[linear-gradient(to_bottom,#EEE7D9,#E4DAC6)] [clip-path:polygon(0_0,100%_0,50%_100%)]">
+          <span className="absolute inset-0 paper-grain" />
         </span>
       </span>
+      {/* The wax seal, pressed with an initial */}
+      <WaxSeal
+        initial={from.firstName.charAt(0)}
+        className="absolute top-[58%] left-1/2 z-40 size-[4.5rem] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_2px_2px_rgb(50_20_10/0.35)] transition duration-300 group-data-[state=opening]:scale-90 group-data-[state=opening]:opacity-0 sm:size-20"
+      />
     </div>
+  );
+}
+
+/** What is in the envelope, as much of it as shows when it rises: a photograph, a film, or the first line of a letter. */
+function Inside({ memory }: { memory: Memory }) {
+  if (memory.photo) {
+    return (
+      <span className="relative block h-[62%] w-full overflow-hidden bg-linen">
+        <Image src={memory.photo.src} alt="" fill sizes="400px" loading="eager" className="object-cover" />
+      </span>
+    );
+  }
+  if (memory.video) {
+    return (
+      <span className="grid h-[62%] w-full place-items-center bg-forest-deep">
+        <Play className="size-8 text-on-forest/80" strokeWidth={1.5} />
+      </span>
+    );
+  }
+  return (
+    <>
+      <span className="block font-hand text-[clamp(1rem,3.4vw,1.25rem)] text-[#5A5F58]">
+        {memory.text.split("\n")[0]}
+      </span>
+      <span className="mt-[4%] block h-[55%] bg-[repeating-linear-gradient(transparent_0_1.25rem,var(--color-line)_1.25rem_calc(1.25rem+1px))]" />
+    </>
   );
 }
 
@@ -202,7 +237,7 @@ function OnItsDay({ kept, memory, from, today }: Props & { today: string }) {
 }
 
 /** A memory given after its author's passing: their face, the years of their life, and one quiet line. */
-function AfterPassing({ kept, from }: Props) {
+function AfterPassing({ kept, memory, from }: Props) {
   const { opening, open } = useOpening(kept.id, "passing");
   const years = `${from.birthDate.slice(0, 4)} – ${from.deathDate?.slice(0, 4) ?? ""}`;
   const who = kept.who ? firstLetterLow(kept.who) : from.firstName;
@@ -230,7 +265,9 @@ function AfterPassing({ kept, from }: Props) {
           </div>
         </div>
         <h1 className="max-w-[16em] font-display text-[clamp(1.75rem,5vw,2.375rem)] leading-[1.25] font-normal text-balance text-ink">
-          Words {who} left for you, kept until now.
+          {memory.photo || memory.video
+            ? `${kept.who ?? from.firstName} left this for you, kept until now.`
+            : `Words ${who} left for you, kept until now.`}
         </h1>
         <Button size="lg" variant="outline" onClick={open} disabled={opening} className="min-w-48">
           Open

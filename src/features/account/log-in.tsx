@@ -1,11 +1,11 @@
 "use client";
 
-import { CircleAlert, UserRound } from "lucide-react";
+import { CircleAlert, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Button, PasswordInput, TextInput } from "@/components/ui";
-import { demoAccount } from "@/config/demo-account";
+import { adminAccount, demoAccount } from "@/config/demo-account";
 import { platform } from "@/config/platform";
 import { CardHeading, textLink } from "./account-parts";
 import { logIn, WrongDetails } from "./account-service";
@@ -61,8 +61,8 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
     setSending(true);
     setProblem(null);
     try {
-      await logIn({ email: email.trim(), password });
-      router.push(afterLogIn());
+      const { admin } = await logIn({ email: email.trim(), password });
+      router.push(admin ? "/admin" : afterLogIn());
     } catch (reason) {
       const wrong = reason instanceof WrongDetails;
       setProblem(wrong ? "wrong" : "away");
@@ -83,6 +83,7 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
       >
         <TextInput
           label="Email"
+          placeholder="name@example.com"
           name="email"
           type="email"
           inputMode="email"
@@ -101,6 +102,7 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
         />
         <PasswordInput
           label="Password"
+          placeholder="Your password"
           name="password"
           autoComplete="current-password"
           maxLength={128}
@@ -144,23 +146,29 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
         </Link>
       </p>
 
-      {/* While there is no back end: fills in the demo account, so trying the app is one tap on Log in. */}
-      <div className="mt-4 flex justify-center max-sm:short:mt-2">
-        <button
-          type="button"
-          disabled={sending}
-          onClick={() => {
-            setEmail(demoAccount.email);
-            setPassword(demoAccount.password);
-            setShown({});
-            setProblem(null);
-            form.current?.querySelector<HTMLButtonElement>("button[type=submit]")?.focus();
-          }}
-          className="inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full border-2 border-dashed border-line-strong px-5 font-medium text-forest transition-colors hover:border-forest hover:bg-ivory disabled:opacity-50 [&_svg]:size-5"
-        >
-          <UserRound aria-hidden="true" />
-          Demo account
-        </button>
+      {/* While there is no back end: fills in a demo account, so trying the app, or the admin area, is one tap on Log in. */}
+      <div className="mt-4 flex flex-wrap justify-center gap-2.5 max-sm:short:mt-2">
+        {[
+          { account: demoAccount, label: "Demo account", Icon: UserRound },
+          { account: adminAccount, label: "Admin demo", Icon: ShieldCheck },
+        ].map(({ account, label, Icon }) => (
+          <button
+            key={label}
+            type="button"
+            disabled={sending}
+            onClick={() => {
+              setEmail(account.email);
+              setPassword(account.password);
+              setShown({});
+              setProblem(null);
+              form.current?.querySelector<HTMLButtonElement>("button[type=submit]")?.focus();
+            }}
+            className="inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full border-2 border-dashed border-line-strong px-5 font-medium text-forest transition-colors hover:border-forest hover:bg-ivory disabled:opacity-50 [&_svg]:size-5"
+          >
+            <Icon aria-hidden="true" />
+            {label}
+          </button>
+        ))}
       </div>
     </AccountShell>
   );

@@ -2,7 +2,7 @@
 
 import { LockKeyhole, UserRound } from "lucide-react";
 import { useState } from "react";
-import { DateInput, TextArea, TextInput } from "@/components/ui";
+import { DateInput, TextArea, TextInput, pickState } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { Memory, Picked, Privacy, Profile } from "./onboarding-service";
 
@@ -30,6 +30,7 @@ export function FamilyNameField({ value, onChange, problems }: FieldsProps<Famil
   return (
     <TextInput
       label="Family name"
+      placeholder="e.g. The Bennetts"
       name="familyName"
       maxLength={60}
       autoComplete="off"
@@ -45,6 +46,7 @@ export function NameFields({ value, onChange, problems }: FieldsProps<Profile>) 
     <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
       <TextInput
         label="First name"
+        placeholder="e.g. Clara"
         name="firstName"
         autoComplete="given-name"
         maxLength={60}
@@ -54,6 +56,7 @@ export function NameFields({ value, onChange, problems }: FieldsProps<Profile>) 
       />
       <TextInput
         label="Last name"
+        placeholder="e.g. Bennett"
         name="lastName"
         autoComplete="family-name"
         maxLength={60}
@@ -80,6 +83,7 @@ export function AboutFields({ value, onChange }: Pick<FieldsProps<Profile>, "val
         />
         <TextInput
           label="Place of birth"
+          placeholder="e.g. Lyon"
           name="birthPlace"
           optional
           maxLength={80}
@@ -89,6 +93,7 @@ export function AboutFields({ value, onChange }: Pick<FieldsProps<Profile>, "val
       </div>
       <TextArea
         label="Your story in a few lines"
+        placeholder="Where you grew up, what you love, who you are in the family"
         name="story"
         optional
         rows={4}
@@ -99,6 +104,7 @@ export function AboutFields({ value, onChange }: Pick<FieldsProps<Profile>, "val
       />
       <TextInput
         label="Hobbies and interests"
+        placeholder="e.g. Gardening, old films, crosswords"
         name="interests"
         optional
         maxLength={160}
@@ -117,6 +123,7 @@ export function StoryFields({ value, onChange, problems, familyName }: FieldsPro
     <div className="grid gap-6">
       <TextInput
         label="Title"
+        placeholder="e.g. Sunday lunch at Grandma’s"
         name="title"
         maxLength={80}
         hint="For example: Grandma’s garden in summer"
@@ -138,6 +145,7 @@ export function StoryFields({ value, onChange, problems, familyName }: FieldsPro
         ) : (
           <TextInput
             label="The year it happened"
+            placeholder="e.g. 1975"
             name="year"
             inputMode="numeric"
             autoComplete="off"
@@ -167,6 +175,7 @@ export function StoryFields({ value, onChange, problems, familyName }: FieldsPro
       </div>
       <TextArea
         label="The story behind it"
+        placeholder="What happened, and who was there"
         name="memoryStory"
         optional
         rows={4}
@@ -216,7 +225,7 @@ function WhoCanSee({
             key={key}
             className={cn(
               "flex min-h-tap cursor-pointer items-start gap-3 rounded-xl border-2 bg-paper px-4 py-3 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest",
-              value === key ? "border-forest bg-sage-light" : "border-line-strong hover:border-forest",
+              pickState(value === key),
             )}
           >
             <input

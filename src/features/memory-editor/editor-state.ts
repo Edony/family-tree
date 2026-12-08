@@ -52,7 +52,8 @@ export type Problems = Partial<
   Record<"title" | "content" | "year" | "day" | "opensOn" | "recipients" | "uploads", string>
 >;
 
-export function emptyDraft(title = ""): Draft {
+/** A new memory, with the title and the person it was asked for, if any, already in it. */
+export function emptyDraft(title = "", about?: string): Draft {
   return {
     title,
     text: "",
@@ -63,7 +64,7 @@ export function emptyDraft(title = ""): Draft {
     month: "",
     year: "",
     place: "",
-    people: [currentPersonId],
+    people: about && about !== currentPersonId ? [currentPersonId, about] : [currentPersonId],
     privacy: "family",
     opensOn: "",
     to: "family",
