@@ -9,7 +9,8 @@ import { aMoment } from "@/lib/a-moment";
 
 /*
  * While there is no back end, what a member changes in Account settings is kept in this browser tab:
- * their email, which emails they want, and their trusted contacts. A changed password is kept only in memory.
+ * their email, which emails they want, their trusted contacts, and when they asked for a copy of everything. A changed
+ * password is kept only in memory.
  */
 
 const KEY = "settings";
@@ -20,6 +21,8 @@ interface Settings {
   email: string;
   notices: Record<Notice, boolean>;
   trusted: string[];
+  /** When they asked for a copy of everything, in milliseconds */
+  download?: number;
 }
 
 /** The demo account of whoever is signed in. */
@@ -65,6 +68,7 @@ export function useSettings(): Settings {
 export const setEmail = (email: string) => write({ email });
 export const setNotices = (notices: Settings["notices"]) => write({ notices });
 export const setTrusted = (trusted: string[]) => write({ trusted });
+export const askForDownload = () => write({ download: Date.now() });
 
 export const isPassword = (typed: string) => typed === password;
 export function setPassword(next: string) {

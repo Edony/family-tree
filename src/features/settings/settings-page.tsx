@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { AppPage } from "@/features/app-shell/app-page";
 import { FamilySettings } from "@/features/members/family-settings";
 import { isFounder } from "@/features/members/members-data";
+import { DownloadEverything } from "./download-everything";
 import { EmailPassword } from "./email-password";
 import { Leaving } from "./leaving";
 import { MyProfileSection } from "./my-profile-section";
@@ -25,6 +26,7 @@ const parts: Part[] = [
   { id: "notifications", label: "Notifications", content: <Notifications /> },
   { id: "trusted-contacts", label: "Trusted contacts", content: <TrustedContacts /> },
   { id: "text-size", label: "Text size", content: <TextSize /> },
+  { id: "download", label: "Download everything", content: <DownloadEverything /> },
   ...(isFounder(currentPersonId) ? [{ id: "family", label: "Your family", content: <FamilySettings /> }] : []),
 ];
 
