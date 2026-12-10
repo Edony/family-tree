@@ -290,3 +290,47 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32  0 0 0 0 .25  0 0 0 0 .16  0 0 0 .11 0'/%3E%3C/filter%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23m%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23f%29'/%3E%3C/svg%3E");
   background-size: 220px 220px;
 }
+
+/*
+ * A row in a list: a picture, the words, a badge or two, and an arrow, menu or button at the end. On a phone the
+ * badges go under the words, so a name is never cut short.
+ */
+@media (width < 40rem) {
+  .list-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    row-gap: 0.375rem;
+  }
+  .list-row > :first-child {
+    grid-row: span 2;
+  }
+  .list-row > :not(:first-child, :nth-child(2), :last-child) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .list-row > :last-child {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  /* The same row without a picture */
+  .list-row.no-picture {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .list-row.no-picture > :first-child {
+    grid-row: auto;
+  }
+  .list-row.no-picture > :not(:first-child, :last-child) {
+    grid-column: 1;
+    justify-self: start;
+  }
+  /* Where the words are long, such as an email, what is at the end goes under them too. */
+  .list-row.all-under {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .list-row.all-under > :not(:first-child, :nth-child(2)) {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+}

@@ -30,7 +30,7 @@ import {
   type Family,
   type User,
 } from "./admin-store";
-import { Panel, TeamActions, UserActions, empty, item } from "./admin-user";
+import { FewFirst, Panel, TeamActions, UserActions, item } from "./admin-user";
 import { USERS, UserStatusBadge } from "./admin-users";
 import { AskDialog } from "./ask-dialog";
 import { FilterButton } from "@/features/vault/filter-button";
@@ -63,7 +63,7 @@ const statuses = [
 
 /** A person in a family: who they are, their status, and the menu. */
 const person =
-  "grid min-h-16 grid-cols-[minmax(0,1fr)_auto_2.5rem] items-center sm:grid-cols-[minmax(0,1fr)_10rem_2.5rem] gap-3 px-3 py-2 [&>*:nth-child(2)]:justify-self-end";
+  "grid min-h-16 grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-x-3 gap-y-1 px-3 py-2 max-sm:[&>:nth-child(2)]:col-start-1 max-sm:[&>:nth-child(2)]:ml-14 max-sm:[&>:nth-child(2)]:justify-self-start max-sm:[&>:nth-child(3)]:col-start-2 max-sm:[&>:nth-child(3)]:row-span-2 max-sm:[&>:nth-child(3)]:row-start-1 sm:grid-cols-[minmax(0,1fr)_10rem_2.5rem] sm:[&>:nth-child(2)]:justify-self-end";
 
 /** Every family space: who looks after it, how many are in it, and how much it keeps. Found by name or Founder. */
 export function AdminFamilies() {
@@ -357,54 +357,50 @@ function OpenRequests({ inFamily }: { inFamily: Set<string> }) {
   ];
 
   return (
-    <Panel title="Requests">
-      {open.length ? (
-        <ul className="-mx-2 mt-3 grid gap-0.5">
-          {open.map((request) => (
-            <li key={request.id}>
-              <Link href={`${REQUESTS}/${request.id}`} className={item}>
-                <span className="grid min-w-0 flex-1 leading-snug">
-                  <span className="truncate text-ink">{nameOf(userOf(request.who))}</span>
-                  <span className="text-sm text-ink-soft">
-                    {request.what} · {daysAgoWords(request.daysAgo).toLowerCase()}
-                  </span>
+    <Panel title="Requests" count={open.length}>
+      <FewFirst
+        rows={open.map((request) => (
+          <li key={request.id}>
+            <Link href={`${REQUESTS}/${request.id}`} className={cn(item, "no-picture")}>
+              <span className="grid min-w-0 flex-1 leading-snug">
+                <span className="truncate text-ink">{nameOf(userOf(request.who))}</span>
+                <span className="text-sm text-ink-soft">
+                  {request.what} · {daysAgoWords(request.daysAgo).toLowerCase()}
                 </span>
-                {request.badge}
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-walnut" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={empty}>No requests.</p>
-      )}
+              </span>
+              {request.badge}
+              <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-walnut" />
+            </Link>
+          </li>
+        ))}
+        none="No requests."
+      />
     </Panel>
   );
 }
 
-/** Invitations the family sent that nobody has answered yet: who for, who sent them, and when. */
+/** Invitations the family sent that nobody has answered yet, newest first: who for, who sent them, and when. */
 function Invitations({ family }: { family: Family }) {
   const { userOf } = useAdmin();
-  const waiting = adminInvitations.filter((invitation) => invitation.family === family.id);
+  const waiting = adminInvitations
+    .filter((invitation) => invitation.family === family.id)
+    .sort((a, b) => a.daysAgo - b.daysAgo);
   return (
-    <Panel title="Invitations waiting">
-      {waiting.length ? (
-        <ul className="-mx-2 mt-3 grid gap-0.5">
-          {waiting.map((invitation) => (
-            <li key={invitation.id} className="flex min-h-14 items-center gap-3 px-2 py-2">
-              <span className="grid min-w-0 flex-1 leading-snug">
-                <span className="truncate text-ink">{invitation.name}</span>
-                <span className="text-sm text-ink-soft">
-                  From {userOf(invitation.by)?.firstName} · {daysAgoWords(invitation.daysAgo).toLowerCase()}
-                </span>
+    <Panel title="Invitations waiting" count={waiting.length}>
+      <FewFirst
+        rows={waiting.map((invitation) => (
+          <li key={invitation.id} className="flex min-h-14 items-center gap-3 px-2 py-2">
+            <span className="grid min-w-0 flex-1 leading-snug">
+              <span className="truncate text-ink">{invitation.name}</span>
+              <span className="text-sm text-ink-soft">
+                From {userOf(invitation.by)?.firstName} · {daysAgoWords(invitation.daysAgo).toLowerCase()}
               </span>
-              {invitation.expired && <Badge tone="gold">Expired</Badge>}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={empty}>None waiting.</p>
-      )}
+            </span>
+            {invitation.expired && <Badge tone="gold">Expired</Badge>}
+          </li>
+        ))}
+        none="None waiting."
+      />
     </Panel>
   );
 }

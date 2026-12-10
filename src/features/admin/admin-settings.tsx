@@ -124,7 +124,10 @@ function Team() {
     >
       <ul className="mt-6 grid gap-0.5 rounded-xl bg-ivory/60 p-1.5 ring-1 ring-line">
         {team.map((member) => (
-          <li key={member.id} className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-3 py-2">
+          <li
+            key={member.id}
+            className="list-row all-under flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 rounded-lg px-3 py-2"
+          >
             <Avatar name={member.name} photo={member.photo} size="sm" decorative />
             <span className="grid min-w-0 flex-1 leading-tight">
               <span className="text-ink">

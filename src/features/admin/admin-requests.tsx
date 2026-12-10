@@ -67,7 +67,7 @@ function Reveals() {
       <li key={request.id}>
         <Link
           href={`${REQUESTS}/${request.id}`}
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-linen"
+          className="list-row flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-linen"
         >
           <Avatar name={nameOf(member)} photo={member?.photo} size="sm" decorative />
           <span className="grid min-w-0 flex-1 leading-snug">
@@ -102,7 +102,7 @@ function Reports() {
       <li key={report.id}>
         <Link
           href={`${REQUESTS}/${report.id}`}
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-linen"
+          className="list-row flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-linen"
         >
           <Avatar name={nameOf(author)} photo={author?.photo} size="sm" decorative />
           <span className="grid min-w-0 flex-1 leading-snug">

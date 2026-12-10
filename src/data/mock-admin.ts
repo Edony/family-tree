@@ -633,6 +633,11 @@ export const adminInvitations: AdminInvitation[] = [
     by: "priya",
     daysAgo: 2,
   },
+  { id: "invite-rohan", family: "patel", name: "Rohan Patel", by: "arjun", daysAgo: 3 },
+  { id: "invite-kavya", family: "patel", name: "Kavya Shah", by: "priya", daysAgo: 5 },
+  { id: "invite-anil", family: "patel", name: "Anil Patel", by: "arjun", daysAgo: 8 },
+  { id: "invite-sunita", family: "patel", name: "Sunita Patel", by: "priya", daysAgo: 11 },
+  { id: "invite-nikhil", family: "patel", name: "Nikhil Mehta", by: "priya", daysAgo: 40, expired: true },
 ];
 
 export const contentReports: ContentReport[] = [

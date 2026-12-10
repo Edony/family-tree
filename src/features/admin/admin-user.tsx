@@ -235,8 +235,18 @@ export function UserActions({ user, inRow = false }: { user: User; inRow?: boole
 
 const sights = ["The family", "Only them", "Opens on a date", "After they’re gone"];
 
-/** A box on a person's or a family's page, with its title. */
-export function Panel({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+/** A box on a person's or a family's page, with its title, and how many are in it when it is a list. */
+export function Panel({
+  title,
+  count,
+  children,
+  className,
+}: {
+  title: string;
+  count?: number;
+  children: ReactNode;
+  className?: string;
+}) {
   const id = useId();
   return (
     <section
@@ -245,6 +255,7 @@ export function Panel({ title, children, className }: { title: string; children:
     >
       <h2 id={id} className="font-display text-xl text-ink">
         {title}
+        {!!count && <span className="ml-2 font-sans text-base text-ink-soft lining-nums">{count}</span>}
       </h2>
       {children}
     </section>
@@ -252,7 +263,31 @@ export function Panel({ title, children, className }: { title: string; children:
 }
 
 export const empty = "mt-3 text-ink-soft";
-export const item = "flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-linen";
+
+/** How many rows a list in a box shows before "Show all" */
+const FEW = 4;
+
+/** The rows of a list in a box: the first few, and the rest when asked for. */
+export function FewFirst({ rows, none }: { rows: ReactNode[]; none: string }) {
+  const [all, setAll] = useState(false);
+  if (!rows.length) return <p className={empty}>{none}</p>;
+  return (
+    <>
+      <ul className="-mx-2 mt-3 grid gap-0.5">{all ? rows : rows.slice(0, FEW)}</ul>
+      {rows.length > FEW && (
+        <button
+          type="button"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+          className="-mx-2 mt-1 min-h-11 justify-self-start rounded-lg px-2 font-medium text-forest transition-colors hover:bg-linen"
+        >
+          {all ? "Show less" : `Show all ${rows.length}`}
+        </button>
+      )}
+    </>
+  );
+}
+export const item = "list-row flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-linen";
 
 /** Who can let the team know this person has passed away. */
 function TrustedContacts({ user }: { user: User }) {
@@ -292,47 +327,44 @@ function AboutThem({ user }: { user: User }) {
   const reveal = useReveals().find((request) => request.member === user.id);
   const reported = contentReports.filter((report) => report.author === user.id);
   const outcome = { removed: "Removed", kept: "Kept" };
+  const rows = [
+    reveal && (
+      <li key={reveal.id}>
+        <Link href={`${REQUESTS}/${reveal.id}`} className={cn(item, "no-picture")}>
+          <span className="grid min-w-0 flex-1 leading-snug">
+            <span className="text-ink">Reveal After Passing</span>
+            <span className="text-sm text-ink-soft">
+              From {nameOf(userOf(reveal.reportedBy))} · {daysAgoWords(reveal.daysAgo).toLowerCase()}
+            </span>
+          </span>
+          {reveal.status === "waiting" ? (
+            <Badge className="lining-nums">{`Day ${Math.min(reveal.daysAgo + 1, rules.waitingDays)} of ${rules.waitingDays}`}</Badge>
+          ) : (
+            <RevealBadge status={reveal.status} />
+          )}
+          <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-walnut" />
+        </Link>
+      </li>
+    ),
+    ...reported.map((report) => (
+      <li key={report.id}>
+        <Link href={`${REQUESTS}/${report.id}`} className={cn(item, "no-picture")}>
+          <span className="grid min-w-0 flex-1 leading-snug">
+            <span className="text-ink">A reported {report.kind}</span>
+            <span className="text-sm text-ink-soft">
+              {report.reason} · {daysAgoWords(report.daysAgo).toLowerCase()}
+            </span>
+          </span>
+          {reports[report.id] ? <Badge>{outcome[reports[report.id]]}</Badge> : <Badge tone="gold">Open</Badge>}
+          <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-walnut" />
+        </Link>
+      </li>
+    )),
+  ].filter(Boolean);
 
   return (
-    <Panel title="Requests">
-      {reveal || reported.length ? (
-        <ul className="-mx-2 mt-3 grid gap-0.5">
-          {reveal && (
-            <li>
-              <Link href={`${REQUESTS}/${reveal.id}`} className={item}>
-                <span className="grid min-w-0 flex-1 leading-snug">
-                  <span className="text-ink">Reveal After Passing</span>
-                  <span className="text-sm text-ink-soft">
-                    From {nameOf(userOf(reveal.reportedBy))} · {daysAgoWords(reveal.daysAgo).toLowerCase()}
-                  </span>
-                </span>
-                {reveal.status === "waiting" ? (
-                  <Badge className="lining-nums">{`Day ${Math.min(reveal.daysAgo + 1, rules.waitingDays)} of ${rules.waitingDays}`}</Badge>
-                ) : (
-                  <RevealBadge status={reveal.status} />
-                )}
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-walnut" />
-              </Link>
-            </li>
-          )}
-          {reported.map((report) => (
-            <li key={report.id}>
-              <Link href={`${REQUESTS}/${report.id}`} className={item}>
-                <span className="grid min-w-0 flex-1 leading-snug">
-                  <span className="text-ink">A reported {report.kind}</span>
-                  <span className="text-sm text-ink-soft">
-                    {report.reason} · {daysAgoWords(report.daysAgo).toLowerCase()}
-                  </span>
-                </span>
-                {reports[report.id] ? <Badge>{outcome[reports[report.id]]}</Badge> : <Badge tone="gold">Open</Badge>}
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-walnut" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={empty}>No requests.</p>
-      )}
+    <Panel title="Requests" count={rows.length}>
+      <FewFirst rows={rows} none="No requests." />
     </Panel>
   );
 }
@@ -374,18 +406,15 @@ function History({ user }: { user: User }) {
 /** What the team has done, newest first, in a box of its own across the page. */
 export function TeamActions({ entries }: { entries: Activity[] }) {
   return (
-    <Panel title="Team actions" className="mt-6">
-      {entries.length ? (
-        <ul className="-mx-2 mt-3 grid gap-0.5">
-          {entries.map((entry) => (
-            <li key={entry.id}>
-              <ActivityRow entry={entry} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={empty}>Nothing done yet.</p>
-      )}
+    <Panel title="Team actions" count={entries.length} className="mt-6">
+      <FewFirst
+        rows={entries.map((entry) => (
+          <li key={entry.id}>
+            <ActivityRow entry={entry} />
+          </li>
+        ))}
+        none="Nothing done yet."
+      />
     </Panel>
   );
 }
