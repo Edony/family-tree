@@ -47,7 +47,7 @@ export function SearchBox({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={label}
-        className="block min-h-tap w-full rounded-full border-2 border-line-strong bg-paper py-2 pr-4 pl-12 text-ink transition-colors placeholder:text-ink-faint hover:border-forest"
+        className="block min-h-tap w-full rounded-full border-2 border-line-strong bg-paper py-2 pr-4 pl-12 text-ink transition-colors placeholder:text-ink-faint hover:border-forest focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10"
       />
     </label>
   );

@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { drafts, family } from "@/data/mock-family";
+import { allMemories, drafts } from "@/data/mock-family";
+import { WHO_COOKIE, whoFrom } from "@/data/signed-in";
 import { EditorWaiting } from "@/features/memory-editor/editor-waiting";
 import { EditMemory } from "@/features/memory-editor/memory-editor";
 
 type Params = PageProps<"/memories/[id]/edit">["params"];
 
 export function generateStaticParams() {
-  return [...family.memories, ...drafts].map((memory) => ({ id: memory.id }));
+  return [...allMemories, ...drafts].map((memory) => ({ id: memory.id }));
 }
 
-const find = (id: string) => [...family.memories, ...drafts].find((memory) => memory.id === id);
+const find = (id: string) => [...allMemories, ...drafts].find((memory) => memory.id === id);
 
 /** A memory saved on the Add memory page, while there is no back end to keep it. */
 const justSaved = (id: string) => id.startsWith("new-");
@@ -33,5 +35,7 @@ async function Edit({ params }: { params: Params }) {
   const { id } = await params;
   const memory = find(id);
   if (!memory && !justSaved(id)) notFound();
+  // Only the member who added it can change it; anyone else is taken to read it.
+  if (memory && memory.addedBy !== whoFrom((await cookies()).get(WHO_COOKIE)?.value)) redirect(`/memories/${id}`);
   return <EditMemory id={id} memory={memory} />;
 }

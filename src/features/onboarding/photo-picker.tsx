@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, ImagePlus, RotateCcw } from "lucide-react";
+import { Camera, CircleAlert, ImagePlus, RotateCcw } from "lucide-react";
 import { useId, useRef, useState, type DragEvent } from "react";
 import { Spinner } from "@/components/ui/loading";
 import { cn } from "@/lib/cn";
@@ -104,7 +104,7 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         className={cn(
-          "relative grid cursor-pointer place-items-center overflow-hidden transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-forest",
+          "group relative grid cursor-pointer place-items-center overflow-hidden transition-colors peer-focus-visible:[&>[data-change]]:opacity-100 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-forest",
           box,
           shown ? "bg-linen shadow-lifted" : "border-2 border-dashed bg-paper hover:border-forest hover:bg-ivory",
           !shown && (problem ? "border-danger" : over ? "border-forest bg-sage-light" : "border-line-strong"),
@@ -119,9 +119,21 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
               className={cn("absolute inset-0 size-full object-cover", sending && "opacity-50 grayscale-[0.4]")}
             />
             {sending && !sending.failed && (
-              <span className="relative flex items-center gap-2 rounded-full bg-paper/90 px-4 py-2 font-medium text-forest">
+              <span className="relative grid size-11 place-items-center rounded-full bg-paper/90 text-forest shadow-sm">
                 <Spinner />
-                Uploading…
+                <span className="sr-only">Uploading…</span>
+              </span>
+            )}
+            {/* A camera over the photo, to change it, when the pointer is over it. */}
+            {!sending && (
+              <span
+                aria-hidden="true"
+                data-change
+                className="absolute inset-0 grid place-items-center bg-forest-deep/35 opacity-0 transition-opacity group-hover:opacity-100"
+              >
+                <span className="grid size-11 place-items-center rounded-full bg-paper/90 text-forest shadow-sm">
+                  <Camera className="size-5" />
+                </span>
               </span>
             )}
             <span className="sr-only">{label}: chosen. Choose another photo</span>
@@ -135,14 +147,6 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
           </span>
         )}
       </label>
-      {shown && !sending && (
-        <label
-          htmlFor={id}
-          className="mx-auto inline-flex min-h-tap cursor-pointer items-center font-medium text-forest underline decoration-gold underline-offset-4 hover:decoration-forest"
-        >
-          Choose another photo
-        </label>
-      )}
       {problem && (
         <p id={`${id}-error`} role="alert" className="flex justify-center gap-2 text-sm font-medium text-danger">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />

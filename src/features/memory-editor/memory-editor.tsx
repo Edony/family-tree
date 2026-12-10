@@ -206,10 +206,11 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   );
   const details = (
     <div className="grid gap-12">
-      <div id="editor-when" className="scroll-mt-28">
+      {/* When and where sit together, as close as the fields within them. */}
+      <div id="editor-when" className="grid scroll-mt-28 gap-4">
         <WhenField draft={draft} change={change} problems={problems} today={today} />
+        <PlaceField draft={draft} change={change} />
       </div>
-      <PlaceField draft={draft} change={change} />
       <PeopleField draft={draft} change={change} />
     </div>
   );
@@ -303,18 +304,23 @@ function TitleField({ value, onChange, error }: { value: string; onChange: (valu
       <label htmlFor={id} className="font-medium text-ink">
         Title
       </label>
-      <input
+      {/* A long title wraps onto a second line instead of running out of sight; it stays one line of text. */}
+      <textarea
         id={id}
         name="title"
+        rows={1}
         maxLength={120}
         autoComplete="off"
         placeholder="Grandma’s garden in summer"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChange(event.target.value.replace(/\s*\n\s*/g, " "))}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.preventDefault();
+        }}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
-          "block w-full border-0 border-b-2 bg-transparent px-0 pt-1 pb-2 font-display text-[clamp(1.875rem,4.5vw,2.75rem)] leading-tight text-ink transition-colors placeholder:text-ink-faint/70 focus-visible:outline-none",
+          "block field-sizing-content w-full resize-none border-0 border-b-2 bg-transparent px-0 pt-1 pb-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight text-balance text-ink transition-colors placeholder:text-ink-faint/70 focus-visible:outline-none",
           error ? "border-danger" : "border-line-strong hover:border-forest focus:border-forest",
         )}
       />
@@ -347,7 +353,7 @@ function StoryField({ value, onChange }: { value: string; onChange: (value: stri
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-describedby={`${id}-hint`}
-        className="block w-full resize-y rounded-md border-2 border-line-strong bg-[linear-gradient(transparent_calc(2.25rem-1px),var(--color-line)_calc(2.25rem-1px))] bg-[length:100%_2.25rem] bg-local px-4 py-0 text-lg leading-[2.25rem] text-ink transition-colors hover:border-forest focus:border-forest"
+        className="block w-full resize-y rounded-md border-2 border-line-strong bg-[linear-gradient(transparent_calc(2.25rem-1px),var(--color-line)_calc(2.25rem-1px))] bg-[length:100%_2.25rem] bg-local px-4 py-0 text-lg leading-[2.25rem] text-ink transition-colors hover:border-forest focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10"
       />
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Select, TextArea, TextInput, useToast } from "@/components/ui";
+import { currentPersonId } from "@/data/mock-family";
 import type { Relationship } from "@/data/types";
 import { notYetSixteen, relationshipChoices, todayHere } from "./members-data";
 import { sendInvite, useFamilyLook, useInvitations } from "./members-store";
@@ -72,6 +73,7 @@ export function InviteDialog({
       relationship: form.relationship as Relationship,
       note: form.note.trim() || undefined,
       sentOn: todayHere(),
+      by: currentPersonId,
     });
     setBusy(false);
     const first = form.name.trim().split(" ")[0];

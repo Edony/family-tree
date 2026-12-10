@@ -1,3 +1,5 @@
+"use client";
+
 import { ImagePlus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -98,21 +100,25 @@ function Greet({ title, action, children }: { title: ReactNode; action?: ReactNo
   );
 }
 
+/**
+ * The family in a few numbers. On a phone, a short list, like the first page of a family book: what on the left,
+ * how many on the right. From a tablet up, figures side by side under a thin rule.
+ */
 function Figures() {
   const figures = familyFigures();
   return (
-    <dl className="mt-10 grid grid-cols-2 gap-y-6 border-t border-walnut/35 sm:grid-cols-3 lg:mt-12 xl:grid-cols-5">
+    <dl className="mt-6 mb-6 grid divide-y divide-walnut/15 border-y border-walnut/35 sm:mt-10 sm:mb-0 sm:grid-cols-3 sm:gap-y-6 sm:divide-y-0 sm:border-b-0 lg:mt-12 xl:grid-cols-5">
       {figures.map(({ value, label, year }, i) => (
         <div
           key={label}
           className={cn(
-            "flex flex-col-reverse pt-4 pr-5",
+            "flex items-baseline justify-between gap-4 py-2.5 sm:flex-col-reverse sm:items-start sm:justify-start sm:gap-0 sm:pt-4 sm:pr-5 sm:pb-0",
             i % 3 !== 0 && "sm:max-xl:border-l sm:max-xl:border-walnut/20 sm:max-xl:pl-6",
             i > 0 && "xl:border-l xl:border-walnut/20 xl:pl-6",
           )}
         >
-          <dt className="mt-1 text-ink-soft">{label}</dt>
-          <dd className="font-display text-[2.125rem] leading-none text-forest lining-nums sm:text-[2.625rem]">
+          <dt className="text-ink-soft sm:mt-1">{label}</dt>
+          <dd className="font-display text-2xl leading-none text-forest lining-nums sm:text-[2.625rem]">
             {year ? value : value.toLocaleString("en-GB")}
           </dd>
         </div>

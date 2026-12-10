@@ -1,16 +1,32 @@
 "use client";
 
-import { Suspense, type ReactNode } from "react";
-import { PenLine } from "lucide-react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Ellipsis, PencilLine, PenLine, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Avatar, ButtonLink, Loading, Pager, smallPill, Tabs, usePageInAddress, usePages } from "@/components/ui";
+import {
+  Avatar,
+  Button,
+  ButtonLink,
+  Loading,
+  Modal,
+  Pager,
+  menuPanel,
+  menuRow,
+  Tabs,
+  usePageInAddress,
+  usePages,
+  useToast,
+} from "@/components/ui";
 import { currentPersonId, fullName, getPerson } from "@/data/mock-family";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { AppPage } from "@/features/app-shell/app-page";
 import { useShowEmpty } from "@/features/app-shell/show-empty";
 import { useVault } from "@/features/vault/vault-data";
+import { forgetDraft, markDeleted } from "@/features/vault/vault-store";
+import { deleteMemory } from "@/features/memory-editor/editor-state";
+import { forgetMemory } from "@/features/memory/saved-memories";
 import type { Memory } from "@/data/types";
 import { openHref, useLetters, type Letter } from "./letters";
 
@@ -303,6 +319,21 @@ function Written() {
 }
 
 function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    setBusy(true);
+    await deleteMemory();
+    forgetMemory(memory.id);
+    forgetDraft(memory.id);
+    markDeleted(memory.id);
+    setBusy(false);
+    setAsking(false);
+    toast({ tone: "success", message: "The letter was deleted." });
+  }
+
   const names = namesOf(memory);
   const to = names.length ? names.join(names.length > 2 ? ", " : " and ") : "the family";
   const opensOn = memory.reveal?.opensOn;
@@ -314,7 +345,12 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
       ? `${open ? "Opened" : "Opens"} on ${formatDate(opensOn)}`
       : "No day chosen yet";
   return (
-    <div className={cn(row, "bg-paper shadow-soft ring-1 ring-line")}>
+    <div
+      className={cn(
+        row,
+        "grid-cols-[auto_minmax(0,1fr)_auto]! items-start bg-paper shadow-soft ring-1 ring-line sm:items-center",
+      )}
+    >
       <Envelope kind={passed ? "passed" : open ? "coming" : "waiting"} to={names[0] ?? "Family"} />
       <span className="grid min-w-0 gap-0.5">
         <Link
@@ -326,14 +362,91 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
         <span className="text-ink-soft">To {to}</span>
         <span className="text-walnut lining-nums">{when}</span>
       </span>
-      <span className="col-span-2 flex flex-wrap gap-2 sm:col-span-1 sm:justify-end">
-        <Link href={`/memories/${memory.id}/edit`} className={smallPill}>
-          Edit
-        </Link>
-        <Link href={`/memories/${memory.id}/edit#editor-who`} className={smallPill}>
-          Who and when
-        </Link>
-      </span>
+      <LetterMenu memory={memory} onDelete={() => setAsking(true)} />
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        title={`Delete “${memory.title}”?`}
+        description={
+          open
+            ? "It will be taken away from the people it was for, with everything in it. This cannot be undone."
+            : "It will be gone, and nobody will receive it. This cannot be undone."
+        }
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setAsking(false)}>
+              Keep it
+            </Button>
+            <Button variant="danger" loading={busy} onClick={remove}>
+              Delete letter
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+/** The three dots on a letter written here: change it, or delete it. */
+function LetterMenu({ memory, onDelete }: { memory: Memory; onDelete: () => void }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  const item = cn(menuRow, "[&_svg]:size-5 [&_svg]:text-walnut");
+  return (
+    <div ref={root} className={cn("relative", open && "z-30")}>
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((now) => !now)}
+        className="grid size-12 cursor-pointer place-items-center rounded-full text-ink transition-colors hover:bg-linen hover:text-forest aria-expanded:bg-linen aria-expanded:text-forest [&_svg]:size-6"
+      >
+        <Ellipsis aria-hidden="true" />
+        <span className="sr-only">Options for {memory.title}</span>
+      </button>
+      {open && (
+        <ul className={cn(menuPanel, "top-full right-0 w-56")}>
+          <li>
+            <Link href={`/memories/${memory.id}/edit`} className={item}>
+              <PencilLine aria-hidden="true" />
+              Edit
+            </Link>
+          </li>
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onDelete();
+              }}
+              className={cn(item, "text-danger hover:bg-danger-soft [&_svg]:text-danger")}
+            >
+              <Trash2 aria-hidden="true" />
+              Delete
+            </button>
+          </li>
+        </ul>
+      )}
     </div>
   );
 }

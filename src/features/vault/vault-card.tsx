@@ -53,7 +53,7 @@ function PrivacyBadge({ memory, draft, today }: { memory: Memory; draft?: boolea
 function Cover({ memory }: { memory: Memory }) {
   const old = Number(memory.eventDate.slice(0, 4)) < OLD;
   return (
-    <span className="relative block aspect-[4/3] overflow-hidden rounded-t-xl bg-linen">
+    <span className="relative block aspect-[16/10] overflow-hidden rounded-t-xl bg-linen xl:aspect-[4/3]">
       {memory.photo ? (
         <Image
           src={memory.photo.src}
@@ -84,7 +84,7 @@ function Cover({ memory }: { memory: Memory }) {
           </span>
         </>
       ) : (
-        <span className="paper-grain flex size-full flex-col justify-center gap-3 bg-ivory px-7">
+        <span className="paper-grain flex size-full flex-col justify-center gap-3 bg-ivory px-5 xl:px-7">
           <Feather aria-hidden="true" className="size-6 shrink-0 text-gold" strokeWidth={1.5} />
           <span className="line-clamp-3 font-display text-xl leading-snug text-ink-soft italic">{memory.text}</span>
         </span>
@@ -114,18 +114,18 @@ export function VaultCard({
   return (
     <article className="group relative flex h-full flex-col rounded-xl has-[[aria-expanded=true]]:z-30 bg-paper shadow-[0_1px_2px_rgb(28_36_32/0.06),0_12px_28px_-20px_rgb(28_36_32/0.45)] ring-1 ring-line transition duration-300 hover:-translate-y-0.5 hover:shadow-over motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <Cover memory={memory} />
-      <div className="flex flex-1 flex-col gap-1 px-5 pt-4 pb-5">
+      <div className="flex flex-1 flex-col gap-0.5 px-4 pt-3 pb-4 xl:gap-1 xl:px-5 xl:pt-4 xl:pb-5">
         {/* The whole card opens it; the options sit above. */}
         <Link
           href={opens}
-          className="line-clamp-2 rounded-sm font-display text-[1.375rem] leading-snug text-ink after:absolute after:inset-0 after:rounded-xl group-hover:text-forest"
+          className="line-clamp-2 rounded-sm font-display text-xl leading-snug xl:text-[1.375rem] text-ink after:absolute after:inset-0 after:rounded-xl group-hover:text-forest"
         >
           {memory.title}
         </Link>
-        <p className="text-ink-soft lining-nums">
+        <p className="text-[0.9375rem] text-ink-soft lining-nums xl:text-base">
           {draft ? `Last changed on ${formatDate(memory.addedOn)}` : formatWhen(memory.eventDate, memory.dateKnown)}
         </p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-4">
+        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-3 xl:pt-4">
           <PrivacyBadge memory={memory} draft={draft} today={today} />
           {waiting && reveal && (
             <span className="text-ink-soft">

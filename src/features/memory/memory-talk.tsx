@@ -163,11 +163,7 @@ function AddYourOwn({ memory }: { memory: Memory }) {
   }
 
   return (
-    <form
-      onSubmit={add}
-      noValidate
-      className="grid gap-4 rounded-xl bg-paper p-5 shadow-soft ring-1 ring-line sm:p-7"
-    >
+    <form onSubmit={add} noValidate className="grid gap-4 rounded-xl bg-paper p-5 shadow-soft ring-1 ring-line sm:p-7">
       <div className="flex items-center gap-4">
         {me && <Avatar name={fullName(me)} photo={me.photo} size="md" decorative />}
         <label htmlFor={id} className="font-display text-[1.5rem] leading-tight text-ink">
@@ -188,7 +184,7 @@ function AddYourOwn({ memory }: { memory: Memory }) {
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
-          "block w-full resize-y rounded-md border-2 bg-[linear-gradient(transparent_calc(2.25rem-1px),var(--color-line)_calc(2.25rem-1px))] bg-[length:100%_2.25rem] bg-local px-4 py-0 text-lg leading-[2.25rem] text-ink transition-colors placeholder:text-ink-faint",
+          "block w-full resize-y rounded-md border-2 bg-[linear-gradient(transparent_calc(2.25rem-1px),var(--color-line)_calc(2.25rem-1px))] bg-[length:100%_2.25rem] bg-local px-4 py-0 text-lg leading-[2.25rem] text-ink transition-colors placeholder:text-ink-faint focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-forest/10",
           error ? "border-danger" : "border-line-strong hover:border-forest focus:border-forest",
         )}
       />

@@ -1,3 +1,5 @@
+import { currentPersonId } from "./mock-family";
+
 /**
  * What the family did that concerns Clara, while there is no back end. All of it is invented. Each one says how
  * many minutes ago it happened, so the sample always reads as recent: today, this week and earlier.
@@ -18,7 +20,7 @@ export type NoticeKind =
   | "left"
   /** Someone chose Clara as one of their trusted contacts */
   | "trusted"
-  /** Someone reported that Clara has passed away, in Reveal After Passing */
+  /** A trusted contact, named, reported that Clara has passed away, in Reveal After Passing */
   | "report";
 
 export interface Notice {
@@ -39,8 +41,8 @@ export interface Notice {
 const HOUR = 60;
 const DAY = 24 * HOUR;
 
-export const notices: Notice[] = [
-  { id: "n-report", kind: "report", ago: 40, from: [] },
+const forClara: Notice[] = [
+  { id: "n-report", kind: "report", ago: 40, from: ["hannah"] },
   { id: "n-moon", kind: "memory", ago: 2 * HOUR, from: ["thomas"], memory: "moon-landing" },
   { id: "n-hearts-lucy", kind: "hearts", ago: 5 * HOUR, from: ["daniel", "hannah"], memory: "lucy-born" },
   {
@@ -83,3 +85,22 @@ export const notices: Notice[] = [
   { id: "n-cardigan", kind: "memory", ago: 15 * DAY, from: ["eleanor"], memory: "good-cardigan", read: true },
   { id: "n-hannah", kind: "joined", ago: 20 * DAY, from: ["hannah"], read: true },
 ];
+
+/** Hannah's, with the member demo account: what the family did around her memories, and nothing of Clara's. */
+const forHannah: Notice[] = [
+  {
+    id: "h-sunday",
+    kind: "comment",
+    ago: 3 * HOUR,
+    from: ["clara"],
+    memory: "sunday-lunch",
+    quote: "The roast potatoes were the best yet. Same again next week?",
+  },
+  { id: "h-hearts-theo", kind: "hearts", ago: 9 * HOUR, from: ["clara", "eleanor", "thomas"], memory: "theo-and-dad" },
+  { id: "h-film", kind: "memory", ago: 2 * DAY, from: ["clara"], memory: "lucy-and-grandma-film", read: true },
+  { id: "h-trusted", kind: "trusted", ago: 5 * DAY, from: ["clara"], read: true },
+  { id: "h-moon", kind: "memory", ago: 9 * DAY, from: ["thomas"], memory: "moon-landing", read: true },
+];
+
+/** What concerns the member signed in. */
+export const notices: Notice[] = currentPersonId === "hannah" ? forHannah : forClara;

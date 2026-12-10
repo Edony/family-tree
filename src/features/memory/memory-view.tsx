@@ -15,7 +15,7 @@ import { deleteMemory } from "@/features/memory-editor/editor-state";
 import { PhotoViewer } from "@/features/timeline/photo-viewer";
 import { Conversation, Hearts, personHref } from "./memory-talk";
 import { isGiven, justOpened, useOpened } from "@/features/reveal/opened";
-import { BackToLetters, NextLetter } from "@/features/letters/letter-ways";
+import { BackToLetters } from "@/features/letters/letter-ways";
 import { BackToVault } from "@/features/vault/back-to-vault";
 import { forgetMemory, useInBrowser, useSavedMemory } from "./saved-memories";
 
@@ -173,7 +173,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
     setViewing(Number(event.currentTarget.dataset.at));
   }
 
-  const back = given ? <BackToLetters /> : <BackToVault />;
+  const back = given ? <BackToLetters /> : <BackToVault orBack />;
   const when = (
     <>
       {formatWhen(memory.eventDate, memory.dateKnown)}
@@ -341,7 +341,6 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
       </div>
 
       {talk && <Conversation memory={memory} />}
-      {given && <NextLetter id={memory.id} />}
 
       {viewing !== null && (
         <PhotoViewer

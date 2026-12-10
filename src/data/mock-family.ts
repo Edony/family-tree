@@ -1,3 +1,4 @@
+import { readWho } from "./signed-in";
 import type { Family, Memory, Person, Union } from "./types";
 
 /**
@@ -907,10 +908,39 @@ export const drafts: Memory[] = [
   },
 ];
 
-export const family: Family = { id: "bennett", name: "The Bennetts", people, unions, memories };
+/** The person signed in while there is no back end: Clara, or Hannah with the member demo account. */
+export const currentPersonId: string = readWho();
 
-/** The person signed in while there is no back end. */
-export const currentPersonId = "clara";
+const today = () => {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+};
+
+/**
+ * Whether a memory reaches this person, as the back end would decide: their own always; the family's always;
+ * "Only me" never; one kept for a day once the day has come, or before it when they were told it is coming;
+ * one left for after its author's passing once the author has passed away. In each case, only if it is for them.
+ */
+export function canSee(memory: Memory, who: string): boolean {
+  if (memory.addedBy === who || memory.privacy === "family") return true;
+  if (memory.privacy === "me") return false;
+  const forThem = memory.reveal?.to === "family" || (memory.reveal?.to.includes(who) ?? false);
+  if (!forThem) return false;
+  if (memory.privacy === "after-passing") return Boolean(people.find((p) => p.id === memory.addedBy)?.deathDate);
+  return (memory.reveal?.opensOn ?? "") <= today() || memory.reveal?.tell === true;
+}
+
+/** Every memory in the sample, whoever can see it. Only the server's checks use this. */
+export const allMemories = memories;
+
+/** The family as the signed-in person sees it: only the memories that reach them. */
+export const family: Family = {
+  id: "bennett",
+  name: "The Bennetts",
+  people,
+  unions,
+  memories: memories.filter((memory) => canSee(memory, currentPersonId)),
+};
 
 /**
  * Memories in the family that are not shared with Clara, such as Thomas's own notes. Only their ids are here: the

@@ -12,9 +12,10 @@ const PHOTOS = 'assets/photos/', STORE = 'family-tree-added-v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-const ME = window.FAMILY.me;
+/* the person signed in, given by the app around the tree; Clara when it is opened on its own */
+const ME = (p => p && window.FAMILY.people[p] ? p : window.FAMILY.me)(new URLSearchParams(location.search).get('me'));
 
-let fam, size = 'today', view = '1', sel = ME, opened = false, zoom = 1, fitted = true, base = {w: 800, h: 600};
+let fam, view = '1', sel = ME, opened = false, zoom = 1, fitted = true, base = {w: 800, h: 600};
 let shut = new Set();
 let added = read();
 
@@ -29,7 +30,6 @@ function build() {
   fam = {people: {}, couples: []};
   Object.entries(window.FAMILY.people).forEach(([id, p]) => fam.people[id] = Object.assign({}, p));
   fam.couples = window.FAMILY.couples.map((c, i) => ({id: 'c' + i, a: c.a, b: c.b, m: c.m, k: c.k.slice()}));
-  if (size === 'future') grow();
   const lost = added.filter(op => fam.people[op.to] && attach(op));
   index();
   if (!fam.people[sel]) sel = ME;
@@ -60,32 +60,6 @@ function attach(op) {
   fam.people[id] = Object.assign({}, op.p);
   return '';
 }
-/* an example of the same family, years from now */
-function grow() {
-  let seed = 11, n = 0;
-  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const names = 'James Alice Henry Grace Samira Peter Nora Louis Emma Adam Iris Felix Maya Hugo Clare Simon Elsie Joel Anna Marcus Ivy Leo Freya Owen Zara Max Edith Kai Nina Ralph Lena Otto Vera Finn Cora Amir Tess Jonah Wren Luca Ada Miles Ines Rory Beth Elias June Arlo Kira Dylan'.split(' ');
-  const last = 'Cole Marsh Okoro Lind Weber Shah Reid Novak Costa Hale Ito Byrne'.split(' ');
-  const total = () => Object.keys(fam.people).length;
-  const make = (surname, y) => { const id = 'f' + n, nm = names[n % names.length]; n++; fam.people[id] = {n: nm + ' ' + surname, d: 'b. ' + y, born: String(y), bio: ''}; return id; };
-  const sur = id => fam.people[id].n.split(' ').pop();
-  const family = (id, kids) => {
-    const y = yearOf(fam.people[id]), p = make(last[Math.floor(rnd() * last.length)], y + Math.floor(rnd() * 5) - 2);
-    const nm = first(fam.people[p]); fam.people[p].n = (nm === first(fam.people[id]) ? names[(n + 7) % names.length] : nm) + ' ' + sur(id);
-    const c = {id: 'g' + id, a: id, b: p, m: String(y + 25), k: []};
-    for (let i = 0; i < kids; i++) c.k.push(make(sur(id), y + 27 + i * 3));
-    fam.couples.push(c); return c.k;
-  };
-  let layer = [];
-  [[0, [1947, 1956]], [1, [1949, 1955]]].forEach(([i, ys]) => ys.forEach(y => { const id = make(sur(fam.couples[i].a), y); fam.couples[i].k.push(id); layer.push(id); }));
-  for (let g = 0; g < 5 && total() < 260; g++) {
-    let next = [];
-    layer.forEach(id => { if (total() < 260 && yearOf(fam.people[id]) < 2050) next = next.concat(family(id, 2 + Math.floor(rnd() * 2))); });
-    if (g === 1) next = next.concat(['theo', 'lucy', 'oliver']);
-    layer = next;
-  }
-}
-
 /* ---------- rows: who stands where ---------- */
 /* closest positions to the wished ones that keep their order and do not overlap */
 function settle(wish, w, gap) {
@@ -247,10 +221,9 @@ function draw(keep) {
   document.querySelector('.ft').dataset.kind = view;
   drawTree();
   const count = Object.keys(fam.people).length, gens = rows(new Set(Object.keys(fam.people)), {w: 1, pair: 0, gap: 0, left: 0, right: 0}).layers.length;
-  $('ft-facts').textContent = count + ' people, ' + gens + ' generations' + (size === 'future' ? ' (an example of the family years from now)' : '');
+  $('ft-facts').textContent = count + ' people, ' + gens + ' generations';
   const c = document.querySelector('#nav-tree .count'); if (c) c.textContent = count;
   document.querySelectorAll('.ft-kinds button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
-  document.querySelectorAll('.ft-size button').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === size));
   if (keep) scale(zoom); else fit();
   details();
   try { history.replaceState(null, '', '#' + view + '-' + sel); } catch {}
@@ -331,7 +304,6 @@ function story(id, kinToo) {
 
 /* ---------- controls ---------- */
 document.querySelectorAll('.ft-kinds button').forEach(b => b.addEventListener('click', () => { view = b.dataset.view; opened = false; reveal(sel); draw(); }));
-document.querySelectorAll('.ft-size button').forEach(b => b.addEventListener('click', () => { size = b.dataset.size; opened = false; build(); foldFar(); reveal(sel); draw(); }));
 $('z-in').addEventListener('click', () => { fitted = false; scale(zoom * 1.2); });
 $('z-out').addEventListener('click', () => { fitted = false; scale(zoom / 1.2); });
 $('z-fit').addEventListener('click', fit);
@@ -468,7 +440,6 @@ form.addEventListener('submit', async e => {
 
 /* ---------- start ---------- */
 const h = /^#(?:([123])-)?([\w-]+)$/.exec(location.hash);
-if (/[?&]size=future/.test(location.search)) size = 'future';
 build(); foldFar();
 if (h) { if (h[1]) view = h[1]; if (fam.people[h[2]]) sel = h[2]; }
 reveal(sel);

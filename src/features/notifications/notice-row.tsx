@@ -28,21 +28,21 @@ const signs: Record<NoticeKind, LucideIcon> = {
   report: ShieldAlert,
 };
 
-/** The face of who it is about, with a small sign of what happened. The report has no face. */
+/** The face of who it is about, with a small sign of what happened. */
 function Face({ notice }: { notice: Told }) {
   const Sign = signs[notice.kind];
   if (!notice.person) {
     return (
-      <span className="grid size-14 shrink-0 place-items-center rounded-full bg-linen text-walnut ring-1 ring-walnut/25">
-        <Sign aria-hidden="true" className="size-6" strokeWidth={1.75} />
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linen text-walnut ring-1 ring-walnut/25">
+        <Sign aria-hidden="true" className="size-5" strokeWidth={1.75} />
       </span>
     );
   }
   return (
     <span className="relative shrink-0">
-      <Avatar name={fullName(notice.person)} photo={notice.person.photo} size="md" decorative />
-      <span className="absolute -right-1 -bottom-1 grid size-6 place-items-center rounded-full bg-paper text-walnut ring-1 ring-line">
-        <Sign aria-hidden="true" className={cn("size-3.5", notice.kind === "hearts" && "fill-gold text-gold")} />
+      <Avatar name={fullName(notice.person)} photo={notice.person.photo} size="sm" decorative />
+      <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-paper text-walnut ring-1 ring-line">
+        <Sign aria-hidden="true" className={cn("size-3", notice.kind === "hearts" && "fill-gold text-gold")} />
       </span>
     </span>
   );
@@ -57,8 +57,10 @@ export function NoticeRow({ notice, now, onGo }: { notice: Told; now: number; on
     <>
       <Face notice={notice} />
       <span className="grid min-w-0 flex-1 gap-0.5">
-        <span className={cn("text-pretty text-ink", notice.unread && "font-semibold")}>{notice.text}</span>
-        {notice.more && <span className="text-pretty text-ink-soft">{notice.more}</span>}
+        <span className={cn("text-[1.0625rem] leading-snug text-pretty text-ink", notice.unread && "font-semibold")}>
+          {notice.text}
+        </span>
+        {notice.more && <span className="text-sm text-pretty text-ink-soft">{notice.more}</span>}
         <span className="text-sm text-walnut">{whenWords(notice.ago, now)}</span>
       </span>
       {notice.unread && (
@@ -71,16 +73,16 @@ export function NoticeRow({ notice, now, onGo }: { notice: Told; now: number; on
 
   if (notice.open) {
     return (
-      <div className="grid gap-3 rounded-lg bg-linen/70 p-3 ring-1 ring-walnut/30 sm:p-4">
-        <div className="flex items-start gap-3.5">{body}</div>
-        <Button onClick={stillHere} className="justify-self-start sm:ml-[4.375rem]">
+      <div className="grid gap-2.5 rounded-lg bg-linen/70 px-3 py-2.5 ring-1 ring-walnut/30">
+        <div className="flex items-start gap-3">{body}</div>
+        <Button onClick={stillHere} className="min-h-10! justify-self-start px-5! text-[0.9375rem]! sm:ml-[3.25rem]">
           I’m still here
         </Button>
       </div>
     );
   }
 
-  if (!notice.href) return <div className="flex items-start gap-3.5 p-3">{body}</div>;
+  if (!notice.href) return <div className="flex items-start gap-3 px-3 py-2.5">{body}</div>;
   return (
     <Link
       href={notice.href}
@@ -88,7 +90,7 @@ export function NoticeRow({ notice, now, onGo }: { notice: Told; now: number; on
         markRead(notice.id);
         onGo?.();
       }}
-      className="flex items-start gap-3.5 rounded-lg p-3 transition-colors hover:bg-linen"
+      className="flex items-start gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-linen"
     >
       {body}
     </Link>

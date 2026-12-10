@@ -101,7 +101,7 @@ function Vault() {
                 setFilters(noFilters);
                 if (pager.page > 1) pager.go(1);
               }}
-              className="order-last min-h-12 cursor-pointer justify-self-start px-2 text-forest underline decoration-gold decoration-2 underline-offset-6 hover:decoration-forest sm:order-first"
+              className="order-last col-span-2 min-h-12 cursor-pointer justify-self-start px-2 text-forest underline decoration-gold decoration-2 underline-offset-6 hover:decoration-forest sm:order-first"
             >
               Clear
             </button>
@@ -109,7 +109,7 @@ function Vault() {
           <FilterButton
             label="Show"
             icon={Archive}
-            className="col-span-2"
+            className={inView.length > 0 ? undefined : "col-span-2"}
             options={viewChoices}
             value={view}
             onChange={(next) => router.replace(next === "all" ? VAULT : `${VAULT}?show=${next}`, { scroll: false })}

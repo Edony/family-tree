@@ -31,7 +31,7 @@ function triggerClass(open: boolean, error?: string) {
     shape(),
     border(error),
     "flex cursor-pointer items-center justify-between gap-3 text-left disabled:cursor-not-allowed",
-    open && "border-forest",
+    open && "border-forest ring-4 ring-forest/10",
   );
 }
 

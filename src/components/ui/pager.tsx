@@ -39,12 +39,12 @@ export function Pager({
   bare?: boolean;
 }) {
   if (pages < 2) return null;
-  const step = "grid size-10 cursor-pointer place-items-center rounded-full transition-colors";
+  const step = "grid size-8 cursor-pointer place-items-center rounded-full text-sm transition-colors";
   return (
     <nav
       aria-label="Pages"
       className={cn(
-        "flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5",
+        "flex flex-wrap items-center gap-x-6 gap-y-2 py-2",
         noun ? "justify-between" : "justify-center",
         bare ? "px-1" : "border-t border-line px-4",
       )}
@@ -65,7 +65,7 @@ export function Pager({
               "text-forest hover:bg-linen disabled:cursor-default disabled:text-ink-faint disabled:hover:bg-transparent",
             )}
           >
-            <ChevronLeft aria-hidden="true" className="size-5" />
+            <ChevronLeft aria-hidden="true" className="size-4" />
             <span className="sr-only">Page before</span>
           </button>
         </li>
@@ -96,7 +96,7 @@ export function Pager({
               "text-forest hover:bg-linen disabled:cursor-default disabled:text-ink-faint disabled:hover:bg-transparent",
             )}
           >
-            <ChevronRight aria-hidden="true" className="size-5" />
+            <ChevronRight aria-hidden="true" className="size-4" />
             <span className="sr-only">Next page</span>
           </button>
         </li>

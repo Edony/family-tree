@@ -3,14 +3,15 @@
  * Replace the bodies when the real service exists; the pages do not need to change.
  *
  * The demo accounts in src/config/demo-account.ts log in with their own password only. The admin one is told apart,
- * so it can be taken to the admin area.
+ * so it can be taken to the admin area, and the member one signs in as Hannah instead of Clara.
  *
  * To show how mistakes look: an email starting with "error@" always fails as if the service were away,
  * and logging in with an email starting with "wrong@" fails as if the password did not match.
  * A reset link opens the form with any token, such as /reset-password?token=demo. With no token, or the token
  * "expired", the link has run out; with the token "error", saving fails as if the service were away.
  */
-import { adminAccount, demoAccount } from "@/config/demo-account";
+import { adminAccount, demoAccount, memberAccount } from "@/config/demo-account";
+import type { Who } from "@/data/signed-in";
 import { aMoment } from "@/lib/a-moment";
 
 export interface NewAccount {
@@ -32,19 +33,28 @@ export async function createAccount(account: NewAccount): Promise<void> {
 /** The email and password do not belong together. Said kindly to the person, never which one was wrong. */
 export class WrongDetails extends Error {}
 
-export async function logIn({ email, password }: { email: string; password: string }): Promise<{ admin: boolean }> {
+export async function logIn({
+  email,
+  password,
+}: {
+  email: string;
+  password: string;
+}): Promise<{ admin: boolean; who: Who }> {
   await pretend(email);
   const typed = email.toLowerCase();
   const demo = typed === demoAccount.email;
   const admin = typed === adminAccount.email;
+  const member = typed === memberAccount.email;
   if (
     typed.startsWith("wrong@") ||
     (demo && password !== demoAccount.password) ||
-    (admin && password !== adminAccount.password)
+    (admin && password !== adminAccount.password) ||
+    (member && password !== memberAccount.password)
   ) {
     throw new WrongDetails("The email and password do not match.");
   }
-  return { admin };
+  // Any other email is let in as Clara, so the app can be tried with any address.
+  return { admin, who: member ? "hannah" : "clara" };
 }
 
 export async function resendVerification(email: string): Promise<void> {

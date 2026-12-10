@@ -2,7 +2,8 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useToast } from "@/components/ui";
-import { demoAccount } from "@/config/demo-account";
+import { demoAccount, memberAccount } from "@/config/demo-account";
+import { currentPersonId } from "@/data/mock-family";
 import { trustedContacts } from "@/data/mock-activity";
 import { aMoment } from "@/lib/a-moment";
 
@@ -21,13 +22,16 @@ interface Settings {
   trusted: string[];
 }
 
+/** The demo account of whoever is signed in. */
+const account = currentPersonId === "hannah" ? memberAccount : demoAccount;
+
 const start: Settings = {
-  email: demoAccount.email,
+  email: account.email,
   notices: { memories: true, talk: true, invitations: true, reveals: true },
   trusted: trustedContacts,
 };
 let state: Settings | null = null;
-let password: string = demoAccount.password;
+let password: string = account.password;
 const listeners = new Set<() => void>();
 
 function read(): Settings {

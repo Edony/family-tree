@@ -91,7 +91,9 @@ export function described(id: string, hint?: string, error?: string): string | u
 
 export const control =
   "block w-full min-w-0 border-2 bg-paper px-4 text-base text-ink " +
-  "placeholder:text-ink-faint transition-colors " +
+  "placeholder:text-ink-faint transition-[border-color,box-shadow] " +
+  // In focus: the border turns forest with a soft halo, in place of the heavy outline used elsewhere.
+  "focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10 " +
   "disabled:border-line disabled:bg-linen disabled:text-ink-faint";
 
 export function shape(compact?: boolean): string {
@@ -99,7 +101,9 @@ export function shape(compact?: boolean): string {
 }
 
 export function border(error?: string): string {
-  return error ? "border-danger" : "border-line-strong enabled:hover:border-forest";
+  return error
+    ? "border-danger focus-visible:border-danger focus-visible:ring-danger/10"
+    : "border-line-strong enabled:hover:border-forest";
 }
 
 type InputProps = FieldProps & Omit<ComponentProps<"input">, "id">;
@@ -129,7 +133,17 @@ interface PasswordInputProps extends Omit<InputProps, "type"> {
 }
 
 /** A password that can be shown, so it can be checked before it is sent. */
-export function PasswordInput({ label, hint, error, optional, compact, className, feedback, corner, ...rest }: PasswordInputProps) {
+export function PasswordInput({
+  label,
+  hint,
+  error,
+  optional,
+  compact,
+  className,
+  feedback,
+  corner,
+  ...rest
+}: PasswordInputProps) {
   const id = useId();
   const [shown, setShown] = useState(false);
   const answer = feedback && !error ? <div id={`${id}-feedback`}>{feedback}</div> : null;
@@ -197,7 +211,11 @@ export function Checkbox({ label, hint, error, compact, className, disabled, ...
     <div className={className}>
       <label
         htmlFor={id}
-        className={cn("flex min-h-tap gap-3 py-2", compact && "items-center py-1", disabled && "cursor-not-allowed text-ink-faint")}
+        className={cn(
+          "flex min-h-tap gap-3 py-2",
+          compact && "items-center py-1",
+          disabled && "cursor-not-allowed text-ink-faint",
+        )}
       >
         <span className={cn("relative grid size-6 shrink-0 place-items-center", !compact && "mt-0.5")}>
           <input

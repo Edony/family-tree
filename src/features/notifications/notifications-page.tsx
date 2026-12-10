@@ -46,7 +46,7 @@ export function NotificationsPage() {
         </div>
       ) : (
         now !== null && (
-          <div className="mt-8 grid gap-10">
+          <div className="mt-8 grid gap-7">
             {waiting.map((notice) => (
               <NoticeRow key={notice.id} notice={notice} now={now} />
             ))}
@@ -55,10 +55,10 @@ export function NotificationsPage() {
               if (!those.length) return null;
               return (
                 <section key={period} aria-labelledby={`period-${period}`}>
-                  <h2 id={`period-${period}`} className="font-display text-2xl text-walnut">
+                  <h2 id={`period-${period}`} className="font-display text-lg text-walnut">
                     {period}
                   </h2>
-                  <ul className="mt-3 grid gap-0.5 rounded-xl bg-paper p-1.5 ring-1 ring-line">
+                  <ul className="mt-2 grid gap-0.5 rounded-xl bg-paper p-1 ring-1 ring-line">
                     {those.map((notice) => (
                       <li key={notice.id}>
                         <NoticeRow notice={notice} now={now} />

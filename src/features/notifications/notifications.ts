@@ -144,7 +144,8 @@ function tell(notice: Notice, kept: Kept): Told {
         : {
             ...base,
             open: true,
-            text: "Someone in the family let us know you may have passed away.",
+            // Named, so a mistake can be cleared up with them, and no one can report unseen.
+            text: `${who} let us know you may have passed away.`,
             more: "Nothing is opened while we check. If you’re still here, please tell us.",
           };
   }

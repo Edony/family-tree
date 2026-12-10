@@ -1,11 +1,12 @@
 "use client";
 
-import { CircleAlert, ShieldCheck, UserRound } from "lucide-react";
+import { CircleAlert, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Button, PasswordInput, TextInput } from "@/components/ui";
-import { adminAccount, demoAccount } from "@/config/demo-account";
+import { adminAccount, demoAccount, memberAccount } from "@/config/demo-account";
+import { signIn } from "@/data/signed-in";
 import { platform } from "@/config/platform";
 import { CardHeading, textLink } from "./account-parts";
 import { logIn, WrongDetails } from "./account-service";
@@ -61,8 +62,9 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
     setSending(true);
     setProblem(null);
     try {
-      const { admin } = await logIn({ email: email.trim(), password });
-      router.push(admin ? "/admin" : afterLogIn());
+      const { admin, who } = await logIn({ email: email.trim(), password });
+      if (admin) router.push("/admin");
+      else signIn(who, afterLogIn());
     } catch (reason) {
       const wrong = reason instanceof WrongDetails;
       setProblem(wrong ? "wrong" : "away");
@@ -146,10 +148,12 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
         </Link>
       </p>
 
-      {/* While there is no back end: fills in a demo account, so trying the app, or the admin area, is one tap on Log in. */}
+      {/* While there is no back end: fills in a demo account, so trying the app as its founder or as an invited member,
+          or the admin area, is one tap on Log in. */}
       <div className="mt-4 flex flex-wrap justify-center gap-2.5 max-sm:short:mt-2">
         {[
-          { account: demoAccount, label: "Demo account", Icon: UserRound },
+          { account: demoAccount, label: "Founder demo", Icon: UserRound },
+          { account: memberAccount, label: "Member demo", Icon: UsersRound },
           { account: adminAccount, label: "Admin demo", Icon: ShieldCheck },
         ].map(({ account, label, Icon }) => (
           <button

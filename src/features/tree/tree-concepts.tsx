@@ -38,7 +38,7 @@ function Concepts() {
     <>
       <iframe
         ref={frame}
-        src="/concepts-g/tree-embed.html"
+        src={`/concepts-g/tree-embed.html?me=${currentPersonId}`}
         title="Family tree"
         className={cn(
           "block h-[calc(100dvh-9rem-1px-env(safe-area-inset-bottom))] w-full border-0 max-lg:-mb-44 lg:h-dvh",

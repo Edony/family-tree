@@ -1,12 +1,13 @@
 "use client";
 
-import { Bell, ChevronsLeft, ChevronsRight, Mail, Plus } from "lucide-react";
+import { Bell, ChevronsLeft, ChevronsRight, Ellipsis, Mail, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { RingMark, Wordmark } from "@/components/brand/wordmark";
 import { platform } from "@/config/platform";
+import { menuPanel, menuRow } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { LETTERS } from "@/features/letters/letters";
 import { WaitingCount } from "@/features/letters/waiting-count";
@@ -172,11 +173,11 @@ function TopBar({ pathname }: { pathname: string }) {
 }
 
 function BottomBar({ pathname }: { pathname: string }) {
-  // Writing a memory, new or changed, its own Save buttons sit where this one would.
-  const adding = isHere(pathname, ADD_MEMORY) || /^\/memories\/[^/]+\/edit$/.test(pathname);
+  // Only on Home, where a computer has its own Add memory button at the top; the other pages have theirs in place.
+  const home = isHere(pathname, HOME);
   return (
     <>
-      {!adding && (
+      {home && (
         <Link
           href={ADD_MEMORY}
           className="fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 flex min-h-14 items-center gap-2.5 rounded-full bg-gold pr-6 pl-5 text-lg font-medium text-forest-deep shadow-over transition-colors hover:bg-gold-bright sm:right-6 lg:hidden [&_svg]:size-6"
@@ -190,7 +191,7 @@ function BottomBar({ pathname }: { pathname: string }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="mx-auto grid max-w-3xl grid-cols-5">
-          {places.map(({ href, label, short, Icon }) => {
+          {places.slice(0, 4).map(({ href, label, short, Icon }) => {
             const here = isHere(pathname, href);
             return (
               <li key={href}>
@@ -216,8 +217,89 @@ function BottomBar({ pathname }: { pathname: string }) {
               </li>
             );
           })}
+          <li>
+            <More pathname={pathname} />
+          </li>
         </ul>
       </nav>
     </>
+  );
+}
+
+/** The last place in the bottom bar: three dots that open a card with the places there is no room for. */
+function More({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const holder = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const vault = places[4];
+  const rest = [
+    { href: vault.href, label: vault.label, Icon: vault.Icon, count: null },
+    { href: LETTERS, label: "Letters for you", Icon: Mail, count: <WaitingCount className="ml-auto" /> },
+  ];
+  const here = rest.some((place) => isHere(pathname, place.href));
+
+  // Going somewhere closes it.
+  const [was, setWas] = useState(pathname);
+  if (pathname !== was) {
+    setWas(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: Event) => {
+      if (!holder.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      opener.current?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  return (
+    <div ref={holder} className="relative">
+      <button
+        ref={opener}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((now) => !now)}
+        className={cn(
+          "flex min-h-[4.75rem] w-full cursor-pointer flex-col items-center justify-center gap-1 px-1 text-center text-sm leading-tight",
+          here || open ? "font-semibold text-forest" : "text-ink-soft hover:text-forest",
+        )}
+      >
+        <span
+          className={cn("grid h-8 w-14 place-items-center rounded-full transition-colors", here && "bg-sage-light")}
+        >
+          <Ellipsis aria-hidden="true" className="size-6" strokeWidth={here ? 2 : 1.75} />
+        </span>
+        More
+      </button>
+      {open && (
+        <ul className={cn(menuPanel, "top-auto right-2 bottom-full mb-2 w-64")}>
+          {rest.map(({ href, label, Icon, count }) => (
+            <li key={href}>
+              <Link
+                href={href}
+                onClick={() => setOpen(false)}
+                aria-current={isHere(pathname, href) ? "page" : undefined}
+                className={cn(menuRow, "[&_svg]:size-5 [&_svg]:text-walnut")}
+              >
+                <Icon aria-hidden="true" />
+                {label}
+                {count}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

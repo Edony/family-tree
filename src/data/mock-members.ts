@@ -1,3 +1,4 @@
+import { currentPersonId } from "./mock-family";
 import type { Relationship } from "./types";
 
 /*
@@ -23,17 +24,31 @@ export const whoCanInvite: "everyone" | "founder" = "everyone";
  */
 export const withAccount = ["thomas", "eleanor", "daniel", "clara", "hannah"];
 
-/** What each person is to Clara, who is signed in while there is no back end. */
-export const relationshipToMe: Record<string, string> = {
-  thomas: "Your father-in-law",
-  eleanor: "Your mother-in-law",
-  daniel: "Your husband",
-  hannah: "Your sister-in-law",
-  minh: "Your brother-in-law",
-  theo: "Your nephew",
-  lucy: "Your daughter",
-  helene: "Your mother",
+/** What each person is to whoever is signed in: Clara, or Hannah with the member demo account. */
+const relationships: Record<string, Record<string, string>> = {
+  clara: {
+    thomas: "Your father-in-law",
+    eleanor: "Your mother-in-law",
+    daniel: "Your husband",
+    hannah: "Your sister-in-law",
+    minh: "Your brother-in-law",
+    theo: "Your nephew",
+    lucy: "Your daughter",
+    helene: "Your mother",
+  },
+  hannah: {
+    thomas: "Your father",
+    eleanor: "Your mother",
+    daniel: "Your brother",
+    clara: "Your sister-in-law",
+    minh: "Your husband",
+    theo: "Your son",
+    lucy: "Your niece",
+    helene: "Clara’s mother",
+  },
 };
+
+export const relationshipToMe: Record<string, string> = relationships[currentPersonId] ?? relationships.clara;
 
 export interface Invitation {
   id: string;
@@ -43,10 +58,12 @@ export interface Invitation {
   note?: string;
   /** YYYY-MM-DD, the last time it was sent */
   sentOn: string;
+  /** Id of the member who sent it: each member sees only their own */
+  by: string;
 }
 
-/** Invitations sent and not yet answered. */
-export const invitations: Invitation[] = [
+/** Invitations sent and not yet answered, as the member signed in sees them: the ones they sent. */
+const allInvitations: Invitation[] = [
   {
     id: "invite-julien",
     name: "Julien Moreau",
@@ -54,6 +71,7 @@ export const invitations: Invitation[] = [
     relationship: "sibling",
     note: "Maman’s recipes are all in here now. Come and add yours. Clara",
     sentOn: "2026-11-24",
+    by: "clara",
   },
   {
     id: "invite-margaret",
@@ -61,5 +79,8 @@ export const invitations: Invitation[] = [
     email: "margaret.clarke@example.com",
     relationship: "aunt-uncle",
     sentOn: "2026-12-01",
+    by: "clara",
   },
 ];
+
+export const invitations = allInvitations.filter((invitation) => invitation.by === currentPersonId);

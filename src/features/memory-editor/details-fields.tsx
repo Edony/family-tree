@@ -80,10 +80,9 @@ export function Choices<T extends string>({
 /** When it happened, told only as far as it is known: a day, a month, a year, or a guess at the year. */
 export function WhenField({ draft, change, problems, today }: FieldsProps) {
   const id = useId();
-  const year = (label: string, hint?: string) => (
+  const year = (label: string) => (
     <TextInput
       label={label}
-      hint={hint}
       name="year"
       inputMode="numeric"
       autoComplete="off"
@@ -135,7 +134,7 @@ export function WhenField({ draft, change, problems, today }: FieldsProps) {
           </>
         )}
         {draft.dateKnown === "year" && year("Year")}
-        {draft.dateKnown === "around" && year("Roughly which year", "A good guess is enough.")}
+        {draft.dateKnown === "around" && year("Roughly which year")}
       </div>
     </fieldset>
   );
@@ -156,7 +155,6 @@ export function PlaceField({ draft, change }: Pick<FieldsProps, "draft" | "chang
         maxLength={80}
         autoComplete="off"
         list={`${id}-places`}
-        hint="A town, a house, a beach. Whatever the family calls it."
         className="max-w-xl"
         value={draft.place}
         onChange={(event) => change({ place: event.target.value })}
@@ -209,7 +207,7 @@ export function PeoplePicker({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Find someone"
-            className="block min-h-tap w-full rounded-full border-2 border-line-strong bg-paper pr-4 pl-11 hover:border-forest"
+            className="block min-h-tap w-full rounded-full border-2 border-line-strong bg-paper pr-4 pl-11 hover:border-forest focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10"
           />
         </label>
       )}
@@ -252,7 +250,6 @@ export function PeopleField({ draft, change }: Pick<FieldsProps, "draft" | "chan
     <PeoplePicker
       big
       label="Who is in it?"
-      hint="Tap everyone who is in the photo or the story."
       people={family.people}
       chosen={draft.people}
       onChange={(people) => change({ people })}

@@ -107,6 +107,7 @@ export function AddProfileDialog({
     <Modal
       open={open}
       onClose={close}
+      size="lg"
       title="Add a profile"
       description="For a relative without an account: a child, someone who isn’t online, or someone who has passed away."
       actions={
@@ -120,64 +121,72 @@ export function AddProfileDialog({
         </>
       }
     >
-      <form id="profile-form" noValidate onSubmit={save} className="grid gap-5">
+      {/* Wide and low, so it fits on the screen without scrolling: the photo on the left, the details beside it. */}
+      <form
+        id="profile-form"
+        noValidate
+        onSubmit={save}
+        className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:gap-7"
+      >
         <PhotoPicker
-          label="Add their photo"
+          label="Add a photo"
           photo={photo}
           onPick={setPhoto}
           shape="round"
           frame="mx-auto h-40 w-32 rounded-arch"
         />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TextInput
-            label="First name"
-            placeholder="e.g. Rose"
-            autoComplete="off"
-            value={form.firstName}
-            onChange={(event) => set("firstName", event.target.value)}
-            error={problems.firstName}
-          />
-          <TextInput
-            label="Family name"
-            placeholder="e.g. Bennett"
-            autoComplete="off"
-            value={form.lastName}
-            onChange={(event) => set("lastName", event.target.value)}
-            error={problems.lastName}
-          />
-        </div>
-        <Select
-          label="Who they are to you"
-          options={relationshipChoices}
-          value={form.relationship}
-          onChange={(value) => set("relationship", value)}
-          error={problems.relationship}
-        />
-        <DateInput
-          label="Date of birth"
-          optional
-          max={today}
-          value={form.birthDate}
-          onChange={(value) => set("birthDate", value)}
-        />
-        <div className="grid gap-4 rounded-lg bg-linen/70 px-4 py-3">
-          <Checkbox
-            label="They have passed away"
-            hint="Their profile is kept with the family, in loving memory."
-            checked={form.passed}
-            onChange={(event) => set("passed", event.target.checked)}
-          />
-          {form.passed && (
-            <DateInput
-              label="The day they passed away"
-              optional
-              min={form.birthDate || undefined}
-              max={today}
-              value={form.deathDate}
-              onChange={(value) => set("deathDate", value)}
-              error={problems.deathDate}
+        <div className="grid gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextInput
+              label="First name"
+              placeholder="e.g. Rose"
+              autoComplete="off"
+              value={form.firstName}
+              onChange={(event) => set("firstName", event.target.value)}
+              error={problems.firstName}
             />
-          )}
+            <TextInput
+              label="Family name"
+              placeholder="e.g. Bennett"
+              autoComplete="off"
+              value={form.lastName}
+              onChange={(event) => set("lastName", event.target.value)}
+              error={problems.lastName}
+            />
+            <Select
+              label="Who they are to you"
+              options={relationshipChoices}
+              value={form.relationship}
+              onChange={(value) => set("relationship", value)}
+              error={problems.relationship}
+            />
+            <DateInput
+              label="Date of birth"
+              optional
+              max={today}
+              value={form.birthDate}
+              onChange={(value) => set("birthDate", value)}
+            />
+          </div>
+          <div className="grid gap-4 rounded-lg bg-linen/70 px-4 py-3">
+            <Checkbox
+              label="They have passed away"
+              hint="Their profile is kept with the family, in loving memory."
+              checked={form.passed}
+              onChange={(event) => set("passed", event.target.checked)}
+            />
+            {form.passed && (
+              <DateInput
+                label="The day they passed away"
+                optional
+                min={form.birthDate || undefined}
+                max={today}
+                value={form.deathDate}
+                onChange={(value) => set("deathDate", value)}
+                error={problems.deathDate}
+              />
+            )}
+          </div>
         </div>
       </form>
     </Modal>

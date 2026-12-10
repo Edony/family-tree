@@ -1,3 +1,5 @@
+import { currentPersonId } from "./mock-family";
+
 /**
  * What the family has been doing around the memories, while there is no back end: memories left for one person,
  * the questions that help someone start writing, and the hearts and words under the memories. All of it is invented.
@@ -19,38 +21,41 @@ export interface Kept {
   note: string;
 }
 
+/** Letters are Clara's alone in the sample; Hannah, signed in with the member demo account, has none. */
+const forClara = <T>(kept: T): T | null => (currentPersonId === "clara" ? kept : null);
+
 /** Opened for Clara this week: it waits for her on Home until she looks. */
-export const waitingForYou: Kept | null = {
+export const waitingForYou: Kept | null = forClara({
   id: "for-clara",
   from: "eleanor",
   opensOn: "2026-12-01",
   note: "For Clara, who kept us all together.",
-};
+});
 
 /** Left by Clara's mother Hélène, to be given to Clara after her passing. Clara was told by email this week. */
-export const leftForYou: Kept | null = {
+export const leftForYou: Kept | null = forClara({
   id: "maman-for-clara",
   from: "helene",
   who: "Your mother",
   opensOn: "2026-12-02",
   note: "",
-};
+});
 
 /** Still closed. Thomas chose to let Clara know that it is coming, and when. */
-export const comingForYou: Kept | null = {
+export const comingForYou: Kept | null = forClara({
   id: "christmas-letter",
   from: "thomas",
   opensOn: "2026-12-24",
   note: "For Christmas morning",
-};
+});
 
 /** A photograph Daniel kept for Clara, which opened this week. */
-export const photoForYou: Kept | null = {
+export const photoForYou: Kept | null = forClara({
   id: "lucy-first-morning",
   from: "daniel",
   opensOn: "2026-12-07",
   note: "For an ordinary day",
-};
+});
 
 /**
  * Every letter left for Clara, opened or not: the Letters page lists them. Each one shows its opening screen

@@ -134,7 +134,7 @@ p{margin:0}
   .inv option:checked{font-weight:600;color:var(--forest)}
 }
 .inv textarea{resize:vertical;min-height:96px;line-height:1.5}
-.inv input:focus,.inv select:focus,.inv textarea:focus{outline:2px solid var(--oak);outline-offset:1px;border-color:var(--forest)}
+.inv input:focus,.inv select:focus,.inv textarea:focus{outline:0;border-color:var(--forest);box-shadow:0 0 0 4px rgba(31,61,45,.1)}
 /* the photo: a round place to tap, which shows the photograph once it is chosen */
 .inv .add-two{gap:12px}
 .add-step{display:grid;gap:20px}
@@ -149,7 +149,11 @@ p{margin:0}
 .add-photo:hover .add-face{border-color:var(--forest)}
 .add-photo:focus-within .add-face{outline:2px solid var(--oak);outline-offset:3px}
 .add-face.has{border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line),0 6px 14px -8px rgba(21,41,31,.5)}
-.add-face.has svg{display:none}
+.add-face{position:relative;overflow:hidden}
+.add-face.has svg{position:relative;width:22px;height:22px;padding:9px;box-sizing:content-box;border-radius:50%;background:rgba(251,248,241,.9);color:var(--forest);opacity:0;transition:opacity .2s}
+.add-face.has::before{content:'';position:absolute;inset:0;background:rgba(21,41,31,.35);opacity:0;transition:opacity .2s}
+.add-photo:hover .add-face.has svg,.add-photo:hover .add-face.has::before,.add-photo:focus-within .add-face.has svg,.add-photo:focus-within .add-face.has::before{opacity:1}
+#add-photo-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .inv-msg{min-height:20px;margin:-6px 0 0;font-size:14px;color:var(--forest)}
 .inv-msg:empty{display:none}
 .inv-msg.err{color:#8A3B2A;font-weight:500}
@@ -161,7 +165,7 @@ p{margin:0}
 .inv-send:hover{background:var(--forest-deep)}
 @keyframes inv-fade{from{opacity:0}to{opacity:1}}
 @keyframes inv-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (max-width:560px){.inv{padding:26px 20px 20px;border-radius:16px;max-height:100%}.inv h2{font-size:30px}.add-who{grid-template-columns:1fr;gap:16px}.add-photo{justify-self:start;grid-template-columns:auto auto;align-items:center;gap:14px}.add-face{width:72px;height:72px}.inv .add-two{grid-template-columns:1fr}.inv-actions button{flex:1;padding:0 12px}}
+@media (max-width:560px){.inv{padding:26px 20px 20px;border-radius:16px;max-height:100%}.inv h2{font-size:30px}.add-who{grid-template-columns:1fr;gap:16px}.add-photo{justify-self:center}.add-face{width:72px;height:72px}.inv .add-two{grid-template-columns:1fr}.inv-actions button{flex:1;padding:0 12px}}
 @media (prefers-reduced-motion:reduce){.inv-back,.inv{animation:none}}
 @media (max-width:860px){.topbar{display:flex!important;padding:12px 16px 0!important}.top-actions{display:flex!important}.top-actions .invite{display:none!important}}
 
@@ -178,6 +182,12 @@ body{background:var(--ivory)}
 @media (max-width:860px){
   .ft{padding:8px 16px 32px}
   .ft-scroll{height:min(66vh,560px)}
+  /* On a phone the tools sit in tidy rows: search, then zoom beside Add a relative. */
+  .ft-bar{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:18px 0 12px}
+  .ft-find{grid-column:1/-1}
+  .ft-zoom span{display:none}
+  .ft-zoom button{min-width:40px;padding:0 12px}
+  .ft-bar .btn{width:100%;height:44px;padding:0 16px;justify-content:center}
 }
 </style>
 </head>
@@ -199,7 +209,6 @@ body{background:var(--ivory)}
     </div>
     <div class="ft-bar">
       <div class="ft-find"><input id="ft-q" type="search" placeholder="Find a person" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="ft-hits" aria-label="Find a person"><ul id="ft-hits" role="listbox" hidden></ul></div>
-      <div class="ft-size" role="group" aria-label="Family size"><button type="button" data-size="today" aria-pressed="true">Today</button><button type="button" data-size="future" aria-pressed="false">A bigger family</button></div>
       <div class="ft-zoom" role="group" aria-label="Zoom"><button type="button" id="z-out" aria-label="Zoom out">&minus;</button><span id="z-now">100%</span><button type="button" id="z-in" aria-label="Zoom in">+</button><button type="button" id="z-fit">Fit</button></div>
       <button type="button" class="btn" id="ft-add">+ Add a relative</button>
     </div>

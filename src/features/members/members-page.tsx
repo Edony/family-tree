@@ -83,7 +83,7 @@ export function MembersPage() {
                     </p>
                   </div>
                 )}
-                <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+                <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3 sm:gap-6 xl:grid-cols-4">
                   {onPage.map((person) => (
                     <MemberCard key={person.id} person={person} founderView={founder} />
                   ))}

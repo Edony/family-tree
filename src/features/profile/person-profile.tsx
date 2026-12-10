@@ -10,21 +10,22 @@ import { fullName, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
-import { BackLink } from "@/features/app-shell/back-link";
+import { BackLink, GoBack } from "@/features/app-shell/back-link";
+import { useFamilyLook } from "@/features/members/members-store";
 import { InviteDialog } from "@/features/members/invite-dialog";
 import { StatusBadge } from "@/features/members/member-card";
 import { MEMBERS, todayHere } from "@/features/members/members-data";
 import { MemoryCard } from "@/features/timeline/memory-card";
-import { memoriesOf, yearOfMemory } from "@/features/timeline/timeline-data";
+import { memoriesOf } from "@/features/timeline/timeline-data";
 import { familyOf, sixteenOn, useProfile, type Profile } from "./profile-data";
 import { EditProfileDialog } from "./profile-form";
 
 /** Added to a link from Family members, so the profile can lead back there. */
 export const FROM_MEMBERS = "from=members";
 
-function BackToMembers() {
+function Back() {
   const from = useSearchParams().get("from");
-  return from === "members" ? <BackLink href={MEMBERS}>Family members</BackLink> : null;
+  return from === "members" ? <BackLink href={MEMBERS}>Family members</BackLink> : <GoBack />;
 }
 
 /**
@@ -56,114 +57,132 @@ function Portrait({ profile }: { profile: Profile }) {
   const memories = profile.added ? [] : memoriesOf(getPerson(profile.id) ?? null);
   const ties = profile.added ? [] : familyOf(profile.id);
   const name = `${profile.firstName} ${profile.lastName}`;
+  const { cover } = useFamilyLook();
   const opens = (what: "edit" | "invite") => {
     setRound((now) => now + 1);
     setOpen(what);
   };
 
   return (
-    <article className="mx-auto w-full max-w-6xl px-5 pt-6 pb-16 sm:px-8 lg:px-14 lg:pt-10">
+    <article className="mx-auto grid w-full max-w-7xl gap-8 px-5 pt-6 pb-16 sm:px-8 lg:gap-10 lg:px-12">
       <Suspense fallback={null}>
-        <BackToMembers />
+        <Back />
       </Suspense>
 
-      <header className="mt-4 grid items-center gap-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-12">
-        <span
-          className={cn(
-            "relative mx-auto grid h-64 w-48 place-items-center overflow-hidden rounded-arch bg-sage-light shadow-lifted ring-1 ring-gold/30 sm:mx-0 lg:h-80 lg:w-60",
-            remembered && "ring-2 ring-gold/60",
-          )}
-        >
-          {profile.photo ? (
-            <Image
-              src={profile.photo}
-              alt={name}
-              fill
-              priority
-              sizes="(min-width: 1024px) 480px, 384px"
-              unoptimized={!profile.photo.startsWith("/")}
-              className={cn("object-cover object-[50%_25%]", remembered && "sepia-30")}
-            />
-          ) : (
-            <span aria-hidden="true" className="font-display text-6xl text-forest">
-              {profile.firstName[0]}
-              {profile.lastName[0]}
-            </span>
-          )}
-        </span>
-
-        <div className="grid justify-items-center gap-4 text-center sm:justify-items-start sm:text-left">
-          <h1 className="font-display text-[clamp(2.5rem,5vw,3.75rem)] leading-[1.05] font-light text-ink">{name}</h1>
-          <p className="text-lg text-walnut lining-nums">
-            <Dates profile={profile} />
-          </p>
-          <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:justify-start">
-            <span className="text-lg text-ink-soft">{profile.relationship}</span>
-            <StatusBadge status={profile.status} />
-          </p>
-          <Actions profile={profile} onEdit={() => opens("edit")} onInvite={() => opens("invite")} />
+      {/* The family's cover across the top, their portrait over its edge, and who they are beside it. */}
+      <header className="overflow-hidden rounded-2xl bg-paper shadow-soft ring-1 ring-line">
+        <div className="relative h-32 bg-forest-deep sm:h-44">
+          <Image
+            src={cover}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 1280px) 1200px, 100vw"
+            unoptimized={!cover.startsWith("/")}
+            className={cn("object-cover opacity-80", remembered && "grayscale-[0.6] sepia-30")}
+          />
+          <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-forest-deep/50 to-transparent" />
+        </div>
+        <div className="flex flex-col items-center gap-5 px-5 pb-7 text-center sm:flex-row sm:items-end sm:gap-8 sm:px-10 sm:text-left">
+          <span
+            className={cn(
+              "relative -mt-20 grid h-44 w-34 shrink-0 place-items-center overflow-hidden rounded-arch bg-sage-light shadow-lifted ring-4 ring-paper sm:-mt-24 sm:h-52 sm:w-40",
+              remembered && "ring-gold/60",
+            )}
+          >
+            {profile.photo ? (
+              <Image
+                src={profile.photo}
+                alt={name}
+                fill
+                priority
+                sizes="320px"
+                unoptimized={!profile.photo.startsWith("/")}
+                className={cn("object-cover object-[50%_25%]", remembered && "sepia-30")}
+              />
+            ) : (
+              <span aria-hidden="true" className="font-display text-5xl text-forest">
+                {profile.firstName[0]}
+                {profile.lastName[0]}
+              </span>
+            )}
+          </span>
+          <div className="grid min-w-0 flex-1 justify-items-center gap-2 sm:justify-items-start sm:pb-1">
+            <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.05] font-light text-ink">
+              {name}
+            </h1>
+            <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-ink-soft sm:justify-start">
+              <span className="text-lg">{profile.relationship}</span>
+              <StatusBadge status={profile.status} />
+            </p>
+          </div>
+          <div className="sm:pb-1">
+            <Actions profile={profile} onEdit={() => opens("edit")} onInvite={() => opens("invite")} />
+          </div>
         </div>
       </header>
 
-      {remembered && (
-        <aside className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-xl bg-linen/70 px-6 py-5 ring-1 ring-gold/25">
-          <p className="font-display text-2xl text-pretty text-ink">
-            Do you remember something about {profile.firstName}?
-          </p>
-          <ButtonLink href={`/memories/new?with=${profile.id}`} variant="gold" icon={<Plus aria-hidden="true" />}>
-            Add a memory
-          </ButtonLink>
-        </aside>
-      )}
-
-      <div className="mt-14 grid gap-14">
-        {(profile.story || profile.hobbies.length > 0) && (
-          <section aria-labelledby="about">
-            <h2 id="about" className="text-[1.75rem] text-ink">
-              About {profile.firstName}
-            </h2>
-            {profile.story && (
+      {/* Their story and their memories on the left; the facts and their people in a card beside them. */}
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
+        <div className="grid gap-12">
+          {profile.story ? (
+            <section aria-labelledby="about">
+              <h2 id="about" className="text-[1.75rem] text-ink">
+                About {profile.firstName}
+              </h2>
               <p className="mt-4 max-w-read font-display text-[1.375rem] leading-[1.55] text-pretty text-ink">
                 {profile.story}
               </p>
-            )}
-            {profile.hobbies.length > 0 && (
-              <ul aria-label="Hobbies and interests" className="mt-5 flex flex-wrap gap-2">
+            </section>
+          ) : null}
+          <Memories profile={profile} memories={memories} />
+        </div>
+
+        <aside className="grid gap-6 rounded-2xl bg-paper p-6 shadow-soft ring-1 ring-line lg:sticky lg:top-8">
+          <Facts profile={profile} />
+          {profile.hobbies.length > 0 && (
+            <div className="grid gap-3 border-t border-line pt-5">
+              <h2 className="text-sm font-medium text-ink-soft">Loves</h2>
+              <ul aria-label="Hobbies and interests" className="flex flex-wrap gap-2">
                 {profile.hobbies.map((hobby) => (
-                  <li key={hobby} className="rounded-full bg-sage-light px-3.5 py-1 text-forest">
+                  <li key={hobby} className="rounded-full bg-sage-light px-3 py-0.5 text-[0.9375rem] text-forest">
                     {hobby}
                   </li>
                 ))}
               </ul>
-            )}
-          </section>
-        )}
-
-        {ties.length > 0 && (
-          <section aria-labelledby="family">
-            <h2 id="family" className="text-[1.75rem] text-ink">
-              Family
-            </h2>
-            <ul className="mt-5 flex flex-wrap gap-x-3 gap-y-3">
-              {ties.map(({ person, words }) => (
-                <li key={person.id}>
-                  <Link
-                    href={`/members/${person.id}`}
-                    className="inline-flex min-h-tap items-center gap-3 rounded-full py-1 pr-5 pl-1 transition-colors hover:bg-linen"
-                  >
-                    <Avatar name={fullName(person)} photo={person.photo} size="md" decorative />
-                    <span className="grid text-left leading-tight">
-                      <span className="text-lg text-ink">{person.firstName}</span>
+            </div>
+          )}
+          {ties.length > 0 && (
+            <div className="grid gap-2 border-t border-line pt-5">
+              <h2 className="text-sm font-medium text-ink-soft">Family</h2>
+              <ul className="-mx-2 grid">
+                {ties.map(({ person, words }) => (
+                  <li key={person.id}>
+                    <Link
+                      href={`/members/${person.id}`}
+                      className="flex min-h-tap items-center gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-linen"
+                    >
+                      <Avatar name={fullName(person)} photo={person.photo} size="sm" decorative />
+                      <span className="min-w-0 flex-1 truncate text-ink">{person.firstName}</span>
                       <span className="text-sm text-ink-soft">{words}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <Memories profile={profile} memories={memories} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {/* With no memories yet, the button sits in the empty list instead. */}
+          {!profile.you && memories.length > 0 && (
+            <ButtonLink
+              href={`/memories/new?with=${profile.id}`}
+              variant={remembered ? "gold" : "outline"}
+              icon={<Plus aria-hidden="true" />}
+              className="w-full"
+            >
+              {remembered ? `Remember ${profile.firstName}` : "Add a memory"}
+            </ButtonLink>
+          )}
+        </aside>
       </div>
 
       {open === "edit" && <EditProfileDialog key={round} profile={profile} open onClose={() => setOpen(null)} />}
@@ -179,24 +198,24 @@ function Portrait({ profile }: { profile: Profile }) {
   );
 }
 
-/** "Born 6 May 1982 in Lyon", or "11 February 1946 – 3 September 2026 · Lyon". */
-function Dates({ profile }: { profile: Profile }) {
+/** Born, from where, and passed away: one short line each. */
+function Facts({ profile }: { profile: Profile }) {
   const { birthDate, deathDate, birthPlace } = profile;
-  if (profile.status === "remembered") {
-    const span = [birthDate && formatDate(birthDate), deathDate && formatDate(deathDate)];
-    return (
-      <>
-        {span[0] || "?"} – {span[1] || "?"}
-        {birthPlace && <> · {birthPlace}</>}
-      </>
-    );
-  }
-  if (!birthDate && !birthPlace) return null;
+  const rows = [
+    birthDate && ["Born", formatDate(birthDate)],
+    birthPlace && ["From", birthPlace],
+    deathDate && ["Passed away", formatDate(deathDate)],
+  ].filter((row): row is string[] => !!row);
+  if (!rows.length) return <p className="text-ink-soft">No dates written yet.</p>;
   return (
-    <>
-      Born{birthDate && <> {formatDate(birthDate)}</>}
-      {birthPlace && <> in {birthPlace}</>}
-    </>
+    <dl className="grid gap-3">
+      {rows.map(([label, value]) => (
+        <div key={label} className="flex items-baseline justify-between gap-4">
+          <dt className="text-sm text-ink-soft">{label}</dt>
+          <dd className="text-right text-ink lining-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -240,7 +259,6 @@ const SHOWN = 6;
 /** The memories they are in, the latest first, year by year. All of them are on the Timeline, narrowed to them. */
 function Memories({ profile, memories }: { profile: Profile; memories: Memory[] }) {
   const latest = memories.slice(-SHOWN).reverse();
-  const years = Map.groupBy(latest, yearOfMemory);
   return (
     <section aria-labelledby="memories">
       <h2 id="memories" className="text-[1.75rem] text-ink">
@@ -255,25 +273,18 @@ function Memories({ profile, memories }: { profile: Profile; memories: Memory[] 
           </ButtonLink>
         </div>
       ) : (
-        <ol className="mt-6 grid gap-10">
-          {[...years].map(([year, those]) => (
-            <li key={year} className="grid gap-5 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-8">
-              <h3 className="font-display text-3xl text-walnut lining-nums sm:pt-1">{year}</h3>
-              <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {those.map((memory) => (
-                  <li key={memory.id}>
-                    <MemoryCard memory={memory} />
-                  </li>
-                ))}
-              </ul>
+        <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {latest.map((memory) => (
+            <li key={memory.id}>
+              <MemoryCard memory={memory} />
             </li>
           ))}
-        </ol>
+        </ul>
       )}
       {memories.length > 0 && (
         <Link
           href={`/timeline?person=${profile.id}`}
-          className="mt-8 inline-flex min-h-tap items-center gap-2 font-medium text-forest underline decoration-gold underline-offset-6 hover:decoration-forest sm:ml-[7.5rem] [&_svg]:size-5"
+          className="mt-8 inline-flex min-h-tap items-center gap-2 font-medium text-forest underline decoration-gold underline-offset-6 hover:decoration-forest [&_svg]:size-5"
         >
           {memories.length > SHOWN
             ? `See all of ${profile.firstName}’s memories on the Timeline`

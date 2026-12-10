@@ -21,7 +21,7 @@ import { minutes, videoLimitWords, type Draft, type PhotoItem, type Upload, type
 export type SetDraft = (update: (draft: Draft) => Draft) => void;
 
 const small =
-  "inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full border-2 border-line-strong bg-paper px-4 font-medium text-forest transition-colors hover:border-forest disabled:cursor-default disabled:opacity-40 disabled:hover:border-line-strong [&_svg]:size-5 [&_svg]:shrink-0";
+  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3 text-sm font-medium text-forest transition-colors hover:border-forest disabled:cursor-default disabled:opacity-40 disabled:hover:border-line-strong [&_svg]:size-4 [&_svg]:shrink-0";
 
 /**
  * While there is no back end, an upload is played out: the bar fills over a few seconds.
@@ -369,8 +369,8 @@ export function PhotosField({ draft, setDraft, error }: { draft: Draft; setDraft
           </ul>
 
           {at >= 0 ? (
-            <div className="flex flex-wrap items-center gap-2.5 rounded-lg bg-linen/70 p-3" aria-live="polite">
-              <p className="mr-1 font-medium text-ink">Photo {at + 1}</p>
+            <div className="flex flex-wrap items-center gap-2 rounded-lg bg-linen/70 p-2.5" aria-live="polite">
+              <p className="mr-1 text-sm font-medium text-ink">Photo {at + 1}</p>
               <button type="button" className={small} disabled={at === 0} onClick={() => move(picked!, at - 1)}>
                 <ArrowLeft aria-hidden="true" />
                 Earlier
