@@ -25,7 +25,7 @@ export function CardHeading({ as: Tag = "h1", announce, children }: CardHeadingP
     <Tag
       ref={heading}
       tabIndex={-1}
-      className="text-[clamp(2rem,8.6vw,2.625rem)] leading-tight font-light text-balance text-forest outline-none"
+      className="text-[clamp(1.75rem,7.5vw,2.625rem)] leading-tight font-light text-balance text-forest outline-none"
     >
       {children}
     </Tag>

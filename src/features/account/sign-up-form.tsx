@@ -131,10 +131,10 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
 
   return (
     <>
-      <h1 className="text-[clamp(2rem,8.6vw,2.625rem)] leading-tight font-light text-forest">
+      <h1 className="text-[clamp(1.75rem,7.5vw,2.625rem)] leading-tight font-light text-forest">
         Start your family space
       </h1>
-      <p className="mt-1 text-base leading-snug text-ink-soft max-sm:short:hidden">
+      <p className="mt-1 text-base leading-snug text-ink-soft max-sm:text-[0.9375rem] max-sm:short:hidden">
         {lastName.length > 1 && [...lastName].length < 21
           ? `The ${lastName} family story starts here.`
           : "Every family story starts with someone."}
@@ -184,11 +184,11 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
         <div className="grid">
           <Checkbox
             label="I am 16 or older. Children are added by their parents."
-            className="text-sm"
+            className="text-sm max-sm:text-[0.8125rem] [&>label]:min-h-0 [&>label]:py-1.5"
             {...tick("oldEnough")}
           />
           <Checkbox
-            className="text-sm"
+            className="text-sm max-sm:text-[0.8125rem] [&>label]:min-h-0 [&>label]:py-1.5"
             label={
               <>
                 I agree to the <Policy href="/terms">Terms</Policy> and <Policy href="/privacy">Privacy policy</Policy>

@@ -19,6 +19,7 @@ import { platform } from "@/config/platform";
 import { CountBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { sideTip, tip, toggleSidebar } from "@/features/app-shell/sidebar-fold";
+import { MoreMenu } from "@/features/app-shell/more-menu";
 import { AdminMenu } from "./admin-menu";
 import { useWaiting } from "./admin-store";
 
@@ -149,8 +150,8 @@ function BottomBar({ pathname }: { pathname: string }) {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-3xl grid-cols-6">
-        {places.map(({ href, label, Icon }) => {
+      <ul className="mx-auto grid max-w-3xl grid-cols-5">
+        {places.slice(0, 4).map(({ href, label, Icon }) => {
           const here = isHere(pathname, href);
           return (
             <li key={href}>
@@ -176,6 +177,9 @@ function BottomBar({ pathname }: { pathname: string }) {
             </li>
           );
         })}
+        <li>
+          <MoreMenu here={(href) => isHere(pathname, href)} items={places.slice(4)} />
+        </li>
       </ul>
     </nav>
   );

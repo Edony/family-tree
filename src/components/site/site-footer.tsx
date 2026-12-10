@@ -17,16 +17,16 @@ export function SiteFooter({ tone = "dark" }: { tone?: "light" | "dark" }) {
   return (
     <footer
       className={cn(
-        "border-t text-sm",
+        "border-t text-sm max-sm:text-[0.8125rem]",
         dark ? "border-gold/25 bg-forest-deep text-on-forest-soft" : "border-line bg-ivory text-ink-soft",
       )}
     >
-      <div className="page-wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8">
+      <div className="page-wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 max-sm:flex-col max-sm:gap-y-2 max-sm:text-center">
         <Link href="/" className="inline-flex min-h-tap items-center rounded-sm">
           <Wordmark tone={tone} />
         </Link>
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-7">
+          <ul className="flex flex-wrap gap-x-7 max-sm:justify-center max-sm:gap-x-5">
             {pages.map((page) => (
               <li key={page.href}>
                 <Link

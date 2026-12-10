@@ -158,23 +158,23 @@ export const comments: Comment[] = [
   {
     id: "c-eleanor-75-1",
     memoryId: "eleanor-75",
-    by: "lucy",
+    by: "clara",
     on: "2026-06-04",
-    text: "It was me who gave the hug. It was very long on purpose.",
+    text: "Lucy gave the hug. She says it was very long on purpose.",
   },
   {
     id: "c-sunday-lunch-1",
     memoryId: "sunday-lunch",
-    by: "theo",
+    by: "thomas",
     on: "2026-11-23",
-    text: "There were not that many potatoes.",
+    text: "I carved, and there were not that many potatoes.",
   },
   {
     id: "c-sunday-lunch-2",
     memoryId: "sunday-lunch",
-    by: "minh",
+    by: "daniel",
     on: "2026-11-23",
-    text: "There were twenty-two. I counted the tray.",
+    text: "There were twenty-two. Theo counted the tray.",
   },
   {
     id: "c-first-christmas-1",
@@ -185,15 +185,15 @@ export const comments: Comment[] = [
   },
 ];
 
-/** Who has given a memory a heart. One each: a second tap takes it back. */
+/** Who has given a memory a heart. One each: a second tap takes it back. Only members with an account can. */
 export const hearts: Record<string, string[]> = {
-  "orchard-wedding": ["eleanor", "thomas", "hannah", "minh", "daniel"],
-  wedding: ["daniel", "hannah", "clara", "lucy", "theo"],
+  "orchard-wedding": ["eleanor", "thomas", "hannah", "daniel"],
+  wedding: ["daniel", "hannah", "clara"],
   "power-cut": ["daniel", "eleanor", "thomas", "clara"],
-  "theo-born": ["eleanor", "thomas", "minh", "clara"],
-  "eleanor-75": ["lucy", "theo", "daniel", "hannah", "minh", "clara", "thomas"],
-  "sunday-lunch": ["eleanor", "theo"],
+  "theo-born": ["eleanor", "thomas", "clara"],
+  "eleanor-75": ["daniel", "hannah", "clara", "thomas"],
+  "sunday-lunch": ["eleanor", "thomas"],
   "first-christmas": ["eleanor"],
   "lucy-born": ["eleanor", "thomas", "hannah"],
-  "week-by-the-sea": ["lucy"],
+  "week-by-the-sea": ["clara"],
 };

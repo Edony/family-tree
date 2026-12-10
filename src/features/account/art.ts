@@ -10,7 +10,6 @@ export function branchDrawings() {
   return {
     left: read("branches-left.svg"),
     right: read("branches-right.svg"),
-    above: read("branches-above.svg"),
   };
 }
 

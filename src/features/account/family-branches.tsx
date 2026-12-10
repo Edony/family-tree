@@ -19,7 +19,6 @@ export function FamilyBranches({ drawings, grown, className }: FamilyBranchesPro
       {/* eslint-disable-next-line @next/next/no-img-element -- a drawing: there is nothing for next/image to resize */}
       <img className="fb-rings" src="/landing/rings-behind-tree.svg" alt="" />
       <div className="max-lg:hidden" dangerouslySetInnerHTML={{ __html: drawings.left + drawings.right }} />
-      <div className="fb-band lg:hidden" dangerouslySetInnerHTML={{ __html: drawings.above }} />
     </div>
   );
 }

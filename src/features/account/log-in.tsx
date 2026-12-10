@@ -150,11 +150,11 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
 
       {/* While there is no back end: fills in a demo account, so trying the app as its founder or as an invited member,
           or the admin area, is one tap on Log in. */}
-      <div className="mt-4 flex flex-wrap justify-center gap-2.5 max-sm:short:mt-2">
+      <div className="mt-4 grid grid-cols-3 gap-2 max-sm:short:mt-2 sm:flex sm:flex-wrap sm:justify-center sm:gap-2.5">
         {[
-          { account: demoAccount, label: "Founder demo", Icon: UserRound },
-          { account: memberAccount, label: "Member demo", Icon: UsersRound },
-          { account: adminAccount, label: "Admin demo", Icon: ShieldCheck },
+          { account: demoAccount, label: "Founder", Icon: UserRound },
+          { account: memberAccount, label: "Member", Icon: UsersRound },
+          { account: adminAccount, label: "Admin", Icon: ShieldCheck },
         ].map(({ account, label, Icon }) => (
           <button
             key={label}
@@ -167,10 +167,12 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
               setProblem(null);
               form.current?.querySelector<HTMLButtonElement>("button[type=submit]")?.focus();
             }}
-            className="inline-flex min-h-tap cursor-pointer items-center gap-2 rounded-full border-2 border-dashed border-line-strong px-5 font-medium text-forest transition-colors hover:border-forest hover:bg-ivory disabled:opacity-50 [&_svg]:size-5"
+            className="inline-flex min-h-tap cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-dashed border-line-strong px-5 font-medium text-forest transition-colors hover:border-forest hover:bg-ivory disabled:opacity-50 max-sm:gap-1.5 max-sm:px-2 max-sm:text-sm [&_svg]:size-5 [&_svg]:shrink-0 max-sm:[&_svg]:size-4"
           >
             <Icon aria-hidden="true" />
             {label}
+            {/* On a phone there is room for the first word only */}
+            <span className="max-sm:sr-only">{" demo"}</span>
           </button>
         ))}
       </div>

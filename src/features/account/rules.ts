@@ -31,7 +31,8 @@ const wellKnown = /^(password|qwerty|letmein|welcome|iloveyou|family|abc|0?123)/
 /** A simple guide, not a guarantee: longer and more varied is better. */
 export function passwordStrength(password: string): Strength {
   if (password.length < MIN_PASSWORD) {
-    return { level: password ? 1 : 0, text: `${MIN_PASSWORD} characters or more` };
+    // The field's own placeholder already asks for 8: nothing more to say until there are enough.
+    return { level: password ? 1 : 0, text: "" };
   }
   const different = new Set(password.toLowerCase()).size;
   if (different < 5 || (wellKnown.test(password) && password.length < 14)) {

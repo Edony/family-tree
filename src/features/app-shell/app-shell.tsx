@@ -1,13 +1,12 @@
 "use client";
 
-import { Bell, ChevronsLeft, ChevronsRight, Ellipsis, Mail, Plus } from "lucide-react";
+import { Bell, ChevronsLeft, ChevronsRight, Mail, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { RingMark, Wordmark } from "@/components/brand/wordmark";
 import { platform } from "@/config/platform";
-import { menuPanel, menuRow } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { LETTERS } from "@/features/letters/letters";
 import { WaitingCount } from "@/features/letters/waiting-count";
@@ -15,6 +14,7 @@ import { NotificationBell, UnreadCount } from "@/features/notifications/notifica
 import { useNotifications } from "@/features/notifications/notifications";
 import { ADD_MEMORY, HOME, NOTIFICATIONS, isHere, places } from "./places";
 import { useFamilyLook } from "@/features/members/members-store";
+import { MoreMenu } from "./more-menu";
 import { ProfileMenu } from "./profile-menu";
 import { sideTip, tip, toggleSidebar } from "./sidebar-fold";
 
@@ -218,88 +218,16 @@ function BottomBar({ pathname }: { pathname: string }) {
             );
           })}
           <li>
-            <More pathname={pathname} />
+            <MoreMenu
+              here={(href) => isHere(pathname, href)}
+              items={[
+                { href: places[4].href, label: places[4].label, Icon: places[4].Icon },
+                { href: LETTERS, label: "Letters for you", Icon: Mail, count: <WaitingCount className="ml-auto" /> },
+              ]}
+            />
           </li>
         </ul>
       </nav>
     </>
-  );
-}
-
-/** The last place in the bottom bar: three dots that open a card with the places there is no room for. */
-function More({ pathname }: { pathname: string }) {
-  const [open, setOpen] = useState(false);
-  const holder = useRef<HTMLDivElement>(null);
-  const opener = useRef<HTMLButtonElement>(null);
-  const vault = places[4];
-  const rest = [
-    { href: vault.href, label: vault.label, Icon: vault.Icon, count: null },
-    { href: LETTERS, label: "Letters for you", Icon: Mail, count: <WaitingCount className="ml-auto" /> },
-  ];
-  const here = rest.some((place) => isHere(pathname, place.href));
-
-  // Going somewhere closes it.
-  const [was, setWas] = useState(pathname);
-  if (pathname !== was) {
-    setWas(pathname);
-    setOpen(false);
-  }
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (event: Event) => {
-      if (!holder.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      opener.current?.focus();
-    };
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open]);
-
-  return (
-    <div ref={holder} className="relative">
-      <button
-        ref={opener}
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((now) => !now)}
-        className={cn(
-          "flex min-h-[4.75rem] w-full cursor-pointer flex-col items-center justify-center gap-1 px-1 text-center text-sm leading-tight",
-          here || open ? "font-semibold text-forest" : "text-ink-soft hover:text-forest",
-        )}
-      >
-        <span
-          className={cn("grid h-8 w-14 place-items-center rounded-full transition-colors", here && "bg-sage-light")}
-        >
-          <Ellipsis aria-hidden="true" className="size-6" strokeWidth={here ? 2 : 1.75} />
-        </span>
-        More
-      </button>
-      {open && (
-        <ul className={cn(menuPanel, "top-auto right-2 bottom-full mb-2 w-64")}>
-          {rest.map(({ href, label, Icon, count }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                onClick={() => setOpen(false)}
-                aria-current={isHere(pathname, href) ? "page" : undefined}
-                className={cn(menuRow, "[&_svg]:size-5 [&_svg]:text-walnut")}
-              >
-                <Icon aria-hidden="true" />
-                {label}
-                {count}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
