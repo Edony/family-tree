@@ -14,11 +14,13 @@ import { BackLink, GoBack } from "@/features/app-shell/back-link";
 import { useFamilyLook } from "@/features/members/members-store";
 import { InviteDialog } from "@/features/members/invite-dialog";
 import { StatusBadge } from "@/features/members/member-card";
-import { MEMBERS, todayHere } from "@/features/members/members-data";
+import { canEditProfile, MEMBERS, todayHere } from "@/features/members/members-data";
+import { trustedBy } from "@/data/mock-activity";
 import { MemoryCard } from "@/features/timeline/memory-card";
 import { memoriesOf } from "@/features/timeline/timeline-data";
 import { familyOf, sixteenOn, useProfile, type Profile } from "./profile-data";
 import { EditProfileDialog } from "./profile-form";
+import { LetUsKnow } from "./let-us-know";
 
 /** Added to a link from Family members, so the profile can lead back there. */
 export const FROM_MEMBERS = "from=members";
@@ -182,6 +184,7 @@ function Portrait({ profile }: { profile: Profile }) {
               {remembered ? `Remember ${profile.firstName}` : "Add a memory"}
             </ButtonLink>
           )}
+          {!remembered && trustedBy.includes(profile.id) && <LetUsKnow id={profile.id} firstName={profile.firstName} />}
         </aside>
       </div>
 
@@ -231,13 +234,19 @@ function Actions({ profile, onEdit, onInvite }: { profile: Profile; onEdit: () =
   if (profile.status === "member") return null;
   const sixteen = sixteenOn(profile.birthDate);
   const tooYoung = profile.status === "profile" && sixteen !== null && sixteen > todayHere();
+  const editable = canEditProfile(profile);
+  const invitable = profile.status === "profile" && !tooYoung;
+  // The note about turning 16 belongs beside the buttons; with none to show, there is nothing here.
+  if (!editable && !invitable) return null;
   return (
     <div className="grid justify-items-center gap-3 sm:justify-items-start">
       <div className="flex flex-wrap justify-center gap-2.5 sm:justify-start">
-        <Button variant="outline" icon={<PencilLine aria-hidden="true" />} onClick={onEdit}>
-          Edit profile
-        </Button>
-        {profile.status === "profile" && !tooYoung && (
+        {editable && (
+          <Button variant="outline" icon={<PencilLine aria-hidden="true" />} onClick={onEdit}>
+            Edit profile
+          </Button>
+        )}
+        {invitable && (
           <Button icon={<Mail aria-hidden="true" />} onClick={onInvite}>
             Invite to take over this profile
           </Button>

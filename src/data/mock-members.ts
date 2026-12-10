@@ -24,6 +24,14 @@ export const whoCanInvite: "everyone" | "founder" = "everyone";
  */
 export const withAccount = ["thomas", "eleanor", "daniel", "clara", "hannah"];
 
+/** Who added each profile without an account. Only they, and the family's founder, can change it. */
+export const profileAddedBy: Record<string, string> = {
+  minh: "hannah",
+  theo: "hannah",
+  lucy: "clara",
+  helene: "clara",
+};
+
 /** What each person is to whoever is signed in: Clara, or Hannah with the member demo account. */
 const relationships: Record<string, Record<string, string>> = {
   clara: {

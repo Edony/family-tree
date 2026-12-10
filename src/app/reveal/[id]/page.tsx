@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { forbidden, notFound } from "next/navigation";
 import { Suspense } from "react";
 import { givenToYou } from "@/data/mock-activity";
-import { family, getPerson } from "@/data/mock-family";
+import { allMemories, canSee, getPerson } from "@/data/mock-family";
+import { WHO_COOKIE, whoFrom } from "@/data/signed-in";
 import { RevealScreen } from "@/features/reveal/reveal-screen";
 
 type Params = PageProps<"/reveal/[id]">["params"];
@@ -28,8 +30,12 @@ export default function RevealPage({ params }: { params: Params }) {
 async function Reveal({ params }: { params: Params }) {
   const { id } = await params;
   const kept = givenToYou.find((given) => given.id === id);
-  const memory = family.memories.find((each) => each.id === id);
+  const memory = allMemories.find((each) => each.id === id);
   const from = kept && getPerson(kept.from);
   if (!kept || !memory || !from) notFound();
+  // Only the one it was left for opens it: anyone else learns nothing of what it says.
+  const who = whoFrom((await cookies()).get(WHO_COOKIE)?.value);
+  const forThem = memory.reveal?.to === "family" || memory.reveal?.to.includes(who);
+  if (!forThem || !canSee(memory, who)) forbidden();
   return <RevealScreen kept={kept} memory={memory} from={from} />;
 }

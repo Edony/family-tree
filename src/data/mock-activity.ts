@@ -82,6 +82,10 @@ export const prompts = [
 /** The people who will tell the platform when the signed-in member has passed away. None chosen yet. */
 export const trustedContacts: string[] = [];
 
+/** The members who chose the signed-in member as their trusted contact: Thomas chose Clara, and Clara chose Hannah. */
+export const trustedBy: string[] =
+  ({ clara: ["thomas"], hannah: ["clara"] } as Record<string, string[]>)[currentPersonId] ?? [];
+
 /** What a member wrote under a memory: often what they remember of the same day. */
 export interface Comment {
   id: string;

@@ -1,6 +1,6 @@
 import type { Choice } from "@/components/ui";
 import { currentPersonId, family } from "@/data/mock-family";
-import { founderId, relationshipToMe, whoCanInvite, withAccount } from "@/data/mock-members";
+import { founderId, profileAddedBy, relationshipToMe, whoCanInvite, withAccount } from "@/data/mock-members";
 import type { Relationship } from "@/data/types";
 import type { AddedProfile, ProfileEdit } from "./members-store";
 
@@ -70,6 +70,10 @@ export const notYetSixteen = (relationship: string) =>
 
 export const isFounder = (personId: string) => personId === founderId;
 export const canInvite = (personId: string) => whoCanInvite === "everyone" || isFounder(personId);
+
+/** A profile without an account is changed only by whoever added it, and by the family's founder. */
+export const canEditProfile = (profile: Pick<Relative, "id" | "added">) =>
+  profile.added || isFounder(currentPersonId) || profileAddedBy[profile.id] === currentPersonId;
 
 const me = family.people.find((person) => person.id === currentPersonId)!;
 
