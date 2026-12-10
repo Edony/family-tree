@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { Avatar, Badge, Checkbox, TextArea, TextInput } from "@/components/ui";
-import { contentReports, userDetails } from "@/data/mock-admin";
+import { contentReports, userDetails, type Activity } from "@/data/mock-admin";
+import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
 import { BackLink } from "@/features/app-shell/back-link";
 import { ActionsMenu, type Action } from "./actions-menu";
@@ -234,11 +235,14 @@ export function UserActions({ user, inRow = false }: { user: User; inRow?: boole
 
 const sights = ["The family", "Only them", "Opens on a date", "After they’re gone"];
 
-/** A box on the person's page, with its title. */
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+/** A box on a person's or a family's page, with its title. */
+export function Panel({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className="grid content-start rounded-xl bg-paper p-5 ring-1 ring-line">
+    <section
+      aria-labelledby={id}
+      className={cn("grid content-start rounded-xl bg-paper p-5 ring-1 ring-line", className)}
+    >
       <h2 id={id} className="font-display text-xl text-ink">
         {title}
       </h2>
@@ -247,8 +251,8 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const empty = "mt-4 rounded-lg border-2 border-dashed border-line px-4 py-5 text-center text-ink-soft";
-const item = "flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-linen";
+export const empty = "mt-3 text-ink-soft";
+export const item = "flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-linen";
 
 /** Who can let the team know this person has passed away. */
 function TrustedContacts({ user }: { user: User }) {
@@ -290,7 +294,7 @@ function AboutThem({ user }: { user: User }) {
   const outcome = { removed: "Removed", kept: "Kept" };
 
   return (
-    <Panel title="Requests about them">
+    <Panel title="Requests">
       {reveal || reported.length ? (
         <ul className="-mx-2 mt-3 grid gap-0.5">
           {reveal && (
@@ -327,7 +331,7 @@ function AboutThem({ user }: { user: User }) {
           ))}
         </ul>
       ) : (
-        <p className={empty}>Nothing about them.</p>
+        <p className={empty}>No requests.</p>
       )}
     </Panel>
   );
@@ -364,14 +368,15 @@ function Account({ user }: { user: User }) {
 
 /** What the team has done with this person, newest first. */
 function History({ user }: { user: User }) {
-  const entries = useActivity().filter((entry) => entry.about === user.id);
+  return <TeamActions entries={useActivity().filter((entry) => entry.about === user.id)} />;
+}
+
+/** What the team has done, newest first, in a box of its own across the page. */
+export function TeamActions({ entries }: { entries: Activity[] }) {
   return (
-    <section aria-labelledby="history" className="mt-10">
-      <h2 id="history" className="text-2xl text-ink">
-        History with the team
-      </h2>
+    <Panel title="Team actions" className="mt-6">
       {entries.length ? (
-        <ul className="mt-4 grid gap-0.5 rounded-xl bg-paper p-1.5 ring-1 ring-line">
+        <ul className="-mx-2 mt-3 grid gap-0.5">
           {entries.map((entry) => (
             <li key={entry.id}>
               <ActivityRow entry={entry} />
@@ -379,9 +384,9 @@ function History({ user }: { user: User }) {
           ))}
         </ul>
       ) : (
-        <p className={empty}>The team hasn’t done anything with this account yet.</p>
+        <p className={empty}>Nothing done yet.</p>
       )}
-    </section>
+    </Panel>
   );
 }
 

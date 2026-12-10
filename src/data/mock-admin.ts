@@ -66,6 +66,19 @@ export interface ContentReport {
   daysAgo: number;
 }
 
+/** An invitation sent from a family and not answered yet. Who it is for and when, never the note with it. */
+export interface AdminInvitation {
+  id: string;
+  family: string;
+  name: string;
+  /** The member who sent it */
+  by: string;
+  /** How many days ago it was last sent */
+  daysAgo: number;
+  /** Not answered in time: the family has to send it again */
+  expired?: boolean;
+}
+
 /** The days a Reveal After Passing request waits before it can be confirmed */
 export const WAITING_DAYS = 14;
 
@@ -589,6 +602,39 @@ export const revealRequests: RevealRequest[] = [
   },
 ];
 
+/** The Bennetts' are the ones Clara sees in the family app. */
+export const adminInvitations: AdminInvitation[] = [
+  {
+    id: "invite-julien",
+    family: "bennett",
+    name: "Julien Moreau",
+    by: "clara",
+    daysAgo: 16,
+  },
+  {
+    id: "invite-margaret",
+    family: "bennett",
+    name: "Margaret Clarke",
+    by: "clara",
+    daysAgo: 9,
+  },
+  {
+    id: "invite-chidi",
+    family: "okafor",
+    name: "Chidi Okafor",
+    by: "grace",
+    daysAgo: 38,
+    expired: true,
+  },
+  {
+    id: "invite-meera",
+    family: "patel",
+    name: "Meera Patel",
+    by: "priya",
+    daysAgo: 2,
+  },
+];
+
 export const contentReports: ContentReport[] = [
   {
     id: "report-comment",
@@ -713,6 +759,14 @@ export const pastActivity: Activity[] = [
     href: "/admin/users/grace",
     about: "grace",
     daysAgo: 34,
+  },
+  {
+    id: "past-cover",
+    kind: "family",
+    by: "Jonas Weber",
+    text: "The Lindqvists: changed its cover, at Anna’s request",
+    href: "/admin/families/lindqvist",
+    daysAgo: 47,
   },
   {
     id: "past-amara",

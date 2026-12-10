@@ -1,11 +1,12 @@
 "use client";
 
-import { Crown, Lock, LockOpen, PencilLine, Trash2 } from "lucide-react";
+import { ChevronRight, Crown, Lock, LockOpen, PencilLine, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar, Badge, Select, TextArea, TextInput } from "@/components/ui";
+import { adminInvitations, contentReports } from "@/data/mock-admin";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
 import { BackLink } from "@/features/app-shell/back-link";
@@ -13,19 +14,23 @@ import { keepablePhoto } from "@/features/members/members-data";
 import type { Picked } from "@/features/onboarding/onboarding-service";
 import { PhotoPicker } from "@/features/onboarding/photo-picker";
 import { ActionsMenu, type Action } from "./actions-menu";
-import { ADMIN, AdminTitle } from "./admin-shell";
+import { ADMIN, AdminTitle, REQUESTS } from "./admin-shell";
 import {
+  daysAgoWords,
   deleteFamily,
   editFamily,
   lockFamily,
   makeFounder,
   nameOf,
   unlockFamily,
+  useActivity,
   useAdmin,
+  useDecisions,
+  useReveals,
   type Family,
   type User,
 } from "./admin-store";
-import { UserActions } from "./admin-user";
+import { Panel, TeamActions, UserActions, empty, item } from "./admin-user";
 import { USERS, UserStatusBadge } from "./admin-users";
 import { AskDialog } from "./ask-dialog";
 import { FilterButton } from "@/features/vault/filter-button";
@@ -58,7 +63,7 @@ const statuses = [
 
 /** A person in a family: who they are, their status, and the menu. */
 const person =
-  "grid min-h-16 grid-cols-[minmax(0,1fr)_10rem_2.5rem] items-center gap-3 px-3 py-2 [&>*:nth-child(2)]:justify-self-end";
+  "grid min-h-16 grid-cols-[minmax(0,1fr)_auto_2.5rem] items-center sm:grid-cols-[minmax(0,1fr)_10rem_2.5rem] gap-3 px-3 py-2 [&>*:nth-child(2)]:justify-self-end";
 
 /** Every family space: who looks after it, how many are in it, and how much it keeps. Found by name or Founder. */
 export function AdminFamilies() {
@@ -191,12 +196,37 @@ export function AdminFamily({ id }: { id: string }) {
   }
 
   const founder = userOf(family.founder);
+  const inFamily = new Set(users.map((user) => user.id));
+  const used = Math.min(100, Math.round((family.storage / family.limit) * 100));
 
   const facts = [
     { term: "Members with an account", detail: users.length },
     { term: "Profiles kept by the family", detail: family.profiles.length },
     { term: "Memories", detail: family.memories },
-    { term: "Storage", detail: size(family.storage) },
+    {
+      term: "Storage",
+      detail: (
+        <>
+          {size(family.storage)}
+          <span className="mt-1.5 flex items-center gap-3 font-sans text-sm text-ink-soft">
+            <span
+              role="meter"
+              aria-label="Storage used"
+              aria-valuenow={used}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="block h-1.5 flex-1 overflow-hidden rounded-full bg-linen"
+            >
+              <span
+                className={cn("block h-full rounded-full", used >= 80 ? "bg-gold" : "bg-forest")}
+                style={{ width: `${used}%` }}
+              />
+            </span>
+            <span className="whitespace-nowrap">of {size(family.limit)}</span>
+          </span>
+        </>
+      ),
+    },
   ];
 
   return (
@@ -249,6 +279,11 @@ export function AdminFamily({ id }: { id: string }) {
         ))}
       </dl>
 
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <OpenRequests inFamily={inFamily} />
+        <Invitations family={family} />
+      </div>
+
       <section aria-labelledby="people" className="mt-10">
         <h2 id="people" className="text-2xl text-ink">
           People
@@ -285,8 +320,101 @@ export function AdminFamily({ id }: { id: string }) {
           The admin area shows how many memories there are, never what is in them.
         </p>
       </section>
+
+      <History family={family} inFamily={inFamily} />
     </>
   );
+}
+
+/** What waits for an answer about someone in the family: a Reveal After Passing, or a report on what they shared. */
+function OpenRequests({ inFamily }: { inFamily: Set<string> }) {
+  const { userOf, rules } = useAdmin();
+  const { reports } = useDecisions();
+  const open = [
+    ...useReveals()
+      .filter((request) => inFamily.has(request.member) && (request.status === "waiting" || request.status === "ready"))
+      .map((request) => ({
+        id: request.id,
+        who: request.member,
+        what: "Reveal After Passing",
+        daysAgo: request.daysAgo,
+        badge:
+          request.status === "ready" ? (
+            <Badge tone="gold">Ready to confirm</Badge>
+          ) : (
+            <Badge className="lining-nums">{`Day ${Math.min(request.daysAgo + 1, rules.waitingDays)} of ${rules.waitingDays}`}</Badge>
+          ),
+      })),
+    ...contentReports
+      .filter((report) => inFamily.has(report.author) && !reports[report.id])
+      .map((report) => ({
+        id: report.id,
+        who: report.author,
+        what: `Reported ${report.kind}`,
+        daysAgo: report.daysAgo,
+        badge: null,
+      })),
+  ];
+
+  return (
+    <Panel title="Requests">
+      {open.length ? (
+        <ul className="-mx-2 mt-3 grid gap-0.5">
+          {open.map((request) => (
+            <li key={request.id}>
+              <Link href={`${REQUESTS}/${request.id}`} className={item}>
+                <span className="grid min-w-0 flex-1 leading-snug">
+                  <span className="truncate text-ink">{nameOf(userOf(request.who))}</span>
+                  <span className="text-sm text-ink-soft">
+                    {request.what} · {daysAgoWords(request.daysAgo).toLowerCase()}
+                  </span>
+                </span>
+                {request.badge}
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-walnut" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={empty}>No requests.</p>
+      )}
+    </Panel>
+  );
+}
+
+/** Invitations the family sent that nobody has answered yet: who for, who sent them, and when. */
+function Invitations({ family }: { family: Family }) {
+  const { userOf } = useAdmin();
+  const waiting = adminInvitations.filter((invitation) => invitation.family === family.id);
+  return (
+    <Panel title="Invitations waiting">
+      {waiting.length ? (
+        <ul className="-mx-2 mt-3 grid gap-0.5">
+          {waiting.map((invitation) => (
+            <li key={invitation.id} className="flex min-h-14 items-center gap-3 px-2 py-2">
+              <span className="grid min-w-0 flex-1 leading-snug">
+                <span className="truncate text-ink">{invitation.name}</span>
+                <span className="text-sm text-ink-soft">
+                  From {userOf(invitation.by)?.firstName} · {daysAgoWords(invitation.daysAgo).toLowerCase()}
+                </span>
+              </span>
+              {invitation.expired && <Badge tone="gold">Expired</Badge>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={empty}>None waiting.</p>
+      )}
+    </Panel>
+  );
+}
+
+/** What the team has done with this family and the people in it, newest first. */
+function History({ family, inFamily }: { family: Family; inFamily: Set<string> }) {
+  const entries = useActivity().filter(
+    (entry) => entry.href === `${FAMILIES}/${family.id}` || (entry.about !== undefined && inFamily.has(entry.about)),
+  );
+  return <TeamActions entries={entries} />;
 }
 
 /**
