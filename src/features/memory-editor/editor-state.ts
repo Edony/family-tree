@@ -1,7 +1,7 @@
 import { memoryLimits } from "@/config/memory";
 import { currentPersonId } from "@/data/mock-family";
 import type { DateKnown, Memory, Photo, Privacy } from "@/data/types";
-import { formatWhen } from "@/lib/dates";
+import { aMoment } from "@/lib/a-moment";
 
 export type Upload = "uploading" | "done" | "failed";
 
@@ -52,8 +52,11 @@ export type Problems = Partial<
   Record<"title" | "content" | "year" | "day" | "opensOn" | "recipients" | "uploads", string>
 >;
 
-/** A new memory, with the title and the person it was asked for, if any, already in it. */
-export function emptyDraft(title = "", about?: string): Draft {
+/**
+ * A new memory, with the title and the person it was asked for, if any, already in it.
+ * A letter is sealed from the start, for the people the writer chooses, opened on a day they pick.
+ */
+export function emptyDraft(title = "", about?: string, letter = false): Draft {
   return {
     title,
     text: "",
@@ -65,9 +68,9 @@ export function emptyDraft(title = "", about?: string): Draft {
     year: "",
     place: "",
     people: about && about !== currentPersonId ? [currentPersonId, about] : [currentPersonId],
-    privacy: "family",
+    privacy: letter ? "on-date" : "family",
     opensOn: "",
-    to: "family",
+    to: letter ? "chosen" : "family",
     recipients: [],
     tell: true,
   };
@@ -117,11 +120,9 @@ export function eventDateOf(draft: Draft): string {
   return `${draft.year}-${month}-01`;
 }
 
-/** How the date will read on the memory: "Around 1975" */
-export function dateInWords(draft: Draft): string {
-  const iso = eventDateOf(draft);
-  if (!iso || (draft.dateKnown === "month" && !draft.month)) return "";
-  return formatWhen(iso, draft.dateKnown);
+/** Nothing written and nothing added yet: no title, no words, no photo and no video. */
+export function isEmpty(draft: Draft): boolean {
+  return !draft.title.trim() && !draft.text.trim() && !draft.photos.length && !draft.video;
 }
 
 /** What has to be put right before a memory can be saved. A draft can be kept with any of these. */
@@ -159,8 +160,6 @@ export const minutes = (seconds: number) =>
 
 export const videoLimitWords = `One video, up to ${memoryLimits.videoMinutes} minutes.`;
 
-const aMoment = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 /** The memory as it will be kept, from what the page holds. */
 export function memoryOf(draft: Draft, id: string, today: string, before?: Memory): Memory {
   const photos: Photo[] = draft.photos.map((item) => ({
@@ -197,11 +196,11 @@ export function memoryOf(draft: Draft, id: string, today: string, before?: Memor
 
 /** While there is no back end: waits like a save would, and gives the new memory an address. */
 export async function saveMemory(draft: Draft, id?: string): Promise<string> {
-  await aMoment(900);
+  await aMoment();
   if (draft.title.toLowerCase().includes("fail")) throw new Error("The memory could not be saved.");
   return id ?? `new-${Date.now().toString(36)}`;
 }
 
 export async function deleteMemory(): Promise<void> {
-  await aMoment(700);
+  await aMoment();
 }

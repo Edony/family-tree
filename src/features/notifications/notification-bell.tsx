@@ -3,44 +3,26 @@
 import { Bell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { CountBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { NOTIFICATIONS } from "@/features/app-shell/places";
-import { sideTip } from "@/features/app-shell/sidebar-fold";
 import { NoticeRow } from "./notice-row";
 import { markAllRead, useNotifications, useNow } from "./notifications";
 
 /** How many the bell's list shows; the Notifications page has the rest. */
 const LATEST = 5;
 
-/** The gold number on the bell. Nothing when all is read. */
-function Count({ unread, className }: { unread: number; className?: string }) {
+/** The gold number on the bell, and beside Notifications in the side bar. Nothing when all is read. */
+export function UnreadCount({ unread, className }: { unread: number; className?: string }) {
   if (!unread) return null;
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "grid min-w-6 place-items-center rounded-full bg-gold px-1.5 text-sm leading-6 font-semibold text-forest-deep lining-nums",
-        className,
-      )}
-    >
-      {unread}
-    </span>
-  );
+  return <CountBadge count={unread} className={className} />;
 }
 
 /**
- * The bell, in the side bar on a computer and at the top on a phone. It opens the latest notifications beside the
- * side bar, or under the top bar, with a way to the full page.
+ * The bell at the top on a phone or tablet. It opens the latest notifications under the top bar, with a way to the
+ * full page. On a computer, Notifications is a link in the side bar like the other places.
  */
-export function NotificationBell({
-  inSidebar = false,
-  className,
-  here,
-}: {
-  inSidebar?: boolean;
-  className: string;
-  here: boolean;
-}) {
+export function NotificationBell({ className, here }: { className: string; here: boolean }) {
   const id = useId();
   const opener = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -53,19 +35,12 @@ export function NotificationBell({
   useEffect(() => {
     const node = panel.current;
     if (!node) return;
-    // Placed each time it opens: beside the side bar, growing upwards, or under the top bar.
+    // Placed each time it opens, under the top bar.
     function place() {
       const field = opener.current?.getBoundingClientRect();
       if (!node || !field) return;
       const style = node.style;
       style.inset = "auto";
-      if (inSidebar) {
-        const bar = opener.current?.closest("aside")?.getBoundingClientRect() ?? field;
-        style.left = `${bar.right + 12}px`;
-        style.bottom = `${Math.max(12, innerHeight - field.bottom)}px`;
-        style.maxHeight = `${field.bottom - 24}px`;
-        return;
-      }
       const top = field.bottom + 8;
       style.top = `${top}px`;
       style.maxHeight = `${innerHeight - top - 96}px`;
@@ -93,7 +68,7 @@ export function NotificationBell({
       node.removeEventListener("toggle", onToggle);
       removeEventListener("resize", onResize);
     };
-  }, [inSidebar]);
+  }, []);
 
   const close = () => panel.current?.hidePopover();
 
@@ -105,27 +80,11 @@ export function NotificationBell({
         popoverTarget={`${id}-list`}
         aria-expanded={open}
         aria-current={here ? "page" : undefined}
-        aria-label={inSidebar ? undefined : words}
-        className={cn(
-          className,
-          "cursor-pointer",
-          open && (inSidebar ? "bg-on-forest/12 text-on-forest" : "bg-sage-light"),
-        )}
+        aria-label={words}
+        className={cn(className, "cursor-pointer", open && "bg-sage-light")}
       >
-        {inSidebar ? (
-          <>
-            <Bell aria-hidden="true" strokeWidth={1.75} />
-            <span className={sideTip}>
-              Notifications<span className="sr-only">{unread ? `, ${unread} unread` : ""}</span>
-            </span>
-            <Count unread={unread} className="ml-auto folded:absolute folded:top-0.5 folded:right-0.5 folded:ml-0" />
-          </>
-        ) : (
-          <>
-            <Bell aria-hidden="true" className="size-6.5" strokeWidth={1.75} />
-            <Count unread={unread} className="absolute -top-0.5 -right-0.5 ring-2 ring-ivory" />
-          </>
-        )}
+        <Bell aria-hidden="true" className="size-6.5" strokeWidth={1.75} />
+        <UnreadCount unread={unread} className="absolute -top-0.5 -right-0.5 ring-2 ring-ivory" />
       </button>
 
       <div

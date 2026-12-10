@@ -3,7 +3,7 @@
 import { Archive, CalendarDays, Images, Lock, Plus, UserRound } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { ButtonLink, Loading } from "@/components/ui";
+import { ButtonLink, Loading, Pager, usePageInAddress } from "@/components/ui";
 import { ADD_MEMORY } from "@/features/app-shell/places";
 import { FilterButton } from "./filter-button";
 import { VaultCard } from "./vault-card";
@@ -69,13 +69,21 @@ function Vault() {
   const view: View = isView(asked) ? asked : "all";
   const { today, memories, drafts, shown } = useVault();
   const [filters, setFilters] = useState<Filters>(noFilters);
-  const set = (part: Partial<Filters>) => setFilters((now) => ({ ...now, ...part }));
-
   const inView = shown(view);
   const list = filtered(inView, filters);
+  // Nine at a time: three rows of three.
+  const { shown: onPage, pager } = usePageInAddress(list, 9);
+  // A new filter starts again from the first page.
+  const set = (part: Partial<Filters>) => {
+    setFilters((now) => ({ ...now, ...part }));
+    if (pager.page > 1) pager.go(1);
+  };
   const { people, years } = choicesFrom([...memories, ...drafts]);
   const filtering = Object.values(filters).some(Boolean);
-  const here = view === "all" ? VAULT : `${VAULT}?show=${view}`;
+  const query = new URLSearchParams();
+  if (view !== "all") query.set("show", view);
+  if (pager.page > 1) query.set("page", String(pager.page));
+  const here = query.size ? `${VAULT}?${query}` : VAULT;
   const viewChoices = views.map(({ id, label }) => ({
     value: id,
     label: id === "all" ? "All memories" : label,
@@ -89,7 +97,10 @@ function Vault() {
           {filtering && (
             <button
               type="button"
-              onClick={() => setFilters(noFilters)}
+              onClick={() => {
+                setFilters(noFilters);
+                if (pager.page > 1) pager.go(1);
+              }}
               className="order-last min-h-12 cursor-pointer justify-self-start px-2 text-forest underline decoration-gold decoration-2 underline-offset-6 hover:decoration-forest sm:order-first"
             >
               Clear
@@ -132,13 +143,18 @@ function Vault() {
       </div>
 
       {list.length > 0 ? (
-        <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((memory) => (
-            <li key={memory.id}>
-              <VaultCard memory={memory} draft={view === "drafts"} today={today} back={here} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {onPage.map((memory) => (
+              <li key={memory.id}>
+                <VaultCard memory={memory} draft={view === "drafts"} today={today} back={here} />
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8">
+            <Pager {...pager} bare />
+          </div>
+        </>
       ) : inView.length > 0 ? (
         <p className="mt-8 text-lg text-ink-soft">Nothing here matches these filters.</p>
       ) : (

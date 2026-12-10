@@ -34,3 +34,21 @@ export function Badge({ tone = "neutral", icon, children, className }: BadgeProp
     </span>
   );
 }
+
+/**
+ * A small gold number beside a place, such as the letters waiting or the notifications unread.
+ * The digits are trimmed to their own height (text-box), so they sit exactly in the middle of the circle.
+ */
+export function CountBadge({ count, className }: { count: number; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[0.8125rem] font-semibold text-forest-deep lining-nums",
+        className,
+      )}
+    >
+      <span className="block leading-none [text-box:trim-both_cap_alphabetic]">{count}</span>
+    </span>
+  );
+}

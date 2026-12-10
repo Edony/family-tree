@@ -2,7 +2,7 @@
 
 import { Bell } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { actionPill } from "@/components/ui";
+import { actionPill, Pager, usePageInAddress } from "@/components/ui";
 import { AppPage } from "@/features/app-shell/app-page";
 import { NoticeRow } from "./notice-row";
 import { markAllRead, periodOf, useNotifications, useNow, type Period } from "./notifications";
@@ -18,8 +18,13 @@ export function NotificationsPage() {
   const empty = useSearchParams().get("empty") === "1";
   const { all, unread } = empty ? { all: [], unread: 0 } : told;
   const now = useNow();
-  const waiting = all.filter((notice) => notice.open);
-  const rest = all.filter((notice) => !notice.open);
+  // Ten at a time, the ones waiting for an answer first.
+  const { shown, pager } = usePageInAddress(
+    all.toSorted((a, b) => Number(b.open ?? false) - Number(a.open ?? false)),
+    10,
+  );
+  const waiting = shown.filter((notice) => notice.open);
+  const rest = shown.filter((notice) => !notice.open);
 
   return (
     <AppPage>
@@ -63,6 +68,7 @@ export function NotificationsPage() {
                 </section>
               );
             })}
+            <Pager {...pager} bare />
           </div>
         )
       )}

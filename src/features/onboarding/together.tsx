@@ -28,10 +28,13 @@ interface TogetherProps {
   announce: boolean;
   /** "Bennett", as said in a sentence */
   familyName: string;
+  /** Back, Skip for now and Continue, under the questions */
+  actions: ReactNode;
 }
 
 export function Together(props: TogetherProps) {
-  const { screen, family, onFamily, profile, onProfile, memory, onMemory, problems, announce, familyName } = props;
+  const { screen, family, onFamily, profile, onProfile, memory, onMemory, problems, announce, familyName, actions } =
+    props;
 
   if (screen === "family") {
     return (
@@ -39,6 +42,7 @@ export function Together(props: TogetherProps) {
         question={<Question announce={announce}>Your family story starts here</Question>}
         lead="Give your family space a name, and a photo everyone will know."
         card={<FamilyCard family={family} onFamily={onFamily} startedBy={profile.firstName} />}
+        actions={actions}
       >
         <FamilyNameField value={family} onChange={onFamily} problems={problems} />
       </Layout>
@@ -51,6 +55,7 @@ export function Together(props: TogetherProps) {
         question={<Question announce={announce}>Let the family see you</Question>}
         lead="Your photo and your name are enough. The rest only if you like."
         card={<ProfileCard profile={profile} onProfile={onProfile} problem={problems.photo} />}
+        actions={actions}
       >
         <NameFields value={profile} onChange={onProfile} problems={problems} />
         <AboutFields value={profile} onChange={onProfile} />
@@ -63,22 +68,25 @@ export function Together(props: TogetherProps) {
       question={<Question announce={announce}>Add your first memory</Question>}
       lead="One photo is enough to begin. An old one is perfect."
       card={<MemoryCard memory={memory} onMemory={onMemory} problem={problems.photo} />}
-      cardSize="max-w-[16rem] sm:max-w-[19rem] lg:max-w-[21rem]"
+      cardSize="max-w-[16rem] sm:max-w-[18rem]"
+      actions={actions}
     >
       <StoryFields value={memory} onChange={onMemory} problems={problems} familyName={familyName} />
     </Layout>
   );
 }
 
-/** The columns of a step: the questions on the left, the card on the right. Shared with the buttons below. */
-export const togetherColumns = "lg:grid lg:grid-cols-[minmax(0,36rem)_25rem] lg:justify-between lg:gap-x-12";
-
-/** On a phone the card comes right after the question, so the photo is chosen before the words. */
+/**
+ * The questions on the left with the buttons right under them, and the card they make on the right.
+ * On a phone the card comes right after the question, so the photo is chosen before the words.
+ * The last row takes what is left, so a tall card never pulls the questions apart.
+ */
 function Layout({
   question,
   lead,
   card,
-  cardSize = "max-w-[25rem]",
+  cardSize = "max-w-[22rem]",
+  actions,
   children,
 }: {
   question: ReactNode;
@@ -86,23 +94,25 @@ function Layout({
   card: ReactNode;
   /** A photo that stands upright needs less width, or it fills a phone's screen. */
   cardSize?: string;
+  actions: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className={cn("grid gap-8", togetherColumns, "lg:gap-y-10")}>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-16">
       <div className="lg:col-start-1 lg:row-start-1">
         {question}
         <Lead>{lead}</Lead>
       </div>
       <div
         className={cn(
-          "mx-auto w-full self-start lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1",
+          "mx-auto w-full self-start lg:sticky lg:top-6 lg:col-start-2 lg:row-span-4 lg:row-start-1",
           cardSize,
         )}
       >
         {card}
       </div>
       <div className="grid content-start gap-6 lg:col-start-1">{children}</div>
+      <div className="lg:col-start-1">{actions}</div>
     </div>
   );
 }
@@ -131,7 +141,7 @@ function FamilyCard({
         onPick={(cover) => onFamily({ ...family, cover })}
       />
       <div className="px-3 pt-4 pb-2" aria-hidden="true">
-        <p className="font-display text-3xl leading-tight text-balance break-words text-forest">
+        <p className="font-display text-2xl leading-tight text-balance break-words text-forest">
           {family.name.trim() || "Your family"}
         </p>
         <p className="mt-1 text-ink-soft">Started by {startedBy}</p>
@@ -168,7 +178,7 @@ function ProfileCard({
       />
       <div aria-hidden="true" className="mt-4 grid justify-items-center gap-2">
         {name ? (
-          <p className="font-display text-3xl leading-tight break-words text-forest">{name}</p>
+          <p className="font-display text-2xl leading-tight break-words text-forest">{name}</p>
         ) : (
           <UserRound className="size-8 text-line-strong" />
         )}

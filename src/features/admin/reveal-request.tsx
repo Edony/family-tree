@@ -8,7 +8,6 @@ import type { RevealRequest } from "@/data/mock-admin";
 import { cn } from "@/lib/cn";
 import { BackLink } from "@/features/app-shell/back-link";
 import {
-  aMoment,
   dayFrom,
   daysAgoWords,
   decideReveal,
@@ -21,6 +20,7 @@ import {
 import { REQUESTS } from "./admin-shell";
 import { USERS } from "./admin-users";
 import { RevealBadge, WaitingBar } from "./reveal-status";
+import { aMoment } from "@/lib/a-moment";
 
 const link = "text-forest underline decoration-gold underline-offset-4 hover:decoration-forest";
 

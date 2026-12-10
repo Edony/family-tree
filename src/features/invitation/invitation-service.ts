@@ -1,3 +1,5 @@
+import { aMoment } from "@/lib/a-moment";
+
 /**
  * Stands in for the back end: invitations made up for showing each state. Nothing is sent or stored.
  *
@@ -20,7 +22,12 @@ export interface Invitation {
   token: string;
   status: "open" | "expired" | "used";
   family: { name: string; cover: Photo & { focus?: string } };
-  from: { firstName: string; photo: string; /** "She", "He" */ subject: string; /** "her", "his" */ possessive: string };
+  from: {
+    firstName: string;
+    photo: string;
+    /** "She", "He" */ subject: string;
+    /** "her", "his" */ possessive: string;
+  };
   /** What the new member is to the person who invited them */
   relation: string;
   you: { firstName: string; lastName: string; email: string };
@@ -41,7 +48,11 @@ const sarahsFather: Invitation = {
   note: "Dad, I’ve started putting our old photos here. Come and tell us the stories behind them.",
   waiting: {
     memories: 12,
-    photos: [{ src: "v-man-child", old: true }, { src: "v-wedding-car", old: true }, { src: "v-man-girl", old: true }],
+    photos: [
+      { src: "v-man-child", old: true },
+      { src: "v-wedding-car", old: true },
+      { src: "v-man-girl", old: true },
+    ],
   },
 };
 
@@ -67,9 +78,6 @@ export function findInvitation(token: string | null): Invitation | null {
   return (token && invitations[token]) || null;
 }
 
-const WAIT_MS = 1200;
-const aMoment = () => new Promise((resolve) => setTimeout(resolve, WAIT_MS));
-
 export interface NewMember {
   token: string;
   firstName: string;
@@ -89,5 +97,5 @@ export async function askForNewInvitation(token: string): Promise<void> {
 }
 
 export async function logOut(): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await aMoment();
 }

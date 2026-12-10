@@ -14,9 +14,9 @@ import { forgetMemory, keepMemory } from "@/features/memory/saved-memories";
 import { forgetDraft, markDeleted } from "./vault-store";
 import { fromVault } from "./back-to-vault";
 import { isWaiting } from "./vault-data";
+import { aMoment } from "@/lib/a-moment";
 
 /** While there is no back end: waits like a change would. */
-const aMoment = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Photos from before 1990 keep the warmth of an old print. */
 const OLD = 1990;
@@ -193,7 +193,7 @@ function Options({
 
   async function cancelReveal() {
     setBusy(true);
-    await aMoment(700);
+    await aMoment();
     keepMemory({ ...memory, privacy: "me", reveal: undefined });
     setBusy(false);
     setAsking(null);

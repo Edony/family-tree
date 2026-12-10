@@ -4,12 +4,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState, type FormEvent } from "react";
 import { RingMark, Wordmark } from "@/components/brand/wordmark";
 import { platform } from "@/config/platform";
-import { cn } from "@/lib/cn";
 import { FirstMemory } from "./first-memory";
 import { Progress, StepButtons, type Step } from "./onboarding-parts";
 import { saveMemory, whoIsNew, type Memory, type Profile } from "./onboarding-service";
 import { today, type Family, type Problems } from "./fields";
-import { Together, togetherColumns, type TogetherScreen } from "./together";
+import { Together, type TogetherScreen } from "./together";
 import "./onboarding.css";
 
 const HOME = "/dashboard";
@@ -23,10 +22,13 @@ const stepOf: Record<Screen, string> = {
   memory: "First memory",
 };
 
-/** Shown once, on the first visit. Who joined through an invitation already has a family, so starts with themselves. */
+/**
+ * Shown once, on the first visit. Who joined through an invitation already has a family, so starts with themselves.
+ * Drawn at the app's size (data-app-shell), since it is the first part of the app.
+ */
 export function Onboarding() {
   return (
-    <div className="flex min-h-dvh flex-col bg-ivory text-ink">
+    <div data-app-shell className="flex min-h-dvh flex-col bg-ivory text-ink">
       <Suspense>
         <Welcome />
       </Suspense>
@@ -139,15 +141,10 @@ function Welcome() {
   return (
     <>
       {header}
-      <main className="flex flex-1 justify-center px-5 pt-8 pb-44 sm:px-8 sm:pt-12 sm:pb-16 lg:pt-14">
-        <form
-          ref={form}
-          noValidate
-          onSubmit={onContinue}
-          className={cn("w-full max-w-[36rem] lg:max-w-[68rem]", togetherColumns)}
-        >
-          {/* Only the screen eases in: a moving parent would carry the buttons fixed to a phone's bottom edge with it. */}
-          <div key={screen} className="ob-enter lg:col-span-2">
+      <main className="flex flex-1 justify-center px-5 pt-6 pb-44 sm:px-8 sm:pt-10 sm:pb-16 lg:items-center lg:pt-6 lg:pb-20">
+        <form ref={form} noValidate onSubmit={onContinue} className="w-full max-w-[36rem] lg:max-w-[62rem]">
+          {/* Only the screen eases in; on a phone it only fades, so the buttons fixed to its bottom edge stay put. */}
+          <div key={screen} className="ob-enter">
             <Together
               screen={screen}
               family={family}
@@ -159,14 +156,16 @@ function Welcome() {
               familyName={familyName(family, member.familyName)}
               problems={problems}
               announce={moved}
+              actions={
+                <StepButtons
+                  onBack={at > 0 ? () => go(at - 1) : undefined}
+                  onSkip={onSkip}
+                  next={last ? (saving ? "Saving" : "Save my memory") : "Continue"}
+                  busy={saving}
+                />
+              }
             />
           </div>
-          <StepButtons
-            onBack={at > 0 ? () => go(at - 1) : undefined}
-            onSkip={onSkip}
-            next={last ? (saving ? "Saving" : "Save my memory") : "Continue"}
-            busy={saving}
-          />
         </form>
       </main>
     </>

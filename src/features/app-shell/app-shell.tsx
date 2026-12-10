@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsLeft, ChevronsRight, Mail, Plus } from "lucide-react";
+import { Bell, ChevronsLeft, ChevronsRight, Mail, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,7 +10,8 @@ import { platform } from "@/config/platform";
 import { cn } from "@/lib/cn";
 import { LETTERS } from "@/features/letters/letters";
 import { WaitingCount } from "@/features/letters/waiting-count";
-import { NotificationBell } from "@/features/notifications/notification-bell";
+import { NotificationBell, UnreadCount } from "@/features/notifications/notification-bell";
+import { useNotifications } from "@/features/notifications/notifications";
 import { ADD_MEMORY, HOME, NOTIFICATIONS, isHere, places } from "./places";
 import { useFamilyLook } from "@/features/members/members-store";
 import { ProfileMenu } from "./profile-menu";
@@ -24,7 +25,10 @@ import { sideTip, tip, toggleSidebar } from "./sidebar-fold";
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   return (
-    <div data-app-shell className="min-h-dvh bg-ivory text-ink lg:pl-72 lg:motion-safe:transition-[padding] lg:folded:pl-20">
+    <div
+      data-app-shell
+      className="min-h-dvh bg-ivory text-ink lg:pl-72 lg:motion-safe:transition-[padding] lg:folded:pl-20"
+    >
       <a
         href="#content"
         className="sr-only z-50 rounded-full bg-forest px-5 py-3 text-on-forest focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -41,29 +45,39 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function FamilyName({ dark }: { dark?: boolean }) {
+/** The family's cover photo with its name on it, at the top of the side bar; only the photo when the bar is narrow. */
+function FamilyCover() {
   const look = useFamilyLook();
   return (
-    <span className="flex min-w-0 items-center gap-3 folded:justify-center">
-      <span className="relative size-10 shrink-0 overflow-hidden rounded-md ring-1 ring-gold/50">
-        <Image
-          src={look.cover}
-          alt=""
-          fill
-          sizes="80px"
-          unoptimized={!look.cover.startsWith("/")}
-          className="object-cover"
-        />
-      </span>
+    <div className="relative h-24 overflow-hidden rounded-xl ring-1 ring-on-forest/10 folded:mx-auto folded:size-11 folded:rounded-lg">
+      <Image
+        src={look.cover}
+        alt=""
+        fill
+        sizes="(min-width: 1024px) 15rem, 0px"
+        unoptimized={!look.cover.startsWith("/")}
+        className="object-cover"
+      />
       <span
-        className={cn(
-          "truncate font-display text-xl leading-tight folded:sr-only",
-          dark ? "text-on-forest" : "text-forest",
-        )}
-      >
+        aria-hidden="true"
+        className="absolute inset-0 bg-linear-to-t from-forest-deep/90 via-forest-deep/35 to-transparent folded:hidden"
+      />
+      <p className="absolute inset-x-4 bottom-2.5 truncate font-display text-2xl leading-tight text-on-forest folded:sr-only">
         {look.name}
-      </span>
-    </span>
+      </p>
+    </div>
+  );
+}
+
+/** How many notifications are unread, beside Notifications in the side bar, as the letters waiting beside Letters. */
+function SideUnread() {
+  const { unread } = useNotifications();
+  if (!unread) return null;
+  return (
+    <>
+      <UnreadCount unread={unread} className="ml-auto folded:absolute folded:top-0.5 folded:right-0.5 folded:ml-0" />
+      <span className="sr-only">, {unread} unread</span>
+    </>
   );
 }
 
@@ -94,8 +108,8 @@ function SideBar({ pathname }: { pathname: string }) {
             <span className={cn(tip, "hidden folded:block")}>Make the side bar wide</span>
           </button>
         </div>
-        <div className="mt-7 border-y border-on-forest-soft/15 py-4">
-          <FamilyName dark />
+        <div className="mt-7">
+          <FamilyCover />
         </div>
 
         <nav aria-label="Main" className="mt-6">
@@ -115,11 +129,21 @@ function SideBar({ pathname }: { pathname: string }) {
                 <WaitingCount className="ml-auto folded:absolute folded:top-0.5 folded:right-0.5 folded:ml-0" />
               </Link>
             </li>
+            <li>
+              <Link
+                href={NOTIFICATIONS}
+                aria-current={isHere(pathname, NOTIFICATIONS) ? "page" : undefined}
+                className={link}
+              >
+                <Bell aria-hidden="true" strokeWidth={1.75} />
+                <span className={sideTip}>Notifications</span>
+                <SideUnread />
+              </Link>
+            </li>
           </ul>
         </nav>
 
-        <div className="mt-auto grid gap-2 border-t border-on-forest-soft/15 pt-4">
-          <NotificationBell inSidebar className={link} here={isHere(pathname, NOTIFICATIONS)} />
+        <div className="mt-auto border-t border-on-forest-soft/15 pt-4">
           <ProfileMenu inSidebar />
         </div>
       </aside>

@@ -71,12 +71,21 @@ export function Conversation({ memory }: { memory: Memory }) {
     .filter((comment) => comment.memoryId === memory.id)
     .toSorted((a, b) => a.on.localeCompare(b.on));
   return (
-    <section aria-labelledby="remembered" className="grid gap-8">
-      <h2 id="remembered" className="text-[1.75rem] text-ink">
+    // Its own panel, so what the family says is never read as part of the story above it.
+    <section
+      aria-labelledby="remembered"
+      className="grid gap-8 rounded-2xl bg-linen/55 px-5 py-8 ring-1 ring-line sm:px-10 sm:py-10"
+    >
+      <h2 id="remembered" className="flex flex-wrap items-baseline gap-x-3 text-[1.75rem] text-ink">
         Remembered together
+        {said.length > 0 && (
+          <span className="font-sans text-lg text-ink-soft lining-nums">
+            {said.length === 1 ? "1 memory" : `${said.length} memories`}
+          </span>
+        )}
       </h2>
       {said.length > 0 ? (
-        <ol className="grid gap-8">
+        <ol className="grid divide-y divide-line">
           {said.map((comment) => (
             <Said key={comment.id} comment={comment} />
           ))}
@@ -95,7 +104,7 @@ function Said({ comment }: { comment: Comment }) {
   const person = getPerson(comment.by);
   const mine = comment.by === currentPersonId;
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-5">
+    <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 py-6 first:pt-0 last:pb-0 sm:gap-x-5">
       {person ? (
         <Link href={personHref(person.id)} className="self-start rounded-full" tabIndex={-1} aria-hidden="true">
           <Avatar name={fullName(person)} photo={person.photo} size="md" decorative />
@@ -117,9 +126,7 @@ function Said({ comment }: { comment: Comment }) {
           )}
           <span className="text-ink-soft lining-nums">{formatDate(comment.on)}</span>
         </p>
-        <p className="mt-1.5 max-w-read font-display text-[1.375rem] leading-[1.5] whitespace-pre-line text-ink">
-          {comment.text}
-        </p>
+        <p className="mt-1.5 max-w-read text-lg leading-relaxed whitespace-pre-line text-ink">{comment.text}</p>
       </div>
     </li>
   );
@@ -159,7 +166,7 @@ function AddYourOwn({ memory }: { memory: Memory }) {
     <form
       onSubmit={add}
       noValidate
-      className="grid gap-4 rounded-sm bg-paper p-5 shadow-soft ring-1 ring-gold/25 sm:p-7"
+      className="grid gap-4 rounded-xl bg-paper p-5 shadow-soft ring-1 ring-line sm:p-7"
     >
       <div className="flex items-center gap-4">
         {me && <Avatar name={fullName(me)} photo={me.photo} size="md" decorative />}

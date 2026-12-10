@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { cn } from "@/lib/cn";
+import { CountBadge } from "@/components/ui";
 import { useLetters } from "./letters";
 
 function Count({ className }: { className?: string }) {
@@ -9,15 +9,7 @@ function Count({ className }: { className?: string }) {
   if (!waiting.length) return null;
   return (
     <>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "grid min-w-6 place-items-center rounded-full bg-gold px-1.5 text-sm leading-6 font-semibold text-forest-deep lining-nums",
-          className,
-        )}
-      >
-        {waiting.length}
-      </span>
+      <CountBadge count={waiting.length} className={className} />
       <span className="sr-only">, {waiting.length} waiting</span>
     </>
   );

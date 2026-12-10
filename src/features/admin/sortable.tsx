@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -135,99 +135,4 @@ export function SortHeader<K extends string>({
   );
 }
 
-/**
- * Shows a long list a page at a time. A new search, filter or order (`key`) starts again from the first page.
- */
-export function usePages<T>(rows: T[], size: number, key: string) {
-  const [at, setAt] = useState({ page: 1, key });
-  const pages = Math.max(1, Math.ceil(rows.length / size));
-  const page = at.key === key ? Math.min(at.page, pages) : 1;
-  return {
-    shown: rows.slice((page - 1) * size, page * size),
-    pager: { page, pages, size, total: rows.length, go: (next: number) => setAt({ page: next, key }) },
-  };
-}
-
-/** The pages under a table: where in the list this is, and the way to the others. Nothing with a single page. */
-export function Pager({
-  page,
-  pages,
-  size,
-  total,
-  go,
-  noun,
-  bare = false,
-}: {
-  page: number;
-  pages: number;
-  size: number;
-  total: number;
-  go: (page: number) => void;
-  /** What the list holds, such as "people" */
-  noun: string;
-  /** Under a list that isn't in a box: no line above */
-  bare?: boolean;
-}) {
-  if (pages < 2) return null;
-  const step = "grid size-10 cursor-pointer place-items-center rounded-full transition-colors";
-  return (
-    <nav
-      aria-label="Pages"
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2.5",
-        bare ? "px-1" : "border-t border-line px-4",
-      )}
-    >
-      <p className="text-sm text-ink-soft lining-nums">
-        {(page - 1) * size + 1}–{Math.min(page * size, total)} of {total} {noun}
-      </p>
-      <ul className="flex items-center gap-1">
-        <li>
-          <button
-            type="button"
-            disabled={page === 1}
-            onClick={() => go(page - 1)}
-            className={cn(
-              step,
-              "text-forest hover:bg-linen disabled:cursor-default disabled:text-ink-faint disabled:hover:bg-transparent",
-            )}
-          >
-            <ChevronLeft aria-hidden="true" className="size-5" />
-            <span className="sr-only">Page before</span>
-          </button>
-        </li>
-        {Array.from({ length: pages }, (_, at) => at + 1).map((number) => (
-          <li key={number}>
-            <button
-              type="button"
-              aria-current={number === page ? "page" : undefined}
-              onClick={() => go(number)}
-              className={cn(
-                step,
-                "lining-nums",
-                number === page ? "bg-forest font-semibold text-on-forest" : "text-ink hover:bg-linen",
-              )}
-            >
-              <span className="sr-only">Page </span>
-              {number}
-            </button>
-          </li>
-        ))}
-        <li>
-          <button
-            type="button"
-            disabled={page === pages}
-            onClick={() => go(page + 1)}
-            className={cn(
-              step,
-              "text-forest hover:bg-linen disabled:cursor-default disabled:text-ink-faint disabled:hover:bg-transparent",
-            )}
-          >
-            <ChevronRight aria-hidden="true" className="size-5" />
-            <span className="sr-only">Next page</span>
-          </button>
-        </li>
-      </ul>
-    </nav>
-  );
-}
+export { Pager, usePages } from "@/components/ui/pager";

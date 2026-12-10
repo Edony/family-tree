@@ -6,8 +6,9 @@ import { Avatar, Badge, Button, smallPill, TextInput, useToast } from "@/compone
 import type { PlatformRules, TeamMember } from "@/data/mock-admin";
 import { Section } from "@/features/settings/section";
 import { AdminTitle } from "./admin-shell";
-import { aMoment, inviteAdmin, ME, removeAdmin, setRules, useAdmin, useDecisions } from "./admin-store";
+import { inviteAdmin, ME, removeAdmin, setRules, useAdmin, useDecisions } from "./admin-store";
 import { AskDialog } from "./ask-dialog";
+import { aMoment } from "@/lib/a-moment";
 
 /** The platform's rules, and the people who can open the admin area. */
 export function AdminSettings() {

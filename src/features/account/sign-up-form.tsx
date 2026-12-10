@@ -1,9 +1,10 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, Checkbox, PasswordInput, TextInput } from "@/components/ui";
-import { Policy } from "./account-parts";
+import { Policy, textLink } from "./account-parts";
 import { createAccount } from "./account-service";
 import { PasswordStrength } from "./password-strength";
 import { emailError, newPasswordError } from "./rules";
@@ -130,20 +131,40 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
 
   return (
     <>
-      <h1 className="text-[clamp(2rem,8.6vw,2.625rem)] leading-tight font-light text-forest">Start your family space</h1>
+      <h1 className="text-[clamp(2rem,8.6vw,2.625rem)] leading-tight font-light text-forest">
+        Start your family space
+      </h1>
       <p className="mt-1 text-base leading-snug text-ink-soft max-sm:short:hidden">
         {lastName.length > 1 && [...lastName].length < 21
           ? `The ${lastName} family story starts here.`
           : "Every family story starts with someone."}
       </p>
 
-      <form ref={form} noValidate onSubmit={onSubmit} className="mt-3 grid gap-2 sm:mt-6 sm:gap-4 short:sm:mt-3 short:sm:gap-2">
+      <form
+        ref={form}
+        noValidate
+        onSubmit={onSubmit}
+        className="mt-3 grid gap-2 sm:mt-6 sm:gap-4 short:sm:mt-3 short:sm:gap-2"
+      >
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
-          <TextInput label="First name" placeholder="e.g. Clara" autoComplete="given-name" maxLength={60} {...text("firstName")} />
-          <TextInput label="Last name" placeholder="e.g. Bennett" autoComplete="family-name" maxLength={60} {...text("lastName")} />
+          <TextInput
+            label="First name"
+            placeholder="e.g. Clara"
+            autoComplete="given-name"
+            maxLength={60}
+            {...text("firstName")}
+          />
+          <TextInput
+            label="Last name"
+            placeholder="e.g. Bennett"
+            autoComplete="family-name"
+            maxLength={60}
+            {...text("lastName")}
+          />
         </div>
         <TextInput
-          label="Email" placeholder="name@example.com"
+          label="Email"
+          placeholder="name@example.com"
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -153,7 +174,8 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
           {...text("email")}
         />
         <PasswordInput
-          label="Password" placeholder="At least 8 characters"
+          label="Password"
+          placeholder="At least 8 characters"
           autoComplete="new-password"
           maxLength={128}
           feedback={<PasswordStrength password={details.password} />}
@@ -188,6 +210,13 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
           {sending ? "Creating your account" : "Create my account"}
         </Button>
       </form>
+
+      <p className="mt-5 text-center text-ink-soft max-sm:short:mt-2">
+        Already have an account?{" "}
+        <Link href="/login" className={textLink}>
+          Log in
+        </Link>
+      </p>
     </>
   );
 }

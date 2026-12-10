@@ -16,6 +16,7 @@ import {
   deleteMemory,
   draftOf,
   emptyDraft,
+  isEmpty,
   memoryOf,
   problemsOf,
   saveMemory,
@@ -40,8 +41,8 @@ const placeOf: Record<keyof Problems, string> = {
 };
 
 /**
- * The page where a memory is written, or changed. It reads like a page of the family album:
- * the photos and the story on a sheet of paper first, then when, where and who, then who can see it.
+ * The page where a memory is written, or changed. The photos on a sheet of paper on the left, and beside them
+ * the title and the story, then when, where and who, then who can see it. On a phone they follow one another.
  * Save as draft and Save memory stay in reach at the bottom of the screen.
  */
 export function MemoryEditor({ memory }: { memory?: Memory }) {
@@ -50,15 +51,24 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   const asked = params.get("title")?.trim().slice(0, 120) ?? "";
   // "Add a memory" on someone's profile: they are already in it.
   const about = getPerson(params.get("with") ?? "")?.id;
+  // "Write a letter" on Letters for you: sealed for the people chosen, from the start.
+  const letter = params.get("letter") === "1";
   const router = useRouter();
   const toast = useToast();
-  const [draft, setDraftState] = useState<Draft>(() => (memory ? draftOf(memory) : emptyDraft(asked, about)));
+  const [draft, setDraftState] = useState<Draft>(() => (memory ? draftOf(memory) : emptyDraft(asked, about, letter)));
   // This page stays as it was left when the member goes elsewhere; coming back for someone else adds them to it.
   const [aboutBefore, setAboutBefore] = useState(about);
   if (about !== aboutBefore) {
     setAboutBefore(about);
     if (!memory && about)
       setDraftState((now) => (now.people.includes(about) ? now : { ...now, people: [...now.people, about] }));
+  }
+  // Coming back from "Write a letter" to a page left as a memory for the family: it becomes a letter.
+  const [letterBefore, setLetterBefore] = useState(letter);
+  if (letter !== letterBefore) {
+    setLetterBefore(letter);
+    if (!memory && letter)
+      setDraftState((now) => (now.privacy === "family" ? { ...now, privacy: "on-date", to: "chosen" } : now));
   }
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState<"save" | "draft" | "delete" | null>(null);
@@ -146,6 +156,11 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   }
 
   async function keepDraft() {
+    // An empty page is not kept: there would be nothing to come back to.
+    if (isEmpty(draft)) {
+      toast({ tone: "info", message: "There is nothing to keep yet. Add a title, a few words or a photo first." });
+      return;
+    }
     setBusy("draft");
     try {
       const id = await saveMemory(draft, memory?.id);
@@ -178,52 +193,67 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     router.push("/timeline");
   }
 
+  const photos = (
+    <div id="editor-photos" className="scroll-mt-28">
+      <PhotosField draft={draft} setDraft={setDraft} error={problems.uploads ?? problems.content} />
+    </div>
+  );
+  const words = (
+    <div className="grid gap-8">
+      <TitleField value={draft.title} onChange={(title) => change({ title })} error={problems.title} />
+      <StoryField value={draft.text} onChange={(text) => change({ text })} />
+    </div>
+  );
+  const details = (
+    <div className="grid gap-12">
+      <div id="editor-when" className="scroll-mt-28">
+        <WhenField draft={draft} change={change} problems={problems} today={today} />
+      </div>
+      <PlaceField draft={draft} change={change} />
+      <PeopleField draft={draft} change={change} />
+    </div>
+  );
+  const who = (
+    <div id="editor-who" className="scroll-mt-28">
+      <WhoCanSee draft={draft} change={change} problems={problems} today={today} />
+    </div>
+  );
+
   return (
     <>
-      <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
+      <div className="mx-auto w-full max-w-7xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
         <BackToVault />
         <h1 className="text-[clamp(2.5rem,5vw,3.75rem)] leading-tight font-light text-forest">
-          {memory ? "Edit memory" : "A new memory"}
+          {memory ? "Edit memory" : letter ? "A new letter" : "A new memory"}
         </h1>
 
-        <article className="mt-8 grid gap-10 rounded-sm bg-paper p-5 shadow-lifted ring-1 ring-gold/25 sm:p-10">
-          <div id="editor-photos" className="scroll-mt-28">
-            <PhotosField draft={draft} setDraft={setDraft} error={problems.uploads ?? problems.content} />
+        {/* The photos stay in sight on the left while everything else is filled in on the right. */}
+        <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
+          <article className="rounded-sm bg-paper p-5 shadow-lifted ring-1 ring-gold/25 sm:p-10 lg:sticky lg:top-8">
+            {photos}
+          </article>
+          <div className="grid gap-12">
+            {words}
+            <div className="border-t border-line pt-10">{details}</div>
+            <div className="border-t border-line pt-10">{who}</div>
+            {memory && (
+              <div className="border-t border-line pt-8">
+                <Button
+                  variant="outline"
+                  onClick={() => setAsking(true)}
+                  className="border-danger/60 text-danger hover:border-danger hover:bg-danger-soft"
+                >
+                  <Trash2 aria-hidden="true" />
+                  Delete this memory
+                </Button>
+              </div>
+            )}
           </div>
-          <div className="grid gap-8 border-t border-line pt-8">
-            <TitleField value={draft.title} onChange={(title) => change({ title })} error={problems.title} />
-            <StoryField value={draft.text} onChange={(text) => change({ text })} />
-          </div>
-        </article>
-
-        <div className="mt-16 grid gap-12">
-          <div id="editor-when" className="scroll-mt-28">
-            <WhenField draft={draft} change={change} problems={problems} today={today} />
-          </div>
-          <PlaceField draft={draft} change={change} />
-          <PeopleField draft={draft} change={change} />
         </div>
-
-        <div id="editor-who" className="mt-16 scroll-mt-28 border-t border-line pt-12">
-          <WhoCanSee draft={draft} change={change} problems={problems} today={today} />
-        </div>
-
-        {memory && (
-          <div className="mt-16 border-t border-line pt-8">
-            <Button
-              variant="outline"
-              onClick={() => setAsking(true)}
-              className="border-danger/60 text-danger hover:border-danger hover:bg-danger-soft"
-            >
-              <Trash2 aria-hidden="true" />
-              Delete this memory
-            </Button>
-          </div>
-        )}
       </div>
 
       <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 border-t border-line bg-ivory/95 backdrop-blur-sm lg:bottom-0">
-        <div className="mx-auto flex w-full max-w-4xl gap-3 px-5 py-3 sm:justify-end sm:px-8 sm:py-4">
+        <div className="mx-auto flex w-full max-w-7xl gap-3 px-5 py-3 sm:justify-end sm:px-8 sm:py-4">
           <Button
             variant="outline"
             loading={busy === "draft"}
@@ -336,7 +366,7 @@ export function EditMemory({ id, memory }: { id: string; memory?: Memory }) {
   if (!shown) {
     if (!inBrowser) return <EditorWaiting edit />;
     return (
-      <div className="mx-auto w-full max-w-4xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
+      <div className="mx-auto w-full max-w-7xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
         <h1 className="text-[clamp(2.25rem,5vw,3.25rem)] leading-tight font-light text-forest">
           This memory is no longer here
         </h1>

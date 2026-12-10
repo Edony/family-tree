@@ -46,7 +46,7 @@ export function Modal({ open, onClose, title, description, children, actions, si
       }}
       className={cn(
         "m-auto w-[min(100%-2.5rem,var(--w))] max-h-[88dvh] overflow-hidden rounded-xl bg-paper text-ink shadow-over open:animate-rise",
-        "backdrop:bg-forest-deep/60",
+        "backdrop:bg-forest-deep/45 backdrop:backdrop-blur-[3px]",
         "max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none",
         size === "lg" ? "[--w:46rem]" : "[--w:34rem]",
       )}

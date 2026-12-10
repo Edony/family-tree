@@ -27,8 +27,8 @@ export function useToast(): ShowToast {
 
 const icons = { success: CircleCheck, info: Info, error: CircleAlert };
 
-/** A few seconds, long enough to be read; a problem a little longer. Pointing at a message holds it. */
-const STAY_MS = { success: 5000, info: 5000, error: 7000 };
+/** Long enough to read slowly; a problem, or one with Undo, a little longer. Pointing at a message holds it. */
+const STAY_MS = { success: 7000, info: 7000, error: 10000 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -86,9 +86,9 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
 
   useEffect(() => {
     if (paused) return;
-    const timer = setTimeout(() => onClose(id), STAY_MS[tone]);
+    const timer = setTimeout(() => onClose(id), action ? STAY_MS.error : STAY_MS[tone]);
     return () => clearTimeout(timer);
-  }, [paused, tone, id, onClose]);
+  }, [paused, tone, id, onClose, action]);
 
   return (
     <div

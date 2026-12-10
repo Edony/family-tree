@@ -4,9 +4,10 @@ import { useState, type FormEvent } from "react";
 import { Button, DateInput, Modal, TextArea, TextInput, useToast } from "@/components/ui";
 import { PhotoPicker } from "@/features/onboarding/photo-picker";
 import type { Picked } from "@/features/onboarding/onboarding-service";
-import { aMoment, keepablePhoto, todayHere } from "@/features/members/members-data";
+import { keepablePhoto, todayHere } from "@/features/members/members-data";
 import { editProfile, type ProfileEdit } from "@/features/members/members-store";
 import type { Profile } from "./profile-data";
+import { aMoment } from "@/lib/a-moment";
 
 const listed = (text: string) =>
   text

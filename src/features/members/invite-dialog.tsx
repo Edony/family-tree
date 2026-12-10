@@ -3,9 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Select, TextArea, TextInput, useToast } from "@/components/ui";
 import type { Relationship } from "@/data/types";
-import { aMoment, notYetSixteen, relationshipChoices, todayHere } from "./members-data";
+import { notYetSixteen, relationshipChoices, todayHere } from "./members-data";
 import { sendInvite, useFamilyLook, useInvitations } from "./members-store";
 import type { ProfileStart } from "./add-profile-dialog";
+import { aMoment } from "@/lib/a-moment";
 
 interface Form {
   name: string;

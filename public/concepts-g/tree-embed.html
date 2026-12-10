@@ -109,34 +109,59 @@ p{margin:0}
 /* invite family modal */
 .top-actions .inv-open{font:500 14px/1 var(--sans);color:inherit;background:none;border:0;border-bottom:1px solid var(--oak);padding:0 0 4px;cursor:pointer;display:inline-flex;gap:8px;white-space:nowrap}
 .top-actions .inv-open:hover{color:var(--forest)}
-.inv-back{position:fixed;inset:0;z-index:100;background:rgba(21,41,31,.56);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));animation:inv-fade .2s ease}
+.inv-back{position:fixed;inset:0;z-index:100;background:rgba(21,41,31,.45);backdrop-filter:blur(3px);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));animation:inv-fade .2s ease}
 .inv-back[hidden]{display:none!important}
-.inv{position:relative;width:min(480px,100%);max-height:calc(100vh - 48px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--forest);padding:30px 32px 26px;box-shadow:0 30px 60px -30px rgba(21,41,31,.6);animation:inv-rise .28s cubic-bezier(.2,.7,.2,1)}
-.inv h2{font:400 34px/1.05 var(--display);color:var(--forest);margin:0 0 6px}
-.inv-lead{font-size:14px;color:var(--ink-soft);margin:0 0 20px;max-width:34em}
-.inv-x{position:absolute;right:14px;top:12px;width:36px;height:36px;border:0;background:transparent;font:300 26px/1 var(--sans);color:var(--ink-soft);cursor:pointer;border-radius:50%}
+.inv{position:relative;width:min(660px,100%);max-height:calc(100vh - 48px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:36px 40px 32px;box-shadow:0 30px 60px -30px rgba(21,41,31,.6);animation:inv-rise .28s cubic-bezier(.2,.7,.2,1)}
+.inv h2{font:400 34px/1.05 var(--display);color:var(--forest);margin:0 0 8px;padding-right:40px}
+.inv-lead{font-size:15px;line-height:1.5;color:var(--ink-soft);margin:0 0 24px;max-width:34em}
+.inv-x{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;background:transparent;font:300 28px/1 var(--sans);color:var(--ink-soft);cursor:pointer;border-radius:50%}
 .inv-x:hover{background:var(--ivory-2);color:var(--ink)}
-.inv-form{display:grid;gap:8px}
-.inv-l{display:block;font:600 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--walnut);margin-top:10px}
-.inv-l span{text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink-soft)}
-.inv-emails{display:grid;gap:8px}
-.inv input,.inv select,.inv textarea{width:100%;font:400 15px/1.4 var(--sans);color:var(--ink);background:var(--ivory);border:1px solid var(--line);border-radius:6px;padding:11px 12px}
-.inv textarea{resize:vertical;font-family:var(--display);font-size:17px;line-height:1.35}
-.inv input:focus,.inv select:focus,.inv textarea:focus{outline:2px solid var(--oak);outline-offset:1px;border-color:var(--oak)}
-.inv-more{justify-self:start;background:none;border:0;padding:4px 0;font:500 13.5px/1 var(--sans);color:var(--forest);cursor:pointer}
-.inv-more:hover{text-decoration:underline}
-.inv-copy{display:flex;gap:8px}
-.inv-copy input{flex:1;min-width:0;font-size:13.5px;color:var(--ink-soft)}
-.inv-copybtn,.inv-cancel{flex:none;height:44px;padding:0 16px;border:1px solid var(--forest);background:transparent;color:var(--forest);border-radius:999px;font:500 13.5px/1 var(--sans);cursor:pointer}
-.inv-copybtn:hover,.inv-cancel:hover{background:var(--ivory-2)}
-.inv-msg{min-height:20px;margin:6px 0 0;font-size:13.5px;color:var(--forest)}
-.inv-msg.err{color:#8A3B2A}
+.inv-form{display:grid;gap:20px}
+.inv-l{display:block;font:500 15px/1.3 var(--sans);color:var(--ink);margin:0 0 8px}
+.inv-l span{font-weight:400;color:var(--ink-soft)}
+.inv input,.inv select,.inv textarea{width:100%;min-height:52px;font:400 16px/1.4 var(--sans);color:var(--ink);background:var(--ivory);border:1.5px solid rgba(107,74,51,.32);border-radius:10px;padding:12px 14px;transition:border-color .2s}
+.inv input:hover,.inv select:hover{border-color:var(--forest)}
+.inv select{appearance:none;display:flex;align-items:center;text-align:left;padding-right:40px;cursor:pointer;background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231F3A2E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+/* the list opens in a panel drawn like the app's dropdowns (where the browser allows it) */
+@supports (appearance:base-select){
+  .inv select,.inv select::picker(select){appearance:base-select}
+  .inv select::picker-icon{display:none}
+  .inv select:open{border-color:var(--forest)}
+  .inv select::picker(select){margin:8px 0;padding:8px;border:0;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px var(--line),0 2px 6px rgba(21,41,31,.14),0 40px 80px -30px rgba(21,41,31,.6);max-height:min(22rem,60vh);overflow-y:auto}
+  .inv option{min-height:52px;padding:0 12px;border-radius:8px;display:flex;align-items:center;font:400 16px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+  .inv option::checkmark{display:none}
+  .inv option:hover,.inv option:focus-visible{background:var(--ivory-2);outline:0}
+  .inv option:checked{font-weight:600;color:var(--forest)}
+}
+.inv textarea{resize:vertical;min-height:96px;line-height:1.5}
+.inv input:focus,.inv select:focus,.inv textarea:focus{outline:2px solid var(--oak);outline-offset:1px;border-color:var(--forest)}
+/* the photo: a round place to tap, which shows the photograph once it is chosen */
+.inv .add-two{gap:12px}
+.add-step{display:grid;gap:20px}
+.add-step[hidden]{display:none}
+.add-steps{display:flex;gap:6px;margin:-8px 0 26px}
+.add-steps i{width:28px;height:4px;border-radius:4px;background:var(--ivory-2);transition:background .3s}
+.add-steps i.on{background:var(--forest)}
+.add-who{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;align-items:center}
+.add-photo{position:relative;display:grid;justify-items:center;gap:8px;cursor:pointer;font:500 14px/1.2 var(--sans);color:var(--forest);text-align:center}
+.inv .add-photo input{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.add-face{width:88px;height:88px;border-radius:50%;border:2px dashed rgba(107,74,51,.45);background:var(--ivory) center/cover no-repeat;display:grid;place-items:center;color:var(--walnut);transition:border-color .2s}
+.add-photo:hover .add-face{border-color:var(--forest)}
+.add-photo:focus-within .add-face{outline:2px solid var(--oak);outline-offset:3px}
+.add-face.has{border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line),0 6px 14px -8px rgba(21,41,31,.5)}
+.add-face.has svg{display:none}
+.inv-msg{min-height:20px;margin:-6px 0 0;font-size:14px;color:var(--forest)}
+.inv-msg:empty{display:none}
+.inv-msg.err{color:#8A3B2A;font-weight:500}
 .inv-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
-.inv-send{height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--forest);color:var(--ivory);font:500 14px/1 var(--sans);cursor:pointer}
+.inv-cancel,.inv-send{height:50px;padding:0 24px;border-radius:999px;font:500 15px/1 var(--sans);cursor:pointer}
+.inv-cancel{border:1.5px solid rgba(107,74,51,.32);background:transparent;color:var(--forest)}
+.inv-cancel:hover{border-color:var(--forest);background:var(--ivory-2)}
+.inv-send{border:0;background:var(--forest);color:var(--ivory)}
 .inv-send:hover{background:var(--forest-deep)}
 @keyframes inv-fade{from{opacity:0}to{opacity:1}}
 @keyframes inv-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (max-width:560px){.inv{padding:26px 20px 20px}.inv h2{font-size:30px}.inv-actions{flex-direction:column-reverse}.inv-actions button{width:100%}}
+@media (max-width:560px){.inv{padding:26px 20px 20px;border-radius:16px;max-height:100%}.inv h2{font-size:30px}.add-who{grid-template-columns:1fr;gap:16px}.add-photo{justify-self:start;grid-template-columns:auto auto;align-items:center;gap:14px}.add-face{width:72px;height:72px}.inv .add-two{grid-template-columns:1fr}.inv-actions button{flex:1;padding:0 12px}}
 @media (prefers-reduced-motion:reduce){.inv-back,.inv{animation:none}}
 @media (max-width:860px){.topbar{display:flex!important;padding:12px 16px 0!important}.top-actions{display:flex!important}.top-actions .invite{display:none!important}}
 
@@ -160,7 +185,7 @@ body{background:var(--ivory)}
 
 
 <main class="main">
-  <section class="ft"  <section class="ft" aria-labelledby="ft-title">
+  <section class="ft" aria-labelledby="ft-title">
     <div class="ft-head">
       <div>
         <h1 id="ft-title">The <em>Bennetts</em></h1>
@@ -188,20 +213,35 @@ body{background:var(--ivory)}
   </section>
 </main>
 
-<div class="inv-back" id="addrel" hidden><div class="inv-back" id="addrel" hidden>
-  <div class="inv" role="dialog" aria-modal="true" aria-labelledby="add-t">
+<div class="inv-back" id="addrel" hidden>
+  <div class="inv" role="dialog" aria-modal="true" aria-labelledby="add-t" aria-describedby="add-lead">
     <button type="button" class="inv-x" aria-label="Close">&times;</button>
     <h2 id="add-t">Add a relative</h2>
+    <p class="inv-lead" id="add-lead">Only the name is needed.</p>
+    <div class="add-steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
     <form class="inv-form" id="add-form" novalidate>
-      <label class="inv-l" for="add-rel">Who are they?</label>
-      <div class="add-two"><select id="add-rel"><option value="child">A child of</option><option value="partner">The partner of</option><option value="parent">A parent of</option><option value="sibling">A brother or sister of</option></select><select id="add-to" aria-label="Of whom"></select></div>
-      <label class="inv-l" for="add-name">Full name</label>
-      <input id="add-name" type="text" autocomplete="off" maxlength="60" placeholder="For example, Sofia Bennett">
+      <div class="add-step" data-lead="Only the name is needed.">
+      <div class="add-who">
+        <label class="add-photo" for="add-photo">
+          <span class="add-face" id="add-face"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+          <span id="add-photo-t">Add a photo</span>
+          <input id="add-photo" type="file" accept="image/*">
+        </label>
+        <div><label class="inv-l" for="add-name">Full name</label><input id="add-name" type="text" autocomplete="off" maxlength="60" placeholder="For example, Sofia Bennett"></div>
+      </div>
+      <div><label class="inv-l" for="add-rel">Who are they?</label>
+        <div class="add-two"><select id="add-rel"><option value="child">A child of</option><option value="partner">The partner of</option><option value="parent">A parent of</option><option value="sibling">A brother or sister of</option></select><select id="add-to" aria-label="Of whom"></select></div></div>
+      </div>
+      <div class="add-step" data-lead="When and where they were born. Leave out what you don't know." hidden>
       <div class="add-two"><div><label class="inv-l" for="add-born">Born</label><input id="add-born" type="text" inputmode="numeric" maxlength="4" placeholder="Year"></div><div><label class="inv-l" for="add-died">Died <span>(if they have)</span></label><input id="add-died" type="text" inputmode="numeric" maxlength="4" placeholder="Year"></div></div>
-      <label class="inv-l" for="add-photo">Photograph <span>(optional)</span></label>
-      <input id="add-photo" type="file" accept="image/*">
+      <div class="add-two"><div><label class="inv-l" for="add-place">Where they were born</label><input id="add-place" type="text" autocomplete="off" maxlength="60" placeholder="Town or city"></div><div><label class="inv-l" for="add-nee">Surname at birth <span>(if different)</span></label><input id="add-nee" type="text" autocomplete="off" maxlength="40"></div></div>
+      </div>
+      <div class="add-step" data-lead="What they did, and what the family remembers about them." hidden>
+      <div><label class="inv-l" for="add-job">Their work</label><input id="add-job" type="text" autocomplete="off" maxlength="60" placeholder="For example, teacher or carpenter"></div>
+      <div><label class="inv-l" for="add-bio">A few words about them</label><textarea id="add-bio" rows="3" maxlength="300" placeholder="What they loved, or what the family remembers"></textarea></div>
+      </div>
       <p class="inv-msg" role="status" aria-live="polite"></p>
-      <div class="inv-actions"><button type="button" class="inv-cancel">Cancel</button><button type="submit" class="inv-send">Add to the tree</button></div>
+      <div class="inv-actions"><button type="button" class="inv-cancel">Cancel</button><button type="submit" class="inv-send">Next</button></div>
     </form>
   </div>
 </div>

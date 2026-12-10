@@ -1,89 +1,223 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { ButtonLink } from "@/components/ui";
 import { platform } from "@/config/platform";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = {
   title: "About us",
-  description: `Who we are, how ${platform.name} started, and what we promise.`,
+  description: `How ${platform.name} started, why we made it, and how it works.`,
 };
 
+const steps = [
+  {
+    title: "Start a family space",
+    photo: "dinner",
+    text: "Give it your family’s name and invite the people you share your memories with. Nobody else can come in.",
+  },
+  {
+    title: "Add what you remember",
+    photo: "v-wedding-dance",
+    text: "A photo, a video or a few lines of a story. Each one takes its place in the year it happened.",
+  },
+  {
+    title: "Give everyone a page",
+    photo: "v-two-boys",
+    text: "Parents, grandparents, the children, and the ones who are no longer here. Anyone can add to it.",
+  },
+  {
+    title: "Leave something for later",
+    photo: "letter-writing",
+    text: "Write a letter that opens on a birthday, a wedding day, or after you are gone.",
+  },
+];
+
 const promises = [
-  { title: "Your family stays yours", text: "Only the people you invite can come in." },
+  {
+    title: "Your family stays yours",
+    text: "Only the people you invite can come in. We never show or sell what you keep.",
+  },
   { title: "Easy at any age", text: "If a grandparent can’t use it, we haven’t finished it." },
-  { title: "Made together", text: "Everyone remembers something different, so everyone can add to it." },
   { title: "Made to last", text: "We build it for the people who will read it after us." },
 ];
 
+/**
+ * Who we are, told the way a family would tell it: how it started, why we made it, how it works and what we promise.
+ * One column to read from top to bottom, like a letter, so it feels nothing like the landing page.
+ */
 export default function AboutPage() {
   return (
     <>
       <SiteHeader tone="light" current="/about" />
-      <main>
-        <div className="page-wrap grid gap-6 pt-6 pb-8 sm:pt-10 lg:flex lg:items-end lg:justify-between lg:gap-14 lg:pb-10">
-          <h1 className="-ml-1 font-light tracking-tight text-forest text-[clamp(4.25rem,10.5vw,10.25rem)] leading-[0.82]">
+      <main className="bg-ivory pb-24 sm:pb-32">
+        <header className="mx-auto w-[min(60rem,100%-2.5rem)] pt-10 sm:pt-16">
+          <h1 className="text-[clamp(3rem,7vw,4.75rem)] leading-none font-light tracking-tight text-forest">
             About us
           </h1>
-          <p className="max-w-[13em] font-display text-xl text-ink-soft">
-            We help families keep what they would hate to lose.
+          <p className="mt-6 font-display text-[clamp(1.5rem,2.6vw,1.875rem)] leading-snug text-pretty text-ink italic">
+            {platform.name} began with a box of photographs, and one afternoon with the person who still knew every
+            face.
           </p>
-        </div>
-        <Image
-          src="/photos/photos-chest.jpg"
-          alt="An old wooden box full of family photographs"
+        </header>
+
+        <Photo
+          src="photos-chest"
           width={1280}
           height={853}
-          sizes="100vw"
-          preload
-          className="h-[clamp(18.75rem,44vw,38.75rem)] w-full object-cover object-[50%_82%]"
+          alt="An old wooden box full of family photographs"
+          caption="The box that started it, as we found it."
+          first
         />
 
-        <article className="relative mx-auto -mt-[clamp(3rem,5.6vw,5.25rem)] grid w-[min(47.5rem,100%-2.5rem)] gap-[1.4rem] bg-paper px-[clamp(1.6rem,5.6vw,5.5rem)] py-[clamp(2.25rem,5vw,4.75rem)] font-display text-[clamp(1.375rem,1.75vw,1.5625rem)] leading-normal text-ink shadow-lifted">
-          <h2 className="text-3xl text-forest">It started with a box of photographs.</h2>
-          <p>
-            It sat on top of a wardrobe for thirty years. Weddings, babies, a man in uniform, a picnic by a lake. On the
-            back, almost nothing was written.
-          </p>
-          <p>
-            We took it to the one person who still knew the faces. She talked for a whole afternoon. By the evening,
-            strangers had become our family.
-          </p>
-          <p>
-            We kept thinking about all the other boxes, and everyone who could still explain them. So we made a place to
-            keep the pictures and the stories together.
-          </p>
-          <p className="mt-2 font-hand text-2xl text-walnut">All of us at {platform.name}</p>
-        </article>
+        <article className="mx-auto grid w-[min(60rem,100%-2.5rem)] gap-14 text-lg leading-relaxed text-ink-soft sm:gap-16">
+          <Part title="How it started">
+            <p>
+              For thirty years the box sat on top of a wardrobe. Weddings, babies, a man in his best suit, two children
+              on a new sofa. On the back of the photographs, almost nothing was written.
+            </p>
+            <p>
+              One Sunday we took it to the one person who still knew the faces. She talked for the whole afternoon: who
+              married whom, who moved away, who sang at every wedding. By the evening, strangers had become our family.
+            </p>
+            <p>
+              On the way home we realised how close we had come to losing all of it. Not the photographs, but the
+              stories behind them.
+            </p>
+          </Part>
 
-        <section
-          aria-labelledby="promise-title"
-          className="page-wrap grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1fr_0.82fr] lg:gap-24"
-        >
-          <div>
-            <h2 id="promise-title" className="text-4xl font-light text-forest">
-              What we promise
-            </h2>
-            <dl className="mt-10 grid gap-7">
-              {promises.map((promise) => (
-                <div key={promise.title} className="grid gap-1">
-                  <dt className="font-display text-xl font-medium text-ink">{promise.title}</dt>
-                  <dd className="max-w-[30em] text-balance text-ink-soft">{promise.text}</dd>
-                </div>
+          <Part title="Why we made it">
+            <p>
+              Today a family’s memories are everywhere and nowhere: in phones, in group chats, in boxes in the attic, in
+              the heads of the people who were there. Social networks are public and loud, and nothing there is made to
+              last.
+            </p>
+            <p>
+              We wanted one quiet, private place where a whole family can keep its photographs, its stories and its
+              people together, easy enough for a grandmother to use, and made for the grandchildren who will read it one
+              day.
+            </p>
+          </Part>
+
+          <figure className="grid gap-3">
+            <Image
+              src="/photos/v-woman-children.jpg"
+              alt="A grandmother in her armchair with two small boys on her lap"
+              width={1280}
+              height={880}
+              sizes="(min-width: 1024px) 60rem, 100vw"
+              className="w-full rounded-sm object-cover sepia-[.25]"
+            />
+            <figcaption className="font-hand text-xl text-walnut">Grandma’s chair. Everyone wanted a turn.</figcaption>
+          </figure>
+
+          <Part title="How it works">
+            {/* Four steps told like a photo album: a picture beside each, turning from side to side. */}
+            <ol className="grid gap-12 sm:gap-16">
+              {steps.map((step, index) => (
+                <li key={step.title} className="grid items-center gap-5 sm:grid-cols-2 sm:gap-12">
+                  <div
+                    className={cn(
+                      "relative aspect-[4/3] overflow-hidden rounded-sm bg-linen",
+                      index % 2 === 1 && "sm:order-last",
+                    )}
+                  >
+                    <Image
+                      src={`/photos/${step.photo}.jpg`}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 28rem, (min-width: 640px) 45vw, 100vw"
+                      className="object-cover sepia-[.2]"
+                    />
+                  </div>
+                  <div className="grid gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="font-display text-5xl leading-none font-light text-gold lining-nums"
+                    >
+                      {index + 1}
+                    </span>
+                    <h3 className="mt-2 text-2xl leading-snug text-ink">{step.title}</h3>
+                    <p>{step.text}</p>
+                  </div>
+                </li>
               ))}
-            </dl>
-          </div>
-          <Image
-            src="/photos/grandma-baby.jpg"
-            alt="A grandmother with a newborn in her arms"
-            width={853}
-            height={1280}
-            sizes="(min-width: 1024px) 560px, 100vw"
-            className="aspect-4/5 w-full object-cover object-top"
-          />
-        </section>
+            </ol>
+          </Part>
+
+          <Part title="What we promise">
+            {/* Our promise is a letter to every family, signed by the people who make it. */}
+            <div className="paper-grain grid gap-6 rounded-sm bg-paper p-7 shadow-[0_1px_2px_rgb(28_36_32/0.06),0_18px_40px_-24px_rgb(28_36_32/0.45)] ring-1 ring-line sm:p-12">
+              <p className="font-display text-[1.75rem] text-ink italic">Dear family,</p>
+              <ul className="grid gap-5">
+                {promises.map((promise) => (
+                  <li key={promise.title}>
+                    <strong className="font-display text-2xl font-normal text-forest">{promise.title}.</strong>{" "}
+                    {promise.text}
+                  </li>
+                ))}
+              </ul>
+              <p className="font-hand text-3xl text-walnut">All of us at {platform.name}</p>
+            </div>
+          </Part>
+
+          <footer className="grid justify-items-start gap-6 border-t border-line pt-10">
+            <p>
+              Every family has someone who still remembers. We hope {platform.name} helps you ask them, while you can.
+            </p>
+            <ButtonLink href="/signup" className="max-sm:w-full">
+              Start your family tree
+            </ButtonLink>
+          </footer>
+        </article>
       </main>
       <SiteFooter tone="light" />
     </>
+  );
+}
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  const id = title.toLowerCase().replace(/\W+/g, "-");
+  return (
+    <section aria-labelledby={id} className="grid gap-5">
+      <h2 id={id} className="text-[clamp(2rem,4vw,2.5rem)] leading-tight font-light text-forest">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** A photograph a little wider than the words, with a line under it. */
+function Photo({
+  src,
+  width,
+  height,
+  alt,
+  caption,
+  first,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+  first?: boolean;
+}) {
+  return (
+    <figure className="mx-auto my-12 grid w-[min(60rem,100%-2.5rem)] gap-3 sm:my-16">
+      <Image
+        src={`/photos/${src}.jpg`}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes="(min-width: 1024px) 60rem, 100vw"
+        preload={first}
+        className="aspect-[16/9] w-full rounded-sm object-cover object-[50%_80%]"
+      />
+      <figcaption className="text-sm text-ink-soft">{caption}</figcaption>
+    </figure>
   );
 }

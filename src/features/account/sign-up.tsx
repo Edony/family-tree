@@ -30,14 +30,16 @@ export function SignUp({ drawings }: { drawings: BranchDrawings }) {
   const sent = step === "sent";
 
   return (
-    <AccountShell
-      around={<FamilyBranches drawings={drawings} grown={sent ? ALL_FIELDS : finished(details)} />}
-      other={{ question: "Already have an account?", href: "/login", label: "Log in" }}
-    >
+    <AccountShell around={<FamilyBranches drawings={drawings} grown={sent ? ALL_FIELDS : finished(details)} />}>
       {sent ? (
-        <CheckEmail email={details.email} send={resendVerification} onChangeEmail={() => setStep("change-email")}>
-          We sent a link to <strong className="font-medium break-words text-ink">{details.email}</strong>. Open it to confirm this
-          email is yours, and we’ll help you set up your family space.
+        <CheckEmail
+          email={details.email}
+          send={resendVerification}
+          onChangeEmail={() => setStep("change-email")}
+          demoLink="/onboarding"
+        >
+          We sent a link to <strong className="font-medium break-words text-ink">{details.email}</strong>. Open it to
+          confirm this email is yours, and we’ll help you set up your family space.
         </CheckEmail>
       ) : (
         <SignUpForm

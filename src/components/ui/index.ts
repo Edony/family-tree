@@ -1,5 +1,5 @@
 export { Avatar, AvatarGroup } from "./avatar";
-export { Badge, type BadgeTone } from "./badge";
+export { Badge, CountBadge, type BadgeTone } from "./badge";
 export { Button, ButtonLink, IconButton, type ButtonSize, type ButtonVariant } from "./button";
 export { Card, MediaCard } from "./card";
 export { Checkbox, PasswordInput, TextArea, TextInput } from "./field";
@@ -7,5 +7,6 @@ export { DateInput, formatDay, Select, type Choice } from "./pickers";
 export { actionPill, menuArrow, menuButton, pickState, menuPanel, menuRow, menuSign, smallPill } from "./menu";
 export { Loading, MemoryCardSkeleton, Skeleton, SkeletonText, Spinner } from "./loading";
 export { Modal } from "./modal";
+export { Pager, usePageInAddress, usePages } from "./pager";
 export { Tabs } from "./tabs";
 export { ToastProvider, useToast } from "./toast";

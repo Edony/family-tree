@@ -11,6 +11,7 @@
  * "expired", the link has run out; with the token "error", saving fails as if the service were away.
  */
 import { adminAccount, demoAccount } from "@/config/demo-account";
+import { aMoment } from "@/lib/a-moment";
 
 export interface NewAccount {
   firstName: string;
@@ -19,10 +20,8 @@ export interface NewAccount {
   password: string;
 }
 
-const WAIT_MS = 1200;
-
 async function pretend(email: string): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
+  await aMoment();
   if (email.toLowerCase().startsWith("error@")) throw new Error("The service did not answer.");
 }
 
@@ -66,7 +65,7 @@ export function resetLinkWorks(token: string | null): token is string {
 }
 
 export async function saveNewPassword({ token }: { token: string; password: string }): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
+  await aMoment();
   if (token === "error") throw new Error("The service did not answer.");
   if (!resetLinkWorks(token)) throw new LinkExpired("The link has run out.");
 }

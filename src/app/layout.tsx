@@ -4,6 +4,7 @@ import { OfflineBar } from "@/components/site/offline-bar";
 import { ToastProvider } from "@/components/ui";
 import { platform } from "@/config/platform";
 import { SIDEBAR_SCRIPT } from "@/features/app-shell/sidebar-fold";
+import { TEXT_SIZE_SCRIPT } from "@/features/settings/text-size-script";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -42,8 +43,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        {/* A side bar the member made narrow stays narrow, from the first paint. */}
-        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
+        {/* A side bar the member made narrow stays narrow, and bigger words stay bigger, from the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT + TEXT_SIZE_SCRIPT }} />
       </head>
       <body>
         <ToastProvider>{children}</ToastProvider>

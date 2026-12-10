@@ -7,8 +7,9 @@ import { useEffect, useRef, useState } from "react";
 import { Badge, Button, Modal, menuPanel, menuRow, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { yearOf } from "@/lib/dates";
-import { aMoment, type Relative } from "./members-data";
+import { type Relative } from "./members-data";
 import { removePerson } from "./members-store";
+import { aMoment } from "@/lib/a-moment";
 
 const statusLook = {
   member: { Icon: UserRoundCheck, words: "Member", tone: "sage" },

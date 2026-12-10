@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Button, Modal, useToast } from "@/components/ui";
-import { aMoment } from "./admin-store";
+import { aMoment } from "@/lib/a-moment";
 
 /**
  * Every question the admin area asks before it does something: what will happen, what to fill in if anything,

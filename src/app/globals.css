@@ -165,6 +165,19 @@
   html:has([data-app-shell]) {
     font-size: 90%;
   }
+  /* Text size, from Account settings: every rem grows with it, on every page. */
+  html[data-text="larger"] {
+    font-size: 112.5%;
+  }
+  html[data-text="largest"] {
+    font-size: 125%;
+  }
+  html[data-text="larger"]:has([data-app-shell]) {
+    font-size: 101.25%;
+  }
+  html[data-text="largest"]:has([data-app-shell]) {
+    font-size: 112.5%;
+  }
   /* An open modal: the page behind stays put, and the empty scrollbar strip is dimmed with it. */
   html:has(dialog[open]) {
     overflow: hidden;

@@ -25,13 +25,14 @@ export function ForgotPassword({ drawings }: { drawings: BranchDrawings }) {
         <CheckEmail
           email={sentTo}
           send={sendResetLink}
+          demoLink="/reset-password?token=demo"
           onChangeEmail={() => {
             setAgain(true);
             setSentTo(null);
           }}
         >
-          If <strong className="font-medium break-words text-ink">{sentTo}</strong> belongs to a family space, we’ve sent it a
-          link to choose a new password.
+          If <strong className="font-medium break-words text-ink">{sentTo}</strong> belongs to a family space, we’ve
+          sent it a link to choose a new password.
         </CheckEmail>
       ) : (
         <Suspense fallback={<AskForLink start="" onSent={setSentTo} />}>

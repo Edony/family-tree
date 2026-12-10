@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useToast } from "@/components/ui";
 import { demoAccount } from "@/config/demo-account";
 import { trustedContacts } from "@/data/mock-activity";
+import { aMoment } from "@/lib/a-moment";
 
 /*
  * While there is no back end, what a member changes in Account settings is kept in this browser tab:
@@ -68,7 +69,7 @@ export function setPassword(next: string) {
 
 /** While there is no back end: waits like a save would, and fails like one when the device is offline. */
 async function send() {
-  await new Promise((resolve) => setTimeout(resolve, 700));
+  await aMoment();
   if (!navigator.onLine) throw new Error("offline");
 }
 

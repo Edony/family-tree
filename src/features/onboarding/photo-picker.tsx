@@ -48,7 +48,7 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
       if (photo) URL.revokeObjectURL(photo.url);
       setSending(null);
       onPick(picked);
-    }, 900);
+    }, 400);
   }
 
   function take(file: File | undefined) {

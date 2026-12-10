@@ -2,7 +2,7 @@
 
 import { Mail, UserRoundPlus } from "lucide-react";
 import { useState } from "react";
-import { Button, smallPill, Tabs, useToast } from "@/components/ui";
+import { Button, Pager, smallPill, Tabs, usePageInAddress, useToast } from "@/components/ui";
 import { currentPersonId } from "@/data/mock-family";
 import type { Invitation } from "@/data/mock-members";
 import { cn } from "@/lib/cn";
@@ -11,8 +11,9 @@ import { formatShortDate } from "@/lib/dates";
 import { AddProfileDialog, type ProfileStart } from "./add-profile-dialog";
 import { InviteDialog } from "./invite-dialog";
 import { MemberCard } from "./member-card";
-import { aMoment, canInvite, isFounder, relationshipLabel, relativesOf, todayHere } from "./members-data";
+import { canInvite, isFounder, relationshipLabel, relativesOf, todayHere } from "./members-data";
 import { cancelInvite, resendInvite, useFamilyLook, useInvitations, useMembersStore } from "./members-store";
+import { aMoment } from "@/lib/a-moment";
 
 type Open = "invite" | "profile" | null;
 
@@ -36,6 +37,8 @@ export function MembersPage() {
   const relatives = empty ? everyone.filter((person) => person.id === currentPersonId) : everyone;
   const founder = isFounder(currentPersonId);
   const alone = relatives.length === 1;
+  // Twelve at a time: three rows of four.
+  const { shown: onPage, pager } = usePageInAddress(relatives, 12);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 pt-8 pb-16 sm:px-8 lg:px-14 lg:pt-14">
@@ -80,11 +83,14 @@ export function MembersPage() {
                     </p>
                   </div>
                 )}
-                <ul className="grid gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-                  {relatives.map((person) => (
+                <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+                  {onPage.map((person) => (
                     <MemberCard key={person.id} person={person} founderView={founder} />
                   ))}
                 </ul>
+                <div className="mt-8">
+                  <Pager {...pager} bare />
+                </div>
               </>
             ),
           },

@@ -316,7 +316,7 @@ function place() {
   pop.style.left = x - c.left + 'px'; pop.style.top = Math.max(10, Math.min(c.height - h - 10, y - c.top)) + 'px';
 }
 function shutBox(back) { opened = false; details(); if (back) { const el = spot(sel); if (el) el.focus({preventScroll: true}); } }
-function heading(id) { const p = fam.people[id]; return `<h2>${esc(p.full || p.n)}</h2>${p.nee ? `<p class="nee">${esc(p.nee)}</p>` : ''}<p class="dates">${esc(p.d)}${id === ME ? ' · you' : ''}</p>`; }
+function heading(id) { const p = fam.people[id]; return `<h2>${esc(p.full || p.n)}</h2>${p.nee ? `<p class="nee">${esc(p.nee)}</p>` : ''}${id === ME ? '<p class="dates">You</p>' : ''}`; } /* the years are in Born and Died below */
 function story(id, kinToo) {
   const p = fam.people[id], r = kin(id), mem = (window.FAMILY.memories[id] || []).slice(0, 3), lt = window.FAMILY.letters[id];
   const b = x => `<button type="button" data-id="${esc(x)}">${esc(first(fam.people[x]))}</button>`, row = (t, l) => kinToo && l.length ? `<dt>${t}</dt><dd>${l.map(b).join('')}</dd>` : '';
@@ -357,18 +357,15 @@ $('ft-stage').addEventListener('click', e => {
 $('ft-scroll').addEventListener('click', e => { if (!moved && e.target === e.currentTarget && opened) shutBox(); });
 $('ft-scroll').addEventListener('scroll', place, {passive: true});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && opened && $('addrel').hidden) shutBox(!!(document.activeElement && document.activeElement.closest('.ft-canvas'))); });
-function lineOnly() {
-  shut = new Set(fam.couples.filter(c => c.k.length).map(c => c.id));
-  const line = new Set([ME]); ancestors(ME, line); kin(ME).partners.forEach(p => { line.add(p); ancestors(p, line); });
-  fam.couples.forEach(c => { if (line.has(c.a) || line.has(c.b)) shut.delete(c.id); });
-}
+/* "Fold branches": every family is folded, so only the oldest couples are left, each with its + to open it again */
+function foldAll() { shut = new Set(fam.couples.filter(c => c.k.length).map(c => c.id)); }
 function press(e) {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.id) choose(d.id, 'link');
   else if (d.add) openAdd(d.to || sel, d.add);
   else if (d.do === 'open') { shut = new Set(); draw(); }
-  else if (d.do === 'close') { lineOnly(); if (!unfolded().has(sel)) sel = ME; opened = false; draw(); }
+  else if (d.do === 'close') { foldAll(); const ids = unfolded(); if (!ids.has(sel)) sel = [...ids][0]; opened = false; draw(); }
   else if (d.do === 'me') choose(ME);
   else if (d.do === 'shut') shutBox(true);
   else if (d.do === 'add') openAdd(sel);
@@ -413,13 +410,36 @@ const back = $('addrel'), form = $('add-form'), msg = form.querySelector('.inv-m
 function openAdd(to, rel) {
   $('add-rel').value = rel || 'child';
   $('add-to').innerHTML = Object.keys(fam.people).sort((a, b) => fam.people[a].n.localeCompare(fam.people[b].n)).map(id => `<option value="${esc(id)}"${id === to ? ' selected' : ''}>${esc(fam.people[id].n)}</option>`).join('');
-  form.querySelectorAll('input').forEach(i => i.value = ''); msg.textContent = ''; msg.className = 'inv-msg';
-  lastFocus = document.activeElement; back.hidden = false; setTimeout(() => $('add-name').focus(), 30);
+  form.querySelectorAll('input,textarea').forEach(i => i.value = ''); msg.textContent = ''; msg.className = 'inv-msg';
+  showFace(''); showStep(0);
+  lastFocus = document.activeElement; back.hidden = false; covered(true); setTimeout(() => $('add-name').focus(), 30);
 }
-function closeAdd() { back.hidden = true; if (lastFocus && lastFocus.isConnected) lastFocus.focus(); }
+/* the chosen photograph, shown in its round place (only where the page has one) */
+function showFace(url) {
+  const face = $('add-face'); if (!face) return;
+  face.style.backgroundImage = url ? `url("${url}")` : ''; face.classList.toggle('has', !!url);
+  $('add-photo-t').textContent = url ? 'Change photo' : 'Add a photo';
+}
+$('add-photo').addEventListener('change', e => { const f = e.target.files[0]; showFace(f ? URL.createObjectURL(f) : ''); });
+function closeAdd() { back.hidden = true; covered(false); if (lastFocus && lastFocus.isConnected) lastFocus.focus(); }
 $('ft-add').addEventListener('click', () => openAdd(sel));
+/* inside the app, the page around the tree is covered and blurred too; a click there closes the window */
+function covered(on) { if (parent !== window) parent.postMessage({type: 'tree-modal', open: on}, location.origin); }
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'tree-modal-close' && !back.hidden) closeAdd(); });
 back.querySelector('.inv-x').addEventListener('click', closeAdd);
-back.querySelector('.inv-cancel').addEventListener('click', closeAdd);
+back.querySelector('.inv-cancel').addEventListener('click', () => step ? showStep(step - 1) : closeAdd());
+/* the window asks in steps (where the page has them): the name first, then the dates, then their story */
+const steps = [...form.querySelectorAll('.add-step')]; let step = 0;
+function showStep(n) {
+  if (!steps.length) return;
+  step = n; steps.forEach((el, i) => el.hidden = i !== n);
+  back.querySelectorAll('.add-steps i').forEach((el, i) => el.classList.toggle('on', i <= n));
+  $('add-lead').textContent = steps[n].dataset.lead;
+  back.querySelector('.inv-cancel').textContent = n ? 'Back' : 'Cancel';
+  back.querySelector('.inv-send').textContent = n === steps.length - 1 ? 'Add to the tree' : 'Next';
+  msg.textContent = ''; msg.className = 'inv-msg';
+  back.querySelector('.inv').scrollTop = 0;
+}
 back.addEventListener('mousedown', e => { if (e.target === back) closeAdd(); });
 document.addEventListener('keydown', e => {
   if (back.hidden) return;
@@ -430,14 +450,16 @@ document.addEventListener('keydown', e => {
 const shrink = file => new Promise(done => { if (!file) return done(''); const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { const k = Math.min(1, 320 / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); done(c.toDataURL('image/jpeg', .8)); }; i.onerror = () => { URL.revokeObjectURL(u); done(null); }; i.src = u; });
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const fail = (t, el) => { msg.className = 'inv-msg err'; msg.textContent = t; if (el) el.focus(); };
-  const name = $('add-name').value.trim().replace(/\s+/g, ' '), born = $('add-born').value.trim(), died = $('add-died').value.trim();
+  const fail = (t, el) => { const at = el && steps.indexOf(el.closest('.add-step')); if (at >= 0 && at !== step) showStep(at); msg.className = 'inv-msg err'; msg.textContent = t; if (el) el.focus(); };
+  const val = id => $(id).value.trim().replace(/\s+/g, ' '), name = val('add-name'), born = val('add-born'), died = val('add-died'), place = val('add-place'), nee = val('add-nee');
   if (!name) return fail('Write their name.', $('add-name'));
   for (const [v, el] of [[born, $('add-born')], [died, $('add-died')]]) if (v && !/^\d{4}$/.test(v)) return fail('Write the year with four digits, like 1984.', el);
   if (born && died && +died < +born) return fail('The year they died is before the year they were born.', $('add-died'));
+  if (step < steps.length - 1) { showStep(step + 1); steps[step].querySelector('input,textarea').focus(); return; }
   const photo = await shrink($('add-photo').files[0]);
   if (photo === null) return fail('That photograph could not be opened. Try a JPG or PNG.', $('add-photo'));
-  const p = {n: name, d: born && died ? born + '–' + died : born ? 'b. ' + born : died ? 'd. ' + died : '', born, died, bio: ''}; if (photo) p.photo = photo;
+  const p = {n: name, d: born && died ? born + '–' + died : born ? 'b. ' + born : died ? 'd. ' + died : '', born: [born, place].filter(Boolean).join(', '), died, job: val('add-job'), bio: $('add-bio').value.trim()};
+  if (nee) p.nee = 'born ' + nee; if (photo) p.photo = photo;
   const op = {id: 'n' + Date.now().toString(36), to: $('add-to').value, rel: $('add-rel').value, p};
   const no = attach(op); if (no) return fail(no);
   added.push(op); const kept = save(); build(); sel = op.id; reveal(sel); opened = false; closeAdd(); draw();

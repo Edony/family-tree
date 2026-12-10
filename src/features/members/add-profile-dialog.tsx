@@ -5,8 +5,9 @@ import { Button, Checkbox, DateInput, Modal, Select, TextInput, useToast } from 
 import type { Relationship } from "@/data/types";
 import { PhotoPicker } from "@/features/onboarding/photo-picker";
 import type { Picked } from "@/features/onboarding/onboarding-service";
-import { aMoment, keepablePhoto, relationshipChoices, todayHere } from "./members-data";
+import { keepablePhoto, relationshipChoices, todayHere } from "./members-data";
 import { addProfile } from "./members-store";
+import { aMoment } from "@/lib/a-moment";
 
 /** What the Invite form already knew, when a child is added as a profile instead. The form starts from it. */
 export interface ProfileStart {

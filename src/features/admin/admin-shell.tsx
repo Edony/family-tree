@@ -16,6 +16,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { RingMark, Wordmark } from "@/components/brand/wordmark";
 import { platform } from "@/config/platform";
+import { CountBadge } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { sideTip, tip, toggleSidebar } from "@/features/app-shell/sidebar-fold";
 import { AdminMenu } from "./admin-menu";
@@ -43,15 +44,7 @@ function Waiting({ className }: { className?: string }) {
   if (!count) return null;
   return (
     <>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "grid min-w-6 place-items-center rounded-full bg-gold px-1.5 text-sm leading-6 font-semibold text-forest-deep lining-nums",
-          className,
-        )}
-      >
-        {count}
-      </span>
+      <CountBadge count={count} className={className} />
       <span className="sr-only">, {count} waiting</span>
     </>
   );

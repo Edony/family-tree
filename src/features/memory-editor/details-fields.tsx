@@ -1,12 +1,12 @@
 "use client";
 
-import { Check, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useId, useState } from "react";
 import { Avatar, DateInput, Select, TextInput, pickState } from "@/components/ui";
 import { currentPersonId, family, fullName } from "@/data/mock-family";
 import type { DateKnown, Person } from "@/data/types";
 import { cn } from "@/lib/cn";
-import { dateInWords, type Draft, type Problems } from "./editor-state";
+import type { Draft, Problems } from "./editor-state";
 
 interface FieldsProps {
   draft: Draft;
@@ -70,7 +70,6 @@ export function Choices<T extends string>({
             onChange={() => onChange(key)}
             className="sr-only"
           />
-          {value === key && <Check aria-hidden="true" className="size-4.5" strokeWidth={2.5} />}
           {words}
         </label>
       ))}
@@ -81,7 +80,6 @@ export function Choices<T extends string>({
 /** When it happened, told only as far as it is known: a day, a month, a year, or a guess at the year. */
 export function WhenField({ draft, change, problems, today }: FieldsProps) {
   const id = useId();
-  const words = dateInWords(draft);
   const year = (label: string, hint?: string) => (
     <TextInput
       label={label}
@@ -139,11 +137,6 @@ export function WhenField({ draft, change, problems, today }: FieldsProps) {
         {draft.dateKnown === "year" && year("Year")}
         {draft.dateKnown === "around" && year("Roughly which year", "A good guess is enough.")}
       </div>
-      {words && (
-        <p className="text-ink-soft">
-          It will read: <span className="font-display text-[1.375rem] text-forest italic lining-nums">{words}</span>
-        </p>
-      )}
     </fieldset>
   );
 }
@@ -236,14 +229,7 @@ export function PeoplePicker({
                   error && !chosen.length && "border-danger",
                 )}
               >
-                <span className="relative grid shrink-0">
-                  <Avatar name={fullName(person)} photo={person.photo} size="sm" decorative />
-                  {on && (
-                    <span className="absolute -right-1 -bottom-1 grid size-5 place-items-center rounded-full bg-forest text-on-forest ring-2 ring-paper">
-                      <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
-                    </span>
-                  )}
-                </span>
+                <Avatar name={fullName(person)} photo={person.photo} size="sm" decorative />
                 {person.firstName}
                 {person.id === currentPersonId && <span className="font-normal text-ink-soft">(you)</span>}
                 {person.deathDate && <span className="sr-only">, remembered</span>}

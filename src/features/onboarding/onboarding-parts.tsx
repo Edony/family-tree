@@ -15,7 +15,7 @@ export function Question({ announce, children }: { announce: boolean; children: 
     <h1
       ref={heading}
       tabIndex={-1}
-      className="text-[clamp(2.25rem,8.4vw,3.25rem)] leading-[1.08] font-light text-balance text-forest outline-none"
+      className="text-[clamp(2.25rem,7vw,3rem)] leading-[1.08] font-light text-balance text-forest outline-none"
     >
       {children}
     </h1>
@@ -23,7 +23,7 @@ export function Question({ announce, children }: { announce: boolean; children: 
 }
 
 export function Lead({ children }: { children: ReactNode }) {
-  return <p className="mt-3 text-lg text-pretty text-ink-soft sm:text-xl">{children}</p>;
+  return <p className="mt-3 text-lg text-pretty text-ink-soft">{children}</p>;
 }
 
 export interface Step {
@@ -90,16 +90,16 @@ export function StepButtons({ onBack, onSkip, next, busy }: StepButtonsProps) {
   return (
     <div
       data-bottom-bar
-      className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:border-t max-sm:border-line max-sm:bg-ivory/95 max-sm:px-5 max-sm:pt-1 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:backdrop-blur-sm sm:mt-10"
+      className="max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-10 max-sm:border-t max-sm:border-line max-sm:bg-ivory/95 max-sm:px-5 max-sm:pt-1 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-sm:backdrop-blur-sm sm:border-t sm:border-line sm:pt-6"
     >
-      <div className="mx-auto grid max-w-[36rem] grid-cols-2 items-center gap-x-3 sm:flex">
+      <div className="mx-auto grid max-w-[36rem] grid-cols-2 items-center gap-x-3 sm:mx-0 sm:flex sm:max-w-none">
         <span>
           {onBack && (
             <Button
               variant="quiet"
               onClick={onBack}
               disabled={busy}
-              className="cursor-pointer max-sm:-ml-2 max-sm:min-h-tap"
+              className="cursor-pointer text-sm! text-ink-soft! underline-offset-4! hover:text-forest! max-sm:-ml-2 max-sm:min-h-tap [&_svg]:size-4!"
             >
               <ArrowLeft aria-hidden="true" />
               Back
@@ -110,7 +110,7 @@ export function StepButtons({ onBack, onSkip, next, busy }: StepButtonsProps) {
           variant="quiet"
           onClick={onSkip}
           disabled={busy}
-          className="cursor-pointer justify-self-end whitespace-nowrap max-sm:-mr-2 max-sm:min-h-tap sm:ml-auto"
+          className="cursor-pointer justify-self-end text-sm! whitespace-nowrap text-ink-soft! underline-offset-4! hover:text-forest! max-sm:-mr-2 max-sm:min-h-tap sm:ml-auto"
         >
           Skip for now
         </Button>

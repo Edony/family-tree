@@ -134,7 +134,6 @@ export function useDecisions(): Decisions {
 }
 
 /** While there is no back end: waits like a real answer would. */
-export const aMoment = () => new Promise((resolve) => setTimeout(resolve, 700));
 
 /* ------------------------------------------------------------------ People and families, as they are now */
 

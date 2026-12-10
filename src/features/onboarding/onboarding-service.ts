@@ -1,3 +1,5 @@
+import { aMoment } from "@/lib/a-moment";
+
 /**
  * Stands in for the back end. Nothing is uploaded or stored: photos stay in this browser tab only.
  *
@@ -47,14 +49,12 @@ export interface Memory {
   privacy: Privacy;
 }
 
-const aMoment = (ms = 900) => new Promise((resolve) => setTimeout(resolve, ms));
-
 export async function saveMemory(memory: Memory): Promise<void> {
   await aMoment();
   if (!memory.photo) throw new Error("A memory needs its photo.");
 }
 
 export async function inviteRelative(email: string): Promise<void> {
-  await aMoment(1200);
+  await aMoment();
   if (email.toLowerCase().startsWith("error@")) throw new Error("The service did not answer.");
 }

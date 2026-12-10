@@ -57,7 +57,7 @@ function eighteenths(today: string) {
 }
 
 /**
- * Who can see the memory: the four levels side by side, each in one line. The two that keep a memory sealed
+ * Who can see the memory: the four levels, each on its own card. The two that keep a memory sealed
  * open below like an envelope, with what they need: the day, who it is for, and whether they may know it is coming.
  */
 export function WhoCanSee({ draft, change, problems, today }: Props) {
@@ -70,7 +70,8 @@ export function WhoCanSee({ draft, change, problems, today }: Props) {
       </h2>
       <fieldset>
         <legend className="sr-only">Who can see it</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        {/* Two by two across the page; one under another in the column beside the photos. */}
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
           {levels.map(({ key, Icon, title, text }) => {
             const on = draft.privacy === key;
             return (
@@ -97,7 +98,7 @@ export function WhoCanSee({ draft, change, problems, today }: Props) {
                 >
                   <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
                 </span>
-                <span className="grid gap-1">
+                <span className="grid gap-1 pr-8">
                   <span className="font-display text-[1.5rem] leading-tight text-ink">{title}</span>
                   <span className="text-ink-soft">{text}</span>
                 </span>
@@ -187,7 +188,7 @@ function OnDate({ draft, change, problems, today }: Props) {
           label="The day it opens"
           min={today}
           max="2100-12-31"
-          className="w-full max-w-80"
+          className="w-full"
           value={draft.opensOn}
           error={problems.opensOn}
           onChange={(opensOn) => change({ opensOn })}
@@ -312,7 +313,7 @@ function AfterPassing({ draft, change, problems }: Omit<Props, "today">) {
           Your trusted contacts: {trusted.join(", ")}.
         </p>
       ) : (
-        <div className="grid gap-4 rounded-lg border-2 border-walnut/40 bg-paper p-5 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div className="grid justify-items-start gap-4 rounded-lg border-2 border-walnut/40 bg-paper p-5">
           <div className="flex items-start gap-3">
             <ShieldCheck aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-walnut" />
             <p className="text-ink">
@@ -322,7 +323,7 @@ function AfterPassing({ draft, change, problems }: Omit<Props, "today">) {
           </div>
           <Link
             href="/settings#trusted-contacts"
-            className="inline-flex min-h-13 items-center justify-center rounded-full bg-forest px-6 font-medium text-on-forest transition-colors hover:bg-forest-deep"
+            className="inline-flex min-h-13 items-center justify-center rounded-full bg-forest px-6 font-medium text-on-forest transition-colors hover:bg-forest-deep max-sm:w-full sm:ml-9"
           >
             Choose trusted contacts
           </Link>

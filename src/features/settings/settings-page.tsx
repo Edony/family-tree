@@ -10,6 +10,7 @@ import { EmailPassword } from "./email-password";
 import { Leaving } from "./leaving";
 import { MyProfileSection } from "./my-profile-section";
 import { Notifications } from "./notifications";
+import { TextSize } from "./text-size";
 import { TrustedContacts } from "./trusted-contacts";
 
 interface Part {
@@ -23,6 +24,7 @@ const parts: Part[] = [
   { id: "email-password", label: "Email and password", content: <EmailPassword /> },
   { id: "notifications", label: "Notifications", content: <Notifications /> },
   { id: "trusted-contacts", label: "Trusted contacts", content: <TrustedContacts /> },
+  { id: "text-size", label: "Text size", content: <TextSize /> },
   ...(isFounder(currentPersonId) ? [{ id: "family", label: "Your family", content: <FamilySettings /> }] : []),
 ];
 
