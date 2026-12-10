@@ -133,7 +133,7 @@ export function AddProfileDialog({
           photo={photo}
           onPick={setPhoto}
           shape="round"
-          frame="mx-auto h-40 w-32 rounded-arch"
+          frame="mx-auto h-40 w-32 rounded-portrait"
         />
         <div className="grid gap-4">
           <div className="grid gap-4 sm:grid-cols-2">

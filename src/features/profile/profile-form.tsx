@@ -76,7 +76,7 @@ export function useProfileForm(profile: Profile, own = false) {
         photo={photo ?? (profile.photo ? { url: profile.photo, name: profile.firstName } : null)}
         onPick={setPhoto}
         shape="round"
-        frame="mx-auto h-40 w-32 rounded-arch"
+        frame="mx-auto h-40 w-32 rounded-portrait"
       />
       {own && (
         <div className="grid gap-5 sm:grid-cols-2">

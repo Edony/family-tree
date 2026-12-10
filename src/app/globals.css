@@ -139,7 +139,11 @@
 @utility min-h-field {
   min-height: 3.5rem;
 }
-/* The arch the concept uses for portraits */
+/* A portrait: a photo print with soft corners that grow with it */
+@utility rounded-portrait {
+  border-radius: 18% / 14.4%;
+}
+/* The arch of the landing page's four photos */
 @utility rounded-arch {
   border-radius: 50% 50% 0.6rem 0.6rem / 40% 40% 0.6rem 0.6rem;
 }

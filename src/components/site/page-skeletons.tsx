@@ -46,7 +46,7 @@ export function MembersSkeleton() {
       <div className="mt-8 grid gap-3 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className="flex items-center gap-4 sm:flex-col sm:gap-4">
-            <Skeleton className="h-24 w-20 shrink-0 rounded-arch sm:h-40 sm:w-32" />
+            <Skeleton className="h-24 w-20 shrink-0 rounded-portrait sm:h-40 sm:w-32" />
             <span className="grid w-full gap-2 sm:justify-items-center">
               <Skeleton className="h-6 w-32" />
               <Skeleton className="h-4 w-20" />

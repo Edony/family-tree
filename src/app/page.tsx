@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { decades, growthRingsDrawing, treeDrawing } from "@/features/landing/art";
-import { GrowthRings } from "@/features/landing/growth-rings";
+import { treeDrawing } from "@/features/landing/art";
 import { Hero } from "@/features/landing/hero";
 import { LettersSection } from "@/features/landing/letters-section";
 import { PhotoLine } from "@/features/landing/photo-line";
@@ -24,8 +23,6 @@ export default function LandingPage() {
         <Hero />
         <Seam from="forest" to="ivory" curve="a" />
 
-        <WhatItIs />
-
         <section className="tree-sec" id="tree" aria-labelledby="tree-title">
           <div className="sec-head wrap">
             <h2 id="tree-title">
@@ -38,23 +35,13 @@ export default function LandingPage() {
             <a href="/concepts-g/tree.html">Explore the whole tree →</a>
           </div>
         </section>
+        <Seam from="ivory" to="linen" curve="c" />
+
+        <WhatItIs />
+        <Seam from="linen" to="ivory" curve="d" />
 
         <Grandparents />
-        <Seam from="ivory" to="linen" curve="b" />
-
-        <section className="grow-sec" id="grow" aria-labelledby="grow-title">
-          <div className="sec-head wrap">
-            <h2 id="grow-title">
-              How a family <em>grows.</em>
-            </h2>
-            <p>
-              Save your children’s first words, first steps, funny moments, proud days and the things your family always
-              does. Every decade adds a ring.
-            </p>
-          </div>
-          <GrowthRings drawing={growthRingsDrawing} decades={decades} />
-        </section>
-        <Seam from="linen" to="sage-light" curve="c" />
+        <Seam from="ivory" to="sage-light" curve="b" />
 
         <section className="line-sec" id="timeline" aria-labelledby="line-title">
           <div className="sec-head">

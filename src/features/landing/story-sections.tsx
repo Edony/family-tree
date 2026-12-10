@@ -13,7 +13,7 @@ const keeps = [
 /** For someone who has never heard of it: what this is, and what can be kept here. */
 export function WhatItIs() {
   return (
-    <section aria-labelledby="what-title" className="bg-ivory pt-10 pb-16 sm:pt-14 sm:pb-24">
+    <section aria-labelledby="what-title" className="bg-linen pt-10 pb-16 sm:pt-14 sm:pb-24">
       <div className="wrap grid gap-14 sm:gap-20">
         <div className="sec-head">
           <h2 id="what-title">
@@ -55,7 +55,7 @@ export function WhatItIs() {
 /** The stories of the eldest, while they can still tell them. */
 export function Grandparents() {
   return (
-    <section id="grandparents" aria-labelledby="grandparents-title" className="scroll-mt-6 bg-ivory pt-6 pb-20 sm:pb-28">
+    <section id="grandparents" aria-labelledby="grandparents-title" className="scroll-mt-6 bg-ivory pt-10 pb-20 sm:pt-14 sm:pb-28">
       <div className="wrap grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
         <Image
           src="/photos/dad-boy.jpg"

@@ -63,7 +63,7 @@ function ProfileForm({ me }: { me: Me }) {
           photo={photo ?? (me.photo ? { url: me.photo, name: me.firstName } : null)}
           onPick={setPhoto}
           shape="round"
-          frame="h-40 w-32 rounded-arch"
+          frame="h-40 w-32 rounded-portrait"
         />
         <div className="grid gap-5 sm:grid-cols-2">
           <TextInput

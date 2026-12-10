@@ -51,19 +51,11 @@
   .print img{width:100%;height:100%;object-fit:cover}
   .print .old{filter:sepia(.38) contrast(.95) brightness(1.02)}
   .print figcaption{font:italic 400 15px/1 var(--display);color:var(--walnut);padding-top:9px;text-align:left}
-  .pr1{left:3.5%;top:8%;width:15%;aspect-ratio:4/5;--r:-6deg}
-  .pr7{left:20.5%;top:4%;width:9%;aspect-ratio:1/1;--r:7deg}
-  .pr2{left:12.5%;top:44%;width:17%;aspect-ratio:5/4;--r:4deg}
-  .pr3{left:2.5%;top:66%;width:11.5%;aspect-ratio:1/1;--r:-3deg}
-  .pr8{left:19.5%;top:76%;width:11%;aspect-ratio:5/4;--r:-5deg}
-  .pr12{left:28.5%;top:63%;width:7%;aspect-ratio:4/5;--r:8deg}
-  .pr4{right:3.5%;top:7%;width:16.5%;aspect-ratio:5/4;--r:5deg}
-  .pr9{right:21.5%;top:3%;width:8%;aspect-ratio:1/1;--r:-7deg}
-  .pr5{right:12.5%;top:38%;width:13%;aspect-ratio:4/5;--r:-4deg}
-  .pr6{right:2.5%;top:65%;width:14.5%;aspect-ratio:5/4;--r:3deg}
-  .pr10{right:20%;top:75%;width:10.5%;aspect-ratio:4/5;--r:6deg}
+  .pr1{left:6%;top:9%;width:17%;aspect-ratio:4/5;--r:-5deg}
+  .pr2{left:10%;top:55%;width:19%;aspect-ratio:5/4;--r:4deg}
+  .pr4{right:6%;top:8%;width:19%;aspect-ratio:5/4;--r:5deg}
+  .pr5{right:10%;top:43%;width:16%;aspect-ratio:4/5;--r:-4deg}
   .print .ph{width:100%;height:calc(100% - 24px);overflow:hidden}
-  .pr3 .ph,.pr7 .ph,.pr9 .ph,.pr12 .ph{height:100%}
   .drift{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
   .clip{position:absolute;top:-14px;left:22px;width:16px;height:46px;z-index:3}
   .badge{position:absolute;left:29.5%;top:9%;width:118px;height:118px;z-index:3;color:var(--oak)}
@@ -118,28 +110,6 @@
   .tree-note{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin-top:18px;font:500 16px/1.4 var(--sans);color:var(--walnut)}
   .tree-note a{color:var(--forest);text-decoration:none;border-bottom:1px solid var(--oak);font:500 16px/1 var(--sans);padding-bottom:4px}
 
-  /* ---------- how a family grows (growth rings) ---------- */
-  .grow-sec{background:var(--ivory-2);padding:30px 0 70px}
-  .grow-grid{display:grid;grid-template-columns:minmax(0,600px) minmax(0,380px);gap:72px;align-items:center;justify-content:center;margin-top:48px}
-  .xsec{width:100%;height:auto;display:block;overflow:visible}
-  .xsec .dec{transition:opacity 1.4s cubic-bezier(.4,0,.2,1), transform 1.6s cubic-bezier(.4,0,.2,1);transform-box:view-box;transform-origin:320px 320px}
-  .xsec .dec .edge{transition:stroke-dashoffset 1.7s cubic-bezier(.45,0,.25,1)}
-  .xsec .dec .ph{transition:opacity 1s ease .9s}
-  .xsec.armed .dec .ph{opacity:0}
-  .xsec.armed .dec.on .ph{opacity:1}
-  .xsec.armed .dec{opacity:0;transform:scale(.97)}
-  .xsec.armed .dec.on{opacity:1;transform:none}
-  .xsec .lbl{font:500 14px/1 var(--sans);fill:var(--walnut);paint-order:stroke;stroke:#E2D6C2;stroke-width:4px;stroke-linejoin:round}
-  .xsec .dec.cur .lbl{fill:var(--forest)}
-  .xsec .dec.cur .edge{stroke:var(--forest);stroke-opacity:.75;stroke-width:1.6}
-  .xsec .ph{cursor:default}
-  .gcap{display:grid;gap:12px;min-height:220px;align-content:center}
-  .gcap .gc-dec{font:300 clamp(64px,6vw,96px)/.9 var(--display);color:var(--walnut);transition:opacity .6s ease}
-  .gcap .gc-txt{font:400 24px/1.35 var(--display);max-width:16em;transition:opacity .6s ease}
-  .gcap.swap .gc-dec,.gcap.swap .gc-txt{opacity:0}
-  .gcap .gc-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font:500 16px/1.3 var(--sans);color:var(--ink-soft)}
-  .gcap .gc-key button{appearance:none;border:0;background:none;padding:4px 0;font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border-bottom:1px solid transparent}
-  .gcap .gc-key button[aria-current="true"]{color:var(--forest);border-bottom-color:var(--oak)}
 
   /* ---------- polaroids on a line ---------- */
   .line-sec{background:var(--sage-light);position:relative;padding:30px 0 64px}
@@ -248,17 +218,12 @@
   }
   @media (max-width:1100px){
     .badge{width:96px;height:96px;left:20.5%}
-    .pr7,.pr12,.pr9{display:none}
-    .grow-grid{gap:40px}
   }
   @media (max-width:900px){
     .tree-layout{grid-template-columns:minmax(0,1fr);margin-top:56px}
     .tree-stage{padding-left:0}.tree-stage .rings-bg{left:0;width:100%}
     .gen{display:none}
     .pcard{max-width:420px;width:100%;margin:0 auto}
-    .grow-grid{grid-template-columns:minmax(0,1fr);gap:28px;justify-items:center}
-    .gcap{text-align:center;justify-items:center;min-height:0}
-    .gcap .gc-key{justify-content:center}
     .cd .sep{display:none}
     .cd{gap:10px}
     .cd .tiles{font-size:44px;gap:3px}
@@ -270,13 +235,12 @@
     .pr1{left:3%;top:24px;width:30%}
     .pr4{right:3%;left:auto;top:40px;width:36%}
     .pr2{left:30%;top:120px;width:34%;z-index:1}
-    .pr3,.pr5,.pr6,.pr7,.pr8,.pr9,.pr10,.pr12{display:none}
+    .pr5{display:none}
     .badge{right:auto;left:50%;top:auto;bottom:14px;transform:translateX(-50%);width:84px;height:84px}
   }
   /* room for a fingertip around short links and years, without moving anything */
-  .pc-link,.tree-note a,.gc-key button{position:relative}
-  .pc-link::after,.tree-note a::after,.gc-key button::after{content:"";position:absolute;inset:-14px 0}
-  .gc-key button::after{inset:-9px -2px}
+  .pc-link,.tree-note a{position:relative}
+  .pc-link::after,.tree-note a::after{content:"";position:absolute;inset:-14px 0}
   @media (max-width:560px){
     .hero-copy{margin-top:226px}
     .badge{display:none}
@@ -287,7 +251,7 @@
   @media (prefers-reduced-motion:reduce){
     .badge>svg{animation:none}
     .drift{display:none}
-    .pol .inner,.cd .dg,.xsec .dec,.xsec .dec .edge,.pcard .pc-in,.gcap .gc-dec,.gcap .gc-txt{transition:none}
+    .pol .inner,.cd .dg,.pcard .pc-in{transition:none}
     .pol:hover{animation:none}
     .print{transition:none}
   }

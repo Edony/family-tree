@@ -183,8 +183,8 @@ export default function DesignSystemPage() {
             <Sample name="radius full">
               <span className="block h-24 rounded-full bg-sage-light" />
             </Sample>
-            <Sample name="arch">
-              <span className="mx-auto block h-24 w-20 rounded-arch bg-sage-light" />
+            <Sample name="portrait">
+              <span className="mx-auto block h-24 w-20 rounded-portrait bg-sage-light" />
             </Sample>
             <Sample name="shadow soft">
               <span className="block h-24 rounded-lg bg-paper shadow-soft" />
@@ -307,13 +307,13 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section id="people" title="People" intro="Round in lists, arched when the person is the subject.">
+        <Section id="people" title="People" intro="Round in lists, a soft portrait when the person is the subject.">
           <div className="flex flex-wrap items-end gap-6">
             <Avatar name="Thomas Bennett" photo="/sample/thomas.jpg" size="sm" />
             <Avatar name="Eleanor Bennett" photo="/sample/eleanor.jpg" />
             <Avatar name="Daniel Bennett" photo="/sample/daniel.jpg" size="lg" />
             <Avatar name="Clara Bennett" photo="/sample/clara.jpg" size="xl" />
-            <Avatar name="Lucy Bennett" photo="/sample/lucy.jpg" size="xl" shape="arch" />
+            <Avatar name="Lucy Bennett" photo="/sample/lucy.jpg" size="xl" shape="portrait" />
             <Avatar name="Arthur Bennett" size="lg" />
             <AvatarGroup people={family.people.map((person) => ({ name: fullName(person), photo: person.photo }))} />
           </div>
@@ -405,7 +405,7 @@ export default function DesignSystemPage() {
           <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {family.people.map((person) => (
               <li key={person.id} className="grid justify-items-center gap-4 text-center">
-                <Avatar name={fullName(person)} photo={person.photo} size="xl" shape="arch" decorative />
+                <Avatar name={fullName(person)} photo={person.photo} size="xl" shape="portrait" decorative />
                 <div>
                   <h3 className="text-xl">{fullName(person)}</h3>
                   <p className="text-sm font-medium text-walnut">Born {formatDate(person.birthDate)}</p>

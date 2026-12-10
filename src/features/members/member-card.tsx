@@ -34,13 +34,13 @@ function lifeYears(person: Relative): string {
   return born || died ? `${born || "?"} – ${died || "?"}` : "";
 }
 
-/** The portrait, arched as the concept frames a person who is the subject. Initials when there is no photo. */
+/** The portrait, softly rounded, for a person who is the subject. Initials when there is no photo. */
 function Portrait({ person }: { person: Relative }) {
   const remembered = person.status === "remembered";
   return (
     <span
       className={cn(
-        "relative grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded-arch bg-sage-light shadow-soft ring-1 ring-gold/30",
+        "relative grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded-portrait bg-sage-light shadow-soft ring-1 ring-gold/30",
         "sm:h-40 sm:w-32",
         remembered && "ring-2 ring-gold/60",
       )}

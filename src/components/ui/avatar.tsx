@@ -8,7 +8,7 @@ interface AvatarProps {
   name: string;
   photo?: string;
   size?: keyof typeof sizes;
-  shape?: "circle" | "arch";
+  shape?: "circle" | "portrait";
   /** Set when the name is already written beside it, so it is not read out twice */
   decorative?: boolean;
   className?: string;
@@ -30,11 +30,11 @@ export function Avatar({ name, photo, size = "md", shape = "circle", decorative,
       aria-hidden={decorative || undefined}
       className={cn(
         "relative inline-grid shrink-0 place-items-center overflow-hidden bg-sage-light font-display font-medium text-forest",
-        shape === "arch" ? "rounded-arch" : "rounded-full",
+        shape === "portrait" ? "rounded-portrait" : "rounded-full",
         letters[size],
         className,
       )}
-      style={{ width: px, height: shape === "arch" ? Math.round(px * 1.25) : px }}
+      style={{ width: px, height: shape === "portrait" ? Math.round(px * 1.25) : px }}
     >
       {photo ? <Image src={photo} alt="" fill sizes={`${px * 2}px`} className="object-cover object-[50%_20%]" /> : initials}
     </span>

@@ -88,7 +88,7 @@ function Portrait({ profile }: { profile: Profile }) {
         <div className="flex flex-col items-center gap-5 px-5 pb-7 text-center sm:flex-row sm:items-end sm:gap-8 sm:px-10 sm:text-left">
           <span
             className={cn(
-              "relative -mt-20 grid h-44 w-34 shrink-0 place-items-center overflow-hidden rounded-arch bg-sage-light shadow-lifted ring-4 ring-paper sm:-mt-24 sm:h-52 sm:w-40",
+              "relative -mt-20 grid h-44 w-34 shrink-0 place-items-center overflow-hidden rounded-portrait bg-sage-light shadow-lifted ring-4 ring-paper sm:-mt-24 sm:h-52 sm:w-40",
               remembered && "ring-gold/60",
             )}
           >

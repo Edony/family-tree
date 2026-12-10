@@ -130,7 +130,7 @@ const keyOf = (row: Row) =>
   row.kind === "year" ? `y${row.year}` : row.kind === "gap" ? `g${row.from}` : `d${row.decade}`;
 
 /**
- * The concept's wooden decade tiles, and under them the years of the decade being read, so any year is one tap away.
+ * The decades as a row of chips, and under them the years of the decade being read, so any year is one tap away.
  * The year at the top of the page is underlined in gold. On a phone both rows scroll sideways.
  */
 function YearJump({
@@ -159,7 +159,7 @@ function YearJump({
 
   return (
     <nav aria-label="Jump to a year" className="grid min-w-0 gap-1">
-      <div ref={tiles} className="-mx-2 flex gap-1.5 relative overflow-x-auto px-2 pt-1 pb-1.5 [scrollbar-width:none]">
+      <div ref={tiles} className="relative -mx-2 flex gap-2 overflow-x-auto px-2 pt-1 pb-1.5 [scrollbar-width:none]">
         {allDecades.map((decade) => {
           const inDecade = years.get(decade);
           return (
@@ -171,10 +171,9 @@ function YearJump({
               aria-current={open === decade ? "true" : undefined}
               aria-label={inDecade ? `Go to the ${decade}s` : `The ${decade}s, no memories`}
               onClick={() => inDecade && onJump(inDecade[0])}
-              className="wood-tile shrink-0"
+              className="min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-[1rem] font-medium text-ink-soft ring-1 ring-line transition-colors ring-inset lining-nums tabular-nums hover:bg-linen hover:text-ink disabled:cursor-default disabled:text-ink-soft/40 disabled:ring-line/60 disabled:hover:bg-transparent aria-[current]:bg-forest aria-[current]:text-ivory aria-[current]:ring-forest"
             >
-              <span>{String(decade).slice(2)}</span>
-              <i>s</i>
+              {decade}s
             </button>
           );
         })}

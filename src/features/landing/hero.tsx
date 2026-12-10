@@ -21,17 +21,11 @@ const first: Print = {
   old: true,
 };
 
+/** Few enough that the words come first: two old prints and two new, one pair each side. */
 const prints: Print[] = [
-  { spot: "pr7", depth: 30, src: "v-man-girl", alt: "Arthur with his daughter Ruth, 1958", old: true },
   { spot: "pr2", depth: 10, src: "grandpa-girl", alt: "Thomas holding his granddaughter Lucy", caption: "Lucy & Grandpa, 2019" },
-  { spot: "pr3", depth: 24, src: "v-couple-baby", alt: "Thomas holding baby Daniel, 1979", old: true },
   { spot: "pr4", depth: 16, src: "v-wedding-car", alt: "Thomas and Eleanor on their wedding day, 1974", caption: "Boston, 1974", old: true, clip: true },
   { spot: "pr5", depth: 26, src: "mother-baby", alt: "Clara with baby Lucy, 2013", caption: "Lucy, 2013" },
-  { spot: "pr8", depth: 20, src: "grandma-hug", alt: "Eleanor hugging her granddaughter", caption: "Eleanor’s 75th" },
-  { spot: "pr12", depth: 34, src: "v-man-child", alt: "Edmund with a neighbour’s child, 1961", old: true },
-  { spot: "pr9", depth: 32, src: "toast", alt: "Christmas at Eleanor’s, 2025" },
-  { spot: "pr10", depth: 22, src: "garden-run", alt: "The children running in the garden", caption: "The garden, 2026" },
-  { spot: "pr6", depth: 12, src: "beach-family", alt: "The family walking into the sea at Wellfleet", caption: "Wellfleet, 2024" },
 ];
 
 export function Hero() {
