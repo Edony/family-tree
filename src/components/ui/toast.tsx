@@ -28,7 +28,9 @@ export function useToast(): ShowToast {
 const icons = { success: CircleCheck, info: Info, error: CircleAlert };
 
 /** Long enough to read slowly; a problem, or one with Undo, a little longer. Pointing at a message holds it. */
-const STAY_MS = { success: 7000, info: 7000, error: 10000 };
+const STAY_MS = { success: 4000, info: 5000, error: 6000 };
+/** A message with a button to press stays longer, so there is time to press it. */
+const WITH_ACTION_MS = 10000;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -37,7 +39,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback<ShowToast>((toast) => {
     const id = nextId.current++;
-    setToasts((all) => [...all, { ...toast, id }].slice(-3));
+    // Done is done: a success takes away the warnings before it, such as "a few things are missing".
+    setToasts((all) =>
+      [...all.filter((shown) => toast.tone !== "success" || shown.tone !== "error"), { ...toast, id }].slice(-3),
+    );
   }, []);
 
   const close = useCallback((id: number) => {
@@ -84,11 +89,17 @@ function Toast({ toast, onClose }: { toast: ToastItem; onClose: (id: number) => 
   const { id, tone, message, action } = toast;
   const Icon = icons[tone];
 
+  // Holding the pointer over a message pauses it; letting go carries on from where it was, not from the start.
+  const left = useRef(action ? WITH_ACTION_MS : STAY_MS[tone]);
   useEffect(() => {
     if (paused) return;
-    const timer = setTimeout(() => onClose(id), action ? STAY_MS.error : STAY_MS[tone]);
-    return () => clearTimeout(timer);
-  }, [paused, tone, id, onClose, action]);
+    const began = Date.now();
+    const timer = setTimeout(() => onClose(id), left.current);
+    return () => {
+      clearTimeout(timer);
+      left.current -= Date.now() - began;
+    };
+  }, [paused, id, onClose]);
 
   return (
     <div

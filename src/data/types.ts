@@ -33,7 +33,8 @@ export interface Union {
   children: string[];
 }
 
-export type MemoryKind = "photo" | "story" | "letter";
+/** What a memory is: a photo, a film, a story told, a letter, a recipe, a page of a diary, or a voice recorded. */
+export type MemoryKind = "photo" | "video" | "story" | "letter" | "recipe" | "diary" | "voice";
 
 export interface Photo {
   src: string;
@@ -67,6 +68,19 @@ export interface Video {
   seconds: number;
 }
 
+/** A recording of someone talking: a story in their own voice */
+export interface Voice {
+  src: string;
+  seconds: number;
+}
+
+/** A dish as the family makes it */
+export interface Recipe {
+  serves?: string;
+  ingredients: string[];
+  steps: string[];
+}
+
 export interface Memory {
   id: string;
   kind: MemoryKind;
@@ -85,6 +99,9 @@ export interface Memory {
   photos?: Photo[];
   /** One video at most */
   video?: Video;
+  /** One recording at most */
+  voice?: Voice;
+  recipe?: Recipe;
   /** Id of the person who added it */
   addedBy: string;
   /** YYYY-MM-DD */

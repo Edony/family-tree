@@ -143,6 +143,15 @@
 @utility rounded-portrait {
   border-radius: 18% / 14.4%;
 }
+/* A page of a diary: ruled lines one line of handwriting apart, and a margin */
+@utility ruled {
+  background-image:
+    linear-gradient(90deg, transparent 1.5rem, rgb(176 138 98 / 0.45) 1.5rem 1.5625rem, transparent 1.5625rem),
+    repeating-linear-gradient(transparent 0 calc(1.75rem - 1px), rgb(176 138 98 / 0.28) calc(1.75rem - 1px) 1.75rem);
+  background-position:
+    0 0,
+    0 0.45rem;
+}
 /* The arch of the landing page's four photos */
 @utility rounded-arch {
   border-radius: 50% 50% 0.6rem 0.6rem / 40% 40% 0.6rem 0.6rem;
@@ -252,12 +261,23 @@
   input[type="checkbox"] {
     cursor: pointer;
   }
+  /* A field that offers what was typed before is still a field to write in: Chrome's dropdown arrow is not shown. */
+  input[list]::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
   :disabled {
     cursor: not-allowed;
   }
   :focus-visible {
     outline: 3px solid var(--color-forest);
     outline-offset: 3px;
+  }
+  /* A field being written in: its border turns forest with a soft halo, not the heavy ring that marks buttons and
+     links for the keyboard. Fields drawn by the Field component already do this; this catches every other one. */
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):focus-visible {
+    outline: none;
+    border-color: var(--color-forest);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-forest) 10%, transparent);
   }
   .bg-forest :focus-visible,
   .bg-forest-deep :focus-visible {

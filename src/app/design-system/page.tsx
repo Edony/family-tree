@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { BookOpen, Image as ImageIcon, Lock, Mail, Plus, Search } from "lucide-react";
+import { Image as ImageIcon, Lock, Plus, Search } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
 import {
   Avatar,
@@ -23,8 +23,8 @@ import {
 } from "@/components/ui";
 import { platform } from "@/config/platform";
 import { family, fullName, getPerson } from "@/data/mock-family";
-import type { MemoryKind } from "@/data/types";
 import { cn } from "@/lib/cn";
+import { memoryKinds } from "@/lib/memory-kinds";
 import { formatDate, yearOf } from "@/lib/dates";
 import { FormDemo, LoadingButtonDemo, ModalDemo, ToastDemo } from "./demos";
 
@@ -66,12 +66,6 @@ const colours: Array<{ name: string; token: string; swatch: string; words: strin
   { name: "Danger", token: "danger", swatch: "bg-danger", words: "text-paper" },
   { name: "Success", token: "success", swatch: "bg-success", words: "text-paper" },
 ];
-
-const kinds: Record<MemoryKind, { label: string; icon: typeof Mail }> = {
-  photo: { label: "Photo", icon: ImageIcon },
-  story: { label: "Story", icon: BookOpen },
-  letter: { label: "Letter", icon: Mail },
-};
 
 export default function DesignSystemPage() {
   const eldestMemory = family.memories[0];
@@ -415,7 +409,7 @@ export default function DesignSystemPage() {
           </ul>
           <ol className="mt-16 border-t border-line">
             {family.memories.map((memory) => {
-              const { label, icon: Icon } = kinds[memory.kind];
+              const { label, Icon } = memoryKinds[memory.kind];
               return (
                 <li
                   key={memory.id}

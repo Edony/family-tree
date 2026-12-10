@@ -14,8 +14,10 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type DragEvent } from "react";
+import { useStopOnLeave } from "@/lib/use-stop-on-leave";
 import { memoryLimits } from "@/config/memory";
 import { cn } from "@/lib/cn";
+import { VoiceField } from "./kind-fields";
 import { minutes, videoLimitWords, type Draft, type PhotoItem, type Upload, type VideoItem } from "./editor-state";
 
 export type SetDraft = (update: (draft: Draft) => Draft) => void;
@@ -89,15 +91,18 @@ function useUploads(setDraft: SetDraft) {
   );
 }
 
-/** A photo from the site, or one just chosen on this device. */
-function Picture({ item, sizes }: { item: PhotoItem; sizes: string }) {
+/** A photo from the site, or one just chosen on this device. A small one says what is wrong with its mark only. */
+function Picture({ item, sizes, small }: { item: PhotoItem; sizes: string; small?: boolean }) {
   const [lost, setLost] = useState(false);
   // A photo chosen on a device lives only as long as the visit; after that it can no longer be shown.
   if (lost) {
     return (
-      <span className="absolute inset-0 grid place-content-center gap-1.5 bg-linen p-3 text-center text-sm text-ink-soft">
+      <span
+        title="This photo can no longer be shown. Add it again."
+        className="absolute inset-0 grid place-content-center gap-2 bg-linen p-3 text-center text-ink-soft"
+      >
         <ImageOff aria-hidden="true" className="mx-auto size-6 text-walnut" strokeWidth={1.75} />
-        This photo can no longer be shown. Add it again.
+        <span className={cn(small && "sr-only")}>Add this photo again</span>
       </span>
     );
   }
@@ -336,7 +341,7 @@ export function PhotosField({ draft, setDraft, error }: { draft: Draft; setDraft
                     dragged === photo.key && "opacity-40",
                   )}
                 >
-                  <Picture item={photo} sizes={i === 0 ? "(min-width: 640px) 380px, 66vw" : "200px"} />
+                  <Picture item={photo} sizes={i === 0 ? "(min-width: 640px) 380px, 66vw" : "200px"} small={i > 0} />
                   <button
                     type="button"
                     aria-pressed={picked === photo.key}
@@ -359,10 +364,11 @@ export function PhotosField({ draft, setDraft, error }: { draft: Draft; setDraft
               <li className="aspect-square">
                 <label
                   htmlFor={`${id}-photos`}
-                  className="grid size-full cursor-pointer place-items-center content-center gap-1.5 rounded-sm border-2 border-dashed border-line-strong bg-ivory/60 text-center font-medium text-forest transition-colors hover:border-forest hover:bg-ivory"
+                  title="Add more photos"
+                  className="grid size-full cursor-pointer place-items-center rounded-sm border-2 border-dashed border-line-strong bg-ivory/60 text-forest transition-colors hover:border-forest hover:bg-ivory"
                 >
-                  <Plus aria-hidden="true" className="size-7" />
-                  More photos
+                  <Plus aria-hidden="true" className="size-8" strokeWidth={1.75} />
+                  <span className="sr-only">Add more photos</span>
                 </label>
               </li>
             )}
@@ -418,6 +424,7 @@ export function PhotosField({ draft, setDraft, error }: { draft: Draft; setDraft
       )}
 
       <VideoField draft={draft} setDraft={setDraft} upload={upload} />
+      <VoiceField draft={draft} change={(part) => setDraft((current) => ({ ...current, ...part }))} added />
     </section>
   );
 }
@@ -455,6 +462,7 @@ function VideoField({
   upload: (key: string, name: string, video?: boolean) => void;
 }) {
   const id = useId();
+  const field = useStopOnLeave<HTMLDivElement>();
   const [notice, setNotice] = useState("");
   const video = draft.video;
 
@@ -490,7 +498,7 @@ function VideoField({
   }
 
   return (
-    <div className="mt-4 grid gap-3 border-t border-line pt-6">
+    <div ref={field} className="mt-4 grid gap-3 border-t border-line pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 className="text-2xl text-ink">Video</h3>
         <p className="text-ink-soft">{videoLimitWords}</p>
@@ -516,18 +524,17 @@ function VideoField({
                 upload("video", video.name, true);
               }}
             />
-          </div>
-          <figcaption className="flex justify-end">
+            {/* Taken away with one small mark in its corner, clear of the player's own buttons along the bottom. */}
             <button
               type="button"
               onClick={remove}
-              className="inline-flex min-h-tap cursor-pointer items-center gap-2 font-medium text-ink-soft underline decoration-line-strong underline-offset-4 hover:text-danger hover:decoration-danger [&_svg]:size-4.5"
+              title="Remove the video"
+              className="absolute top-2 right-2 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-forest-deep/70 text-ivory backdrop-blur-sm transition-colors hover:bg-danger"
             >
-              <Trash2 aria-hidden="true" />
-              Remove
-              <span className="sr-only"> the video</span>
+              <Trash2 aria-hidden="true" className="size-5" />
+              <span className="sr-only">Remove the video</span>
             </button>
-          </figcaption>
+          </div>
         </figure>
       ) : (
         <>

@@ -24,6 +24,7 @@ import {
   type Problems,
 } from "./editor-state";
 import { EditorWaiting } from "./editor-waiting";
+import { KeepingChoice, RecipeFields, VoiceField } from "./kind-fields";
 import { PhotosField, type SetDraft } from "./photos-field";
 import { WhoCanSee } from "./who-can-see";
 
@@ -129,7 +130,9 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     const found = problemsOf(draft, today);
     const first = (Object.keys(placeOf) as (keyof Problems)[]).find((key) => found[key]);
     if (first) {
-      const place = document.getElementById(placeOf[first]);
+      // A recipe or a diary page is missing its words on the right, not a photo on the left.
+      const written = first === "content" && (draft.keeping === "recipe" || draft.keeping === "diary");
+      const place = document.getElementById(written ? "editor-text" : placeOf[first]);
       place?.scrollIntoView({ behavior: "smooth", block: "start" });
       place?.querySelector<HTMLElement>("[aria-invalid='true'], input:not([type=radio]), button")?.focus({
         preventScroll: true,
@@ -193,15 +196,30 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     router.push("/timeline");
   }
 
+  const { keeping } = draft;
   const photos = (
     <div id="editor-photos" className="scroll-mt-28">
-      <PhotosField draft={draft} setDraft={setDraft} error={problems.uploads ?? problems.content} />
+      {keeping === "voice" ? (
+        <VoiceField draft={draft} change={change} error={problems.content} />
+      ) : (
+        <PhotosField
+          draft={draft}
+          setDraft={setDraft}
+          error={problems.uploads ?? (keeping === "memory" ? problems.content : undefined)}
+        />
+      )}
     </div>
   );
   const words = (
-    <div className="grid gap-8">
+    <div id="editor-text" className="grid scroll-mt-28 gap-8">
       <TitleField value={draft.title} onChange={(title) => change({ title })} error={problems.title} />
-      <StoryField value={draft.text} onChange={(text) => change({ text })} />
+      <StoryField
+        diary={keeping === "diary"}
+        value={draft.text}
+        onChange={(text) => change({ text })}
+        error={keeping === "diary" ? problems.content : undefined}
+      />
+      {keeping === "recipe" && <RecipeFields draft={draft} change={change} error={problems.content} />}
     </div>
   );
   const details = (
@@ -227,6 +245,7 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
         <h1 className="text-[clamp(2.5rem,5vw,3.75rem)] leading-tight font-light text-forest">
           {memory ? "Edit memory" : letter ? "A new letter" : "A new memory"}
         </h1>
+        {!letter && <KeepingChoice value={keeping} onChange={(value) => change({ keeping: value })} />}
 
         {/* The photos stay in sight on the left while everything else is filled in on the right. */}
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-14">
@@ -320,7 +339,7 @@ function TitleField({ value, onChange, error }: { value: string; onChange: (valu
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
         className={cn(
-          "block field-sizing-content w-full resize-none border-0 border-b-2 bg-transparent px-0 pt-1 pb-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight text-balance text-ink transition-colors placeholder:text-ink-faint/70 focus-visible:outline-none",
+          "block field-sizing-content w-full resize-none border-0 border-b-2 bg-transparent px-0 pt-1 pb-2 font-display text-[clamp(1.75rem,4.5vw,2.75rem)] leading-tight text-balance text-ink transition-colors placeholder:text-ink-faint/70 focus-visible:shadow-none focus-visible:outline-none",
           error ? "border-danger" : "border-line-strong hover:border-forest focus:border-forest",
         )}
       />
@@ -333,16 +352,34 @@ function TitleField({ value, onChange, error }: { value: string; onChange: (valu
   );
 }
 
-/** The story, written on the ruled lines of the page. */
-function StoryField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+/** The story, written on the ruled lines of the page. For a diary, the page itself. */
+function StoryField({
+  value,
+  onChange,
+  diary,
+  error,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  diary?: boolean;
+  error?: string;
+}) {
   const id = useId();
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="font-medium text-ink">
-        The story <span className="font-normal text-ink-soft">(optional)</span>
+        {diary ? (
+          "The page"
+        ) : (
+          <>
+            The story <span className="font-normal text-ink-soft">(optional)</span>
+          </>
+        )}
       </label>
       <p id={`${id}-hint`} className="-mt-1 text-sm text-ink-soft">
-        What happened, who was there, what you remember.
+        {diary
+          ? "Copy it as it was written, or say what the day was."
+          : "What happened, who was there, what you remember."}
       </p>
       <textarea
         id={id}
@@ -352,9 +389,15 @@ function StoryField({ value, onChange }: { value: string; onChange: (value: stri
         maxLength={10000}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        aria-describedby={`${id}-hint`}
-        className="block w-full resize-y rounded-md border-2 border-line-strong bg-[linear-gradient(transparent_calc(2.25rem-1px),var(--color-line)_calc(2.25rem-1px))] bg-[length:100%_2.25rem] bg-local px-4 py-0 text-lg leading-[2.25rem] text-ink transition-colors hover:border-forest focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10"
+        aria-describedby={error ? `${id}-hint ${id}-error` : `${id}-hint`}
+        aria-invalid={error ? true : undefined}
+        className="block w-full resize-y rounded-md border-2 border-line-strong aria-invalid:border-danger bg-[linear-gradient(transparent_calc(2.25rem-1px),var(--color-line)_calc(2.25rem-1px))] bg-[length:100%_2.25rem] bg-local px-4 py-0 text-lg leading-[2.25rem] text-ink transition-colors hover:border-forest focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10"
       />
+      {error && (
+        <p id={`${id}-error`} className="font-medium text-danger">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

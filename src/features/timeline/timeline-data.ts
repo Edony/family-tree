@@ -2,11 +2,8 @@ import { givenToYou } from "@/data/mock-activity";
 import { family, getPerson } from "@/data/mock-family";
 import type { Memory, Person } from "@/data/types";
 
-/** What the timeline shows, top to bottom: a decade's heading, a year with its memories, or years with none. */
-export type Row =
-  | { kind: "decade"; decade: number }
-  | { kind: "year"; year: number; memories: Memory[] }
-  | { kind: "gap"; from: number; to: number };
+/** A year on the timeline, with its memories. Years without any are left out. */
+export type Row = { year: number; memories: Memory[] };
 
 export const yearOfMemory = (memory: Memory) => Number(memory.eventDate.slice(0, 4));
 export const decadeOf = (year: number) => Math.floor(year / 10) * 10;
@@ -32,40 +29,32 @@ export function memoriesOf(person: Person | null): Memory[] {
     .toSorted(happenedOrder);
 }
 
-/** A long stretch with no memories is told in one quiet line, an invitation to fill it. Shorter ones need no words. */
-const QUIET = 5;
-
 export function rowsOf(memories: Memory[]): Row[] {
   const rows: Row[] = [];
-  let decade: number | null = null;
-  let last: number | null = null;
-  const enter = (year: number) => {
-    if (decadeOf(year) === decade) return;
-    decade = decadeOf(year);
-    rows.push({ kind: "decade", decade });
-  };
   for (const memory of memories) {
     const year = yearOfMemory(memory);
-    if (year === last) {
-      (rows.at(-1) as Extract<Row, { kind: "year" }>).memories.push(memory);
-      continue;
-    }
-    if (last !== null && year - last - 1 >= QUIET) {
-      enter(last + 1);
-      rows.push({ kind: "gap", from: last + 1, to: year - 1 });
-    }
-    enter(year);
-    rows.push({ kind: "year", year, memories: [memory] });
-    last = year;
+    if (rows.at(-1)?.year === year) rows.at(-1)!.memories.push(memory);
+    else rows.push({ year, memories: [memory] });
   }
   return rows;
 }
 
 /** The years that have memories, by decade, for the jump in the bar. */
+/** The years gathered under their decade, in order: the 1950s, then 1955 and 1958 under it. */
+export function decadesOf(rows: Row[]): { decade: number; rows: Row[] }[] {
+  const decades: { decade: number; rows: Row[] }[] = [];
+  for (const row of rows) {
+    const decade = decadeOf(row.year);
+    const last = decades.at(-1);
+    if (last?.decade === decade) last.rows.push(row);
+    else decades.push({ decade, rows: [row] });
+  }
+  return decades;
+}
+
 export function yearsByDecade(rows: Row[]): Map<number, number[]> {
   const years = new Map<number, number[]>();
   for (const row of rows) {
-    if (row.kind !== "year") continue;
     const decade = decadeOf(row.year);
     years.set(decade, [...(years.get(decade) ?? []), row.year]);
   }

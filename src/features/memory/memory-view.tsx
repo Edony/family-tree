@@ -1,17 +1,20 @@
 "use client";
 
-import { Eye, Hourglass, Lock, Mail, Pencil, Trash2, Users } from "lucide-react";
+import { Eye, Hourglass, Lock, Mail, Mic, Pause, Pencil, Play, Trash2, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useStopOnLeave } from "@/lib/use-stop-on-leave";
 import { Avatar, Badge, Button, ButtonLink, Loading, Modal, useToast } from "@/components/ui";
 import { currentPersonId, family, fullName, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatWhen } from "@/lib/dates";
 import { isSealed } from "@/lib/memories";
+import { minutes } from "@/lib/memory-kinds";
 import { deleteMemory } from "@/features/memory-editor/editor-state";
+import { Wave } from "@/features/timeline/memory-card";
 import { PhotoViewer } from "@/features/timeline/photo-viewer";
 import { Conversation, Hearts, personHref } from "./memory-talk";
 import { isGiven, justOpened, useOpened } from "@/features/reveal/opened";
@@ -127,6 +130,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   const memory = saved ?? kept;
   const [viewing, setViewing] = useState<number | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
+  const page = useStopOnLeave<HTMLElement>();
   const router = useRouter();
   // A memory left for this member is opened on its own screen the first time.
   const given = isGiven(id);
@@ -163,7 +167,8 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   const old = Number(memory.eventDate.slice(0, 4)) < OLD;
   const people = memory.people.map(getPerson).filter((person) => person !== undefined);
   const by = getPerson(memory.addedBy);
-  const letter = !cover && !memory.video;
+  const letter = !cover && !memory.video && !memory.voice && memory.kind !== "diary";
+  const diary = memory.kind === "diary";
   const mine = memory.addedBy === currentPersonId;
   // Hearts and comments belong to what the family shares. A letter left for one person stays between the two of them.
   const talk = memory.privacy === "family" || memory.reveal?.to === "family";
@@ -184,6 +189,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
 
   return (
     <article
+      ref={page}
       className={cn(
         "mx-auto grid w-full max-w-7xl gap-10 px-5 pt-6 pb-16 sm:px-8 lg:gap-12 lg:px-12",
         arriving && "animate-[arrive_1.4s_ease-out]",
@@ -223,10 +229,18 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
               {back}
               {mine && <ForTheAuthor memory={memory} className="ml-auto" />}
             </div>
-            <div className="grid gap-3 text-ink">
-              <p className="text-lg text-walnut lining-nums">{when}</p>
-              {title}
-            </div>
+            {/* A memory that is only a voice: the voice takes the photo's place, with the title on it. */}
+            {memory.voice && !memory.video ? (
+              <VoicePlayer memory={memory}>
+                <p className="text-lg text-on-forest/80 lining-nums">{when}</p>
+                {title}
+              </VoicePlayer>
+            ) : (
+              <div className="grid gap-3 text-ink">
+                <p className="text-lg text-walnut lining-nums">{when}</p>
+                {title}
+              </div>
+            )}
             {/* A memory with only a film: the film takes the photo's place. */}
             {memory.video && (
               <video
@@ -237,6 +251,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                 className="mt-4 aspect-video max-h-[68vh] w-full rounded-2xl bg-forest-deep shadow-lifted"
               />
             )}
+            {memory.voice && memory.video && <VoicePlayer memory={memory} />}
           </>
         )}
       </header>
@@ -244,7 +259,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
       {/* The story and, beside it, a card with who added it, who sees it, who is in it and the hearts. */}
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
         <div className="grid min-w-0 content-start gap-10">
-          {rest.length > 0 && (
+          {(rest.length > 0 || (cover && memory.video)) && (
             <ul className="flex flex-wrap gap-3">
               {rest.map((photo, i) => (
                 <li key={photo.src}>
@@ -268,6 +283,34 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                   </button>
                 </li>
               ))}
+              {cover && memory.video && (
+                <li>
+                  <button
+                    type="button"
+                    data-at={photos.length}
+                    onClick={open}
+                    className="relative block size-24 cursor-zoom-in overflow-hidden rounded-lg bg-forest-deep shadow-soft ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-2 hover:ring-gold motion-reduce:hover:translate-y-0 sm:size-28"
+                  >
+                    <video
+                      src={`${memory.video.src}#t=0.5`}
+                      preload="metadata"
+                      muted
+                      playsInline
+                      aria-hidden="true"
+                      className="size-full object-cover"
+                    />
+                    <span className="absolute inset-0 grid place-items-center bg-forest-deep/20">
+                      <span className="grid size-10 place-items-center rounded-full bg-paper/90 text-forest">
+                        <Play aria-hidden="true" className="ml-0.5 size-4 fill-current" />
+                      </span>
+                    </span>
+                    <span className="absolute bottom-1.5 left-1.5 rounded-full bg-forest-deep/80 px-2 text-sm text-ivory lining-nums">
+                      {minutes(memory.video.seconds)}
+                    </span>
+                    <span className="sr-only">Play the video</span>
+                  </button>
+                </li>
+              )}
             </ul>
           )}
           {memory.text && (
@@ -275,22 +318,22 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
               className={cn(
                 "grid max-w-read gap-4",
                 letter && "photo-back -rotate-[0.4deg] px-7 py-9 shadow-soft sm:px-12 sm:py-12",
+                diary && "ruled bg-ivory py-9 pr-7 pl-12 shadow-soft sm:pr-12 sm:pl-16",
               )}
             >
-              <p className="font-display text-[1.5rem] leading-[1.6] whitespace-pre-line text-ink">{memory.text}</p>
+              <p
+                className={cn(
+                  "whitespace-pre-line text-ink",
+                  diary ? "font-hand text-[1.375rem] leading-[1.75rem]" : "font-display text-[1.5rem] leading-[1.6]",
+                )}
+              >
+                {memory.text}
+              </p>
               {by && <p className="font-hand text-2xl text-walnut">– {by.firstName}</p>}
             </div>
           )}
-          {cover && memory.video && (
-            <video
-              id="video"
-              src={memory.video.src}
-              controls
-              preload="metadata"
-              aria-label="The video of this memory"
-              className="aspect-video w-full max-w-3xl rounded-lg bg-forest-deep shadow-lifted"
-            />
-          )}
+          {memory.recipe && <RecipeCard memory={memory} />}
+          {cover && memory.voice && <VoicePlayer memory={memory} />}
         </div>
 
         <aside className="grid content-start gap-5 self-start rounded-xl bg-paper p-6 shadow-soft ring-1 ring-line lg:sticky lg:top-8">
@@ -354,5 +397,127 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
         />
       )}
     </article>
+  );
+}
+
+/**
+ * A recorded voice, played here: a large button, the shape of the voice filling in gold as it plays, and the time.
+ * Tapping the shape, or the arrow keys on it, moves through the recording. A memory that is only a voice shows it
+ * large, with the title on it; a voice added to photos sits under them, smaller.
+ */
+function VoicePlayer({ memory, children }: { memory: Memory; children?: ReactNode }) {
+  const voice = memory.voice!;
+  const speaker = getPerson(memory.people[0]);
+  const sound = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [at, setAt] = useState(0);
+  const [length, setLength] = useState(voice.seconds);
+  const large = children !== undefined;
+
+  return (
+    <section
+      aria-label="The recording"
+      className={cn(
+        "grid gap-6 rounded-2xl bg-forest-deep text-on-forest shadow-lifted",
+        large ? "min-h-[22rem] content-between p-6 pt-8 sm:p-10" : "max-w-3xl p-5 sm:p-6",
+      )}
+    >
+      {large && <div className="grid gap-3">{children}</div>}
+      <div className="flex items-center gap-4 sm:gap-6">
+        <button
+          type="button"
+          onClick={() => (playing ? sound.current?.pause() : void sound.current?.play())}
+          className={cn(
+            "grid shrink-0 cursor-pointer place-items-center rounded-full bg-ivory text-forest shadow-soft transition hover:bg-paper",
+            large ? "size-16 sm:size-20" : "size-14",
+          )}
+        >
+          {playing ? (
+            <Pause aria-hidden="true" className="size-7 fill-current" />
+          ) : (
+            <Play aria-hidden="true" className="ml-1 size-7 fill-current" />
+          )}
+          <span className="sr-only">{playing ? "Pause" : "Play"} the recording</span>
+        </button>
+        <div className="grid min-w-0 flex-1 gap-2">
+          <div className="relative">
+            <Wave seed={memory.id} bars={large ? 64 : 48} played={length ? at / length : 0} className="h-12 sm:h-14" />
+            <input
+              type="range"
+              min={0}
+              max={length || 1}
+              step={1}
+              value={Math.min(at, length)}
+              onChange={(event) => {
+                const to = Number(event.target.value);
+                if (sound.current) sound.current.currentTime = to;
+                setAt(to);
+              }}
+              aria-label="Where in the recording"
+              aria-valuetext={`${minutes(at)} of ${minutes(length)}`}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+          </div>
+          <p className="flex items-center justify-between gap-3 text-on-forest-soft">
+            <span className="inline-flex min-w-0 items-center gap-2">
+              <Mic aria-hidden="true" className="size-4.5 shrink-0 text-on-forest-gold" strokeWidth={1.75} />
+              <span className="truncate">{speaker ? `${speaker.firstName}’s voice` : "A voice"}</span>
+            </span>
+            <span className="shrink-0 lining-nums tabular-nums">
+              {minutes(at)} / {minutes(length)}
+            </span>
+          </p>
+        </div>
+      </div>
+      <audio
+        ref={sound}
+        src={voice.src}
+        preload="metadata"
+        onLoadedMetadata={(event) => {
+          // A recording made in a browser may not know its length; then the length kept with it is used.
+          const known = event.currentTarget.duration;
+          if (Number.isFinite(known)) setLength(known);
+        }}
+        onTimeUpdate={(event) => setAt(event.currentTarget.currentTime)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+      />
+    </section>
+  );
+}
+
+/** A recipe as the family wrote it down: what goes in, and how. */
+function RecipeCard({ memory }: { memory: Memory }) {
+  const recipe = memory.recipe!;
+  return (
+    <section
+      aria-label="The recipe"
+      className="grid max-w-read gap-8 border-t-4 border-gold/60 bg-paper p-7 shadow-soft ring-1 ring-line sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-9"
+    >
+      <div className="grid content-start gap-3">
+        <h2 className="text-2xl">Ingredients</h2>
+        {recipe.serves && (
+          <p className="text-ink-soft">Serves {recipe.serves[0].toLowerCase() + recipe.serves.slice(1)}</p>
+        )}
+        <ul className="grid gap-1.5">
+          {recipe.ingredients.map((item) => (
+            <li key={item} className="font-hand text-xl leading-snug text-ink">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="grid content-start gap-3">
+        <h2 className="text-2xl">Method</h2>
+        <ol className="grid list-decimal gap-3 pl-5 text-lg text-ink marker:font-display marker:text-walnut">
+          {recipe.steps.map((step) => (
+            <li key={step} className="pl-1">
+              {step}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }

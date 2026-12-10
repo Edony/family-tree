@@ -10,8 +10,8 @@ import { AppPage } from "@/features/app-shell/app-page";
 import { useShowEmpty } from "@/features/app-shell/show-empty";
 
 /**
- * The three family trees from the concept, side by side behind the buttons 1, 2 and 3, so the client can choose one.
- * They are the concept's own pages for now, framed inside the app; the chosen one will be built into the app itself.
+ * The family tree as the client chose it: the concept's Generations view, the oldest at the top and each generation a
+ * row. It is the concept's own page, framed inside the app.
  */
 export function TreeConcepts() {
   return useShowEmpty() ? <EmptyTree /> : <Concepts />;

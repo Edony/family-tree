@@ -24,10 +24,27 @@ export interface VideoItem extends Omit<PhotoItem, "key"> {
   seconds: number;
 }
 
+/** A recording made or chosen for a memory */
+export interface VoiceItem {
+  src: string;
+  name: string;
+  seconds: number;
+  local: boolean;
+}
+
+/** What the member is keeping. "memory" is a photo, a film or a story, told by what is added to it. */
+export type Keeping = "memory" | "recipe" | "diary" | "voice";
+
 /** Everything the page holds while a member writes. Kept as the fields show it, turned into a Memory on save. */
 export interface Draft {
+  keeping: Keeping;
   title: string;
   text: string;
+  /** For a recipe: how many it feeds, and one ingredient or one step to a line */
+  serves: string;
+  ingredients: string;
+  steps: string;
+  voice: VoiceItem | null;
   photos: PhotoItem[];
   video: VideoItem | null;
   dateKnown: DateKnown;
@@ -58,8 +75,13 @@ export type Problems = Partial<
  */
 export function emptyDraft(title = "", about?: string, letter = false): Draft {
   return {
+    keeping: "memory",
     title,
     text: "",
+    serves: "",
+    ingredients: "",
+    steps: "",
+    voice: null,
     photos: [],
     video: null,
     dateKnown: "year",
@@ -80,9 +102,17 @@ export function emptyDraft(title = "", about?: string, letter = false): Draft {
 export function draftOf(memory: Memory): Draft {
   const photos = memory.photo ? [memory.photo, ...(memory.photos ?? [])] : [];
   const reveal = memory.reveal;
+  const kept = memory.kind;
   return {
+    keeping: kept === "recipe" || kept === "diary" || kept === "voice" ? kept : "memory",
     title: memory.title,
     text: memory.text,
+    serves: memory.recipe?.serves ?? "",
+    ingredients: memory.recipe?.ingredients.join("\n") ?? "",
+    steps: memory.recipe?.steps.join("\n") ?? "",
+    voice: memory.voice
+      ? { ...memory.voice, name: "The recording", local: memory.voice.src.startsWith("blob:") }
+      : null,
     photos: photos.map((photo) => ({
       key: photo.src,
       src: photo.src,
@@ -120,9 +150,23 @@ export function eventDateOf(draft: Draft): string {
   return `${draft.year}-${month}-01`;
 }
 
-/** Nothing written and nothing added yet: no title, no words, no photo and no video. */
+const linesOf = (text: string) =>
+  text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+/** Nothing written and nothing added yet: no title, no words, no recipe, no photo, no video and no recording. */
 export function isEmpty(draft: Draft): boolean {
-  return !draft.title.trim() && !draft.text.trim() && !draft.photos.length && !draft.video;
+  return (
+    !draft.title.trim() &&
+    !draft.text.trim() &&
+    !draft.ingredients.trim() &&
+    !draft.steps.trim() &&
+    !draft.photos.length &&
+    !draft.video &&
+    !draft.voice
+  );
 }
 
 /** What has to be put right before a memory can be saved. A draft can be kept with any of these. */
@@ -130,8 +174,14 @@ export function problemsOf(draft: Draft, today: string): Problems {
   const problems: Problems = {};
   const thisYear = Number(today.slice(0, 4));
   if (!draft.title.trim()) problems.title = "Give the memory a title.";
-  if (!draft.photos.length && !draft.video && !draft.text.trim()) {
-    problems.content = "Add a photo, a video or a few words about it.";
+  if (draft.keeping === "voice" && !draft.voice) {
+    problems.content = "Choose the recording.";
+  } else if (draft.keeping === "recipe" && !linesOf(draft.ingredients).length && !linesOf(draft.steps).length) {
+    problems.content = "Write what goes in it, or how it is made.";
+  } else if (!draft.photos.length && !draft.video && !draft.voice && !draft.text.trim() && draft.keeping === "memory") {
+    problems.content = "Add a photo, a video, a voice or a few words about it.";
+  } else if (draft.keeping === "diary" && !draft.text.trim()) {
+    problems.content = "Write the page of the diary.";
   }
   if (draft.dateKnown === "day") {
     if (!draft.day) problems.day = "Choose the day it happened.";
@@ -155,8 +205,7 @@ export function problemsOf(draft: Draft, today: string): Problems {
   return problems;
 }
 
-export const minutes = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
+export { minutes } from "@/lib/memory-kinds";
 
 export const videoLimitWords = `One video, up to ${memoryLimits.videoMinutes} minutes.`;
 
@@ -171,7 +220,17 @@ export function memoryOf(draft: Draft, id: string, today: string, before?: Memor
   const sealed = draft.privacy === "on-date" || draft.privacy === "after-passing";
   return {
     id,
-    kind: sealed ? "letter" : photos.length || draft.video ? "photo" : "story",
+    kind: sealed
+      ? "letter"
+      : draft.keeping !== "memory"
+        ? draft.keeping
+        : photos.length
+          ? "photo"
+          : draft.video
+            ? "video"
+            : draft.voice && !draft.text.trim()
+              ? "voice"
+              : "story",
     title: draft.title.trim() || "A memory still being written",
     eventDate: eventDateOf(draft) || today,
     dateKnown: eventDateOf(draft) ? draft.dateKnown : "day",
@@ -189,6 +248,16 @@ export function memoryOf(draft: Draft, id: string, today: string, before?: Memor
     photo: photos[0],
     photos: photos.slice(1),
     video: draft.video ? { src: draft.video.src, name: draft.video.name, seconds: draft.video.seconds } : undefined,
+    // A voice can be the memory itself, or be added to any other.
+    voice: draft.voice ? { src: draft.voice.src, seconds: draft.voice.seconds } : undefined,
+    recipe:
+      draft.keeping === "recipe"
+        ? {
+            serves: draft.serves.trim() || undefined,
+            ingredients: linesOf(draft.ingredients),
+            steps: linesOf(draft.steps),
+          }
+        : undefined,
     addedBy: before?.addedBy ?? currentPersonId,
     addedOn: before?.addedOn ?? today,
   };

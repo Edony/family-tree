@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -12,7 +12,7 @@ const round =
   "grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-gold/55 text-ivory transition-colors hover:bg-gold/20 disabled:cursor-default disabled:opacity-25 disabled:hover:bg-transparent [&_svg]:size-6";
 
 /**
- * All the photos of one memory, large, on the deep green of the concept's photo view.
+ * All the photos of one memory, and its film last, large, on the deep green of the concept's photo view.
  * Arrows, the arrow keys, a swipe on a phone or a tap on a small photo move between them; Escape closes.
  */
 export function PhotoViewer({
@@ -28,6 +28,9 @@ export function PhotoViewer({
   onMemory?: boolean;
 }) {
   const photos = memory.photo ? [memory.photo, ...(memory.photos ?? [])] : [];
+  // The film comes after the photos, as one more thing to look at.
+  const film = memory.video;
+  const count = photos.length + (film ? 1 : 0);
   const [at, setAt] = useState(start);
   const dialog = useRef<HTMLDialogElement>(null);
   const swipe = useRef<number | null>(null);
@@ -39,9 +42,9 @@ export function PhotoViewer({
     dialog.current?.showModal();
   }, []);
 
-  const go = (to: number) => setAt(Math.min(photos.length - 1, Math.max(0, to)));
+  const go = (to: number) => setAt(Math.min(count - 1, Math.max(0, to)));
   const photo = photos[at];
-  if (!photo) return null;
+  if (!photo && !film) return null;
 
   return (
     <dialog
@@ -64,7 +67,7 @@ export function PhotoViewer({
               {formatWhen(memory.eventDate, memory.dateKnown)}
               <span aria-hidden="true"> · </span>
               <span aria-live="polite">
-                {at + 1} of {photos.length}
+                {at + 1} of {count}
               </span>
             </p>
           </div>
@@ -77,7 +80,7 @@ export function PhotoViewer({
         <div className="flex min-h-0 items-center justify-center gap-6">
           <button type="button" onClick={() => go(at - 1)} disabled={at === 0} className={cn(round, "max-sm:hidden")}>
             <ChevronLeft aria-hidden="true" />
-            <span className="sr-only">Previous photo</span>
+            <span className="sr-only">Previous</span>
           </button>
           <figure
             className="flex h-full min-h-0 min-w-0 flex-1 touch-pan-y items-center justify-center"
@@ -91,29 +94,40 @@ export function PhotoViewer({
               if (Math.abs(moved) > 50) go(at + (moved < 0 ? 1 : -1));
             }}
           >
-            <Image
-              key={photo.src}
-              src={photo.src}
-              alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
-              sizes="(min-width: 640px) 80vw, 100vw"
-              unoptimized={photo.src.startsWith("blob:")}
-              className={cn(
-                "max-h-full w-auto max-w-full motion-safe:animate-[photo-in_0.3s_ease-out] bg-paper object-contain p-2 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] select-none sm:p-3",
-                old && "contrast-95 sepia-35",
-              )}
-              draggable={false}
-            />
+            {photo ? (
+              <Image
+                key={photo.src}
+                src={photo.src}
+                alt={photo.alt}
+                width={photo.width}
+                height={photo.height}
+                sizes="(min-width: 640px) 80vw, 100vw"
+                unoptimized={photo.src.startsWith("blob:")}
+                className={cn(
+                  "max-h-full w-auto max-w-full motion-safe:animate-[photo-in_0.3s_ease-out] bg-paper object-contain p-2 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] select-none sm:p-3",
+                  old && "contrast-95 sepia-35",
+                )}
+                draggable={false}
+              />
+            ) : (
+              <video
+                src={film!.src}
+                controls
+                autoPlay
+                playsInline
+                aria-label="The video of this memory"
+                className="max-h-full max-w-full bg-forest-deep shadow-[0_30px_60px_-30px_rgb(0_0_0/0.7)] motion-safe:animate-[photo-in_0.3s_ease-out]"
+              />
+            )}
           </figure>
           <button
             type="button"
             onClick={() => go(at + 1)}
-            disabled={at === photos.length - 1}
+            disabled={at === count - 1}
             className={cn(round, "max-sm:hidden")}
           >
             <ChevronRight aria-hidden="true" />
-            <span className="sr-only">Next photo</span>
+            <span className="sr-only">Next</span>
           </button>
         </div>
 
@@ -121,7 +135,7 @@ export function PhotoViewer({
           <div className="flex items-center gap-3">
             <button type="button" onClick={() => go(at - 1)} disabled={at === 0} className={cn(round, "sm:hidden")}>
               <ChevronLeft aria-hidden="true" />
-              <span className="sr-only">Previous photo</span>
+              <span className="sr-only">Previous</span>
             </button>
             <ul className="flex max-w-[calc(100vw-9rem)] gap-2 relative overflow-x-auto p-1 sm:max-w-full">
               {photos.map((thumb, i) => (
@@ -141,20 +155,42 @@ export function PhotoViewer({
                       className="object-cover"
                     />
                     <span className="sr-only">
-                      Photo {i + 1} of {photos.length}
+                      Photo {i + 1} of {count}
                     </span>
                   </button>
                 </li>
               ))}
+              {film && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => go(photos.length)}
+                    aria-current={at === photos.length ? "true" : undefined}
+                    className="relative block size-14 cursor-pointer overflow-hidden rounded-sm bg-forest-deep opacity-55 ring-2 ring-transparent transition hover:opacity-90 aria-[current]:opacity-100 aria-[current]:ring-gold sm:size-16"
+                  >
+                    <video
+                      src={`${film.src}#t=0.5`}
+                      preload="metadata"
+                      muted
+                      aria-hidden="true"
+                      className="size-full object-cover"
+                    />
+                    <span className="absolute inset-0 grid place-items-center">
+                      <Play aria-hidden="true" className="size-5 fill-ivory text-ivory" />
+                    </span>
+                    <span className="sr-only">The video</span>
+                  </button>
+                </li>
+              )}
             </ul>
             <button
               type="button"
               onClick={() => go(at + 1)}
-              disabled={at === photos.length - 1}
+              disabled={at === count - 1}
               className={cn(round, "sm:hidden")}
             >
               <ChevronRight aria-hidden="true" />
-              <span className="sr-only">Next photo</span>
+              <span className="sr-only">Next</span>
             </button>
           </div>
           {!onMemory && (
