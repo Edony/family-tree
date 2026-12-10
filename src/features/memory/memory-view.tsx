@@ -441,7 +441,7 @@ function VoicePlayer({ memory, children }: { memory: Memory; children?: ReactNod
         </button>
         <div className="grid min-w-0 flex-1 gap-2">
           <div className="relative">
-            <Wave seed={memory.id} bars={large ? 64 : 48} played={length ? at / length : 0} className="h-12 sm:h-14" />
+            <Wave seed={memory.id} played={length ? at / length : 0} className="h-12 sm:h-14" />
             <input
               type="range"
               min={0}

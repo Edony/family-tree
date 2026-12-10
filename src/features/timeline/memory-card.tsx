@@ -220,14 +220,17 @@ export function Wave({
 }) {
   const start = [...seed].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
   return (
-    <span aria-hidden="true" className={cn("flex items-center justify-between gap-[3px]", className)}>
+    <span
+      aria-hidden="true"
+      className={cn("flex min-w-0 items-center justify-between gap-[2px] sm:gap-[3px]", className)}
+    >
       {Array.from({ length: bars }, (_, i) => {
         const height = 0.2 + 0.8 * Math.abs(Math.sin(start + i * 0.7) * Math.cos(i * 0.31 + start));
         const tone = played === undefined ? "bg-sage" : i / bars < played ? "bg-on-forest-gold" : "bg-sage/40";
         return (
           <span
             key={i}
-            className={cn("w-[3px] shrink-0 rounded-full transition-colors", tone)}
+            className={cn("max-w-[3px] min-w-px flex-1 rounded-full transition-colors", tone)}
             style={{ height: `${Math.round(height * 100)}%` }}
           />
         );
