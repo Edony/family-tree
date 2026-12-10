@@ -81,7 +81,7 @@ export function AdminDashboard() {
           <div key={label} className="rounded-xl bg-paper px-4 py-3.5 ring-1 ring-line">
             <dt className="text-sm text-ink-soft">{label}</dt>
             <dd className="mt-0.5 font-display text-2xl leading-tight text-ink lining-nums">{value}</dd>
-            <dd className="mt-1 flex items-center gap-2.5 text-sm text-ink-soft lining-nums">
+            <dd className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-ink-soft lining-nums">
               {meter !== undefined && (
                 <span
                   role="meter"
@@ -89,12 +89,12 @@ export function AdminDashboard() {
                   aria-valuenow={meter}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  className="block h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-linen"
+                  className="block h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-linen max-sm:w-8"
                 >
                   <span className="block h-full rounded-full bg-forest" style={{ width: `${meter}%` }} />
                 </span>
               )}
-              {more}
+              <span className="whitespace-nowrap">{more}</span>
             </dd>
           </div>
         ))}

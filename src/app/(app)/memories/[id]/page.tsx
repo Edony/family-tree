@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { forbidden, notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Loading } from "@/components/ui";
 import { allMemories, canSee, drafts, notSharedWithYou } from "@/data/mock-family";
@@ -46,6 +47,8 @@ async function Memory({ params }: { params: Params }) {
   if (notSharedWithYou.includes(id)) forbidden();
   const memory = find(id);
   // Someone else's, not shared with the one signed in: the same answer as for any memory kept from them.
+  // Whether a letter has opened depends on today, so it is asked on every visit.
+  if (memory) await connection();
   if (memory && !canSee(memory, whoFrom((await cookies()).get(WHO_COOKIE)?.value))) forbidden();
   if (!memory && !justSaved(id)) notFound();
   return <MemoryView id={id} memory={memory} />;
