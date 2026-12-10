@@ -4,7 +4,7 @@ import { Ban, ChevronRight, Crown, KeyRound, LogOut, PencilLine, Trash2, Undo2 }
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
-import { Avatar, Badge, Button, Checkbox, TextArea, TextInput } from "@/components/ui";
+import { Avatar, Badge, Checkbox, TextArea, TextInput } from "@/components/ui";
 import { contentReports, userDetails } from "@/data/mock-admin";
 import { formatShortDate } from "@/lib/dates";
 import { BackLink } from "@/features/app-shell/back-link";
@@ -135,8 +135,8 @@ export function AdminUser({ id }: { id: string }) {
 }
 
 /**
- * What the team can do with a person, and the question each one asks first. On their page: Edit and Suspend as
- * buttons, the rest under "More". In a row of the Users table: all of it under the three dots.
+ * What the team can do with a person, and the question each one asks first: all of it under the three dots,
+ * on their page and in a row of the Users table.
  * Nothing is done with someone remembered in loving memory.
  */
 export function UserActions({ user, inRow = false }: { user: User; inRow?: boolean }) {
@@ -155,13 +155,11 @@ export function UserActions({ user, inRow = false }: { user: User; inRow?: boole
   const close = () => setAsking(null);
   const suspended = user.status === "suspended";
 
-  const main: Action[] = [
+  const actions: Action[] = [
     { label: "Edit", Icon: PencilLine, onSelect: () => ask("edit") },
     suspended
       ? { label: "Lift suspension", Icon: Undo2, onSelect: () => ask("lift") }
       : { label: "Suspend", Icon: Ban, onSelect: () => ask("suspend") },
-  ];
-  const more: Action[] = [
     { label: "Send password reset", Icon: KeyRound, onSelect: () => ask("reset") },
     ...(family && !founder
       ? [
@@ -188,18 +186,7 @@ export function UserActions({ user, inRow = false }: { user: User; inRow?: boole
 
   return (
     <>
-      {inRow ? (
-        <ActionsMenu inRow label={`What to do with ${name}`} actions={[...main, ...more]} />
-      ) : (
-        <div className="flex flex-wrap gap-2.5">
-          {main.map(({ label, Icon, onSelect }) => (
-            <Button key={label} variant="outline" icon={<Icon aria-hidden="true" />} onClick={onSelect}>
-              {label}
-            </Button>
-          ))}
-          <ActionsMenu label={`More for ${name}`} actions={more} />
-        </div>
-      )}
+      <ActionsMenu inRow={inRow} label={`What to do with ${name}`} actions={actions} />
 
       {asking === "edit" && <EditDialog key={round} user={user} onClose={close} />}
       {asking === "suspend" && <SuspendDialog key={round} user={user} onClose={close} />}

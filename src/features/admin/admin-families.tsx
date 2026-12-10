@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Avatar, Badge, Button, Select, TextArea, TextInput } from "@/components/ui";
+import { Avatar, Badge, Select, TextArea, TextInput } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
 import { BackLink } from "@/features/app-shell/back-link";
@@ -290,8 +290,8 @@ export function AdminFamily({ id }: { id: string }) {
 }
 
 /**
- * What the team can do with a family space, and the question each one asks first. On its page: Edit and Lock as
- * buttons, the rest under "More". In a row of the Families table: all of it under the three dots.
+ * What the team can do with a family space, and the question each one asks first: all of it under the three dots,
+ * on its page and in a row of the Families table.
  */
 export function FamilyActions({ family, inRow = false }: { family: Family; inRow?: boolean }) {
   const { users: everyone } = useAdmin();
@@ -304,13 +304,11 @@ export function FamilyActions({ family, inRow = false }: { family: Family; inRow
   };
   const close = () => setAsking(null);
 
-  const main: Action[] = [
+  const actions: Action[] = [
     { label: "Edit", Icon: PencilLine, onSelect: () => ask("edit") },
     family.lockedFor
       ? { label: "Unlock", Icon: LockOpen, onSelect: () => ask("unlock") }
       : { label: "Lock", Icon: Lock, onSelect: () => ask("lock") },
-  ];
-  const more: Action[] = [
     {
       label: "Change Founder",
       Icon: Crown,
@@ -322,18 +320,7 @@ export function FamilyActions({ family, inRow = false }: { family: Family; inRow
 
   return (
     <>
-      {inRow ? (
-        <ActionsMenu inRow label={`What to do with ${family.name}`} actions={[...main, ...more]} />
-      ) : (
-        <div className="flex flex-wrap gap-2.5">
-          {main.map(({ label, Icon, onSelect }) => (
-            <Button key={label} variant="outline" icon={<Icon aria-hidden="true" />} onClick={onSelect}>
-              {label}
-            </Button>
-          ))}
-          <ActionsMenu label={`More for ${family.name}`} actions={more} />
-        </div>
-      )}
+      <ActionsMenu inRow={inRow} label={`What to do with ${family.name}`} actions={actions} />
 
       {asking === "edit" && <EditFamilyDialog key={round} family={family} onClose={close} />}
       {asking === "founder" && <FounderDialog key={round} family={family} users={users} onClose={close} />}
