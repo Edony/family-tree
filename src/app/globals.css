@@ -187,6 +187,32 @@
   html[data-text="largest"]:has([data-app-shell]) {
     font-size: 112.5%;
   }
+  /*
+   * A laptop: a wide screen that is not very tall. The app, side bar included, is drawn smaller still, so a page shows
+   * more of itself. The member's text size grows from there in the same steps.
+   */
+  @media (width >= 64rem) and (height <= 52rem) {
+    html:has([data-app-shell]) {
+      font-size: 80%;
+    }
+    html[data-text="larger"]:has([data-app-shell]) {
+      font-size: 90%;
+    }
+    html[data-text="largest"]:has([data-app-shell]) {
+      font-size: 100%;
+    }
+  }
+  @media (width >= 64rem) and (height <= 43.75rem) {
+    html:has([data-app-shell]) {
+      font-size: 75%;
+    }
+    html[data-text="larger"]:has([data-app-shell]) {
+      font-size: 84.375%;
+    }
+    html[data-text="largest"]:has([data-app-shell]) {
+      font-size: 93.75%;
+    }
+  }
   /* An open modal: the page behind stays put, and the empty scrollbar strip is dimmed with it. */
   html:has(dialog[open]) {
     overflow: hidden;
