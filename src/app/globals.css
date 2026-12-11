@@ -152,10 +152,6 @@
     0 0,
     0 0.45rem;
 }
-/* The arch of the landing page's four photos */
-@utility rounded-arch {
-  border-radius: 50% 50% 0.6rem 0.6rem / 40% 40% 0.6rem 0.6rem;
-}
 @utility page-wrap {
   width: 100%;
   max-width: var(--container-page);

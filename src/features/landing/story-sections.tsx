@@ -28,13 +28,13 @@ export function WhatItIs() {
           {keeps.map((keep) => (
             <li key={keep.title}>
               <Link href={keep.href} className="group grid justify-items-center gap-5 text-center">
-                <span className="block w-full max-w-64 rounded-arch border border-gold p-2">
+                <span className="block w-full max-w-64 rounded-[1.625rem] border border-gold p-2">
                   <Image
                     src={`/photos/${keep.photo}.jpg`}
                     alt=""
                     width={520}
                     height={650}
-                    className={`aspect-4/5 w-full rounded-arch object-cover ${keep.old ? "sepia-[.35]" : ""}`}
+                    className={`aspect-4/5 w-full rounded-xl object-cover ${keep.old ? "sepia-[.35]" : ""}`}
                   />
                 </span>
                 <span className="grid gap-1.5">
