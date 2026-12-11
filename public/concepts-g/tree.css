@@ -43,10 +43,10 @@
 .ft-gen{position:absolute;left:14px;font:400 30px/1 var(--display);color:var(--oak);white-space:nowrap}
 .ft-gen small{display:block;margin-top:4px;font:500 12px/1 var(--sans);color:var(--ink-soft)}
 
-/* a person, in D's arch */
+/* a person: a print with soft corners in a thin frame, like the photos on the landing page */
 .pn{position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0;border:0;background:none;cursor:pointer;transition:opacity .25s}
-.pn .ar{display:block;width:100%;padding:4px;border:1px solid rgba(176,138,98,.7);background:var(--paper);border-radius:50% 50% 12px 12px / 38% 38% 12px 12px;transition:border-color .2s,box-shadow .2s}
-.pn .ar img,.pn .ar .ini{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:50% 50% 9px 9px / 38% 38% 9px 9px}
+.pn .ar{display:block;width:100%;padding:4px;border:1px solid rgba(176,138,98,.7);background:var(--paper);border-radius:16px;transition:border-color .2s,box-shadow .2s}
+.pn .ar img,.pn .ar .ini{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
 .pn .ar .ini{display:grid;place-items:center;font:500 2em/1 var(--display)}
 .pn.bw img{filter:grayscale(1) sepia(.18) contrast(.95)}
 .pn b{margin-top:7px;font:600 1.38em/1.05 var(--display);color:var(--forest);max-width:100%;overflow-wrap:anywhere}
@@ -94,7 +94,7 @@
 /* the pop-up stays small: the photographs without captions, no letter */
 .ft-pop .mems span,.ft-pop .letter{display:none}
 .ft-pop .mems img{aspect-ratio:1;object-fit:cover}
-.ft-pop .pic img,.ft-pop .pic .ini{border-radius:50% 50% 9px 9px / 38% 38% 9px 9px}
+.ft-pop .pic img,.ft-pop .pic .ini{border-radius:12px}
 @keyframes ft-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
 .ft-note:empty{display:none}
