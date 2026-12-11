@@ -1,0 +1,34 @@
+/*
+ * The card on a wide screen sits below the logo, and a lower screen draws it smaller so the longest form (sign up)
+ * still fits without scrolling. Every page on the way in uses the same size. --card-zoom is that size: the branches
+ * around the card (family-branches.css) follow it.
+ */
+@media (width >= 80rem) {
+  :root {
+    --card-zoom: 1;
+  }
+  @media (height <= 52rem) {
+    :root {
+      --card-zoom: 0.9;
+    }
+  }
+  @media (height <= 47.5rem) {
+    :root {
+      --card-zoom: 0.82;
+    }
+  }
+  @media (height <= 43.75rem) {
+    :root {
+      --card-zoom: 0.78;
+    }
+  }
+  @media (height <= 40rem) {
+    :root {
+      --card-zoom: 0.72;
+    }
+  }
+  .account-card {
+    zoom: var(--card-zoom);
+    margin-block: 4rem 1.5rem;
+  }
+}

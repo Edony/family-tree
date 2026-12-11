@@ -30,7 +30,10 @@ export function SignUp({ drawings }: { drawings: BranchDrawings }) {
   const sent = step === "sent";
 
   return (
-    <AccountShell around={<FamilyBranches drawings={drawings} grown={sent ? ALL_FIELDS : finished(details)} />}>
+    <AccountShell
+      photo="/photos/sign-up.jpg"
+      around={<FamilyBranches drawings={drawings} grown={sent ? ALL_FIELDS : finished(details)} className="fb-wide" />}
+    >
       {sent ? (
         <CheckEmail
           email={details.email}

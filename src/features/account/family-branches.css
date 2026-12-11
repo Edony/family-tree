@@ -2,9 +2,18 @@
 .fb{background:var(--color-ivory);isolation:isolate}
 .fb-rings{position:absolute;left:50%;top:50%;width:max(110vw,110vh);max-width:none;translate:-50% -50%;opacity:.7;pointer-events:none}
 .fb-svg{position:absolute;display:block;height:auto}
-.fb-svg.left,.fb-svg.right{top:50%;width:min(calc(50% - 13.5rem),66dvh);translate:0 -50%}
-.fb-svg.left{right:calc(50% + 13.5rem)}
-.fb-svg.right{left:calc(50% + 13.5rem)}
+/*
+ * The card is 31rem wide, or 56rem with a photo (.fb-wide), drawn at --card-zoom (account-shell.css). Each branch starts
+ * 2rem behind its edge; beside a photo the right one is bare for longer, so it starts 4rem behind and runs off the screen.
+ */
+.fb{--card-half:calc(15.5rem * var(--card-zoom,1))}
+.fb-svg.left,.fb-svg.right{top:50%;width:min(calc(50% - var(--card-half) + 2rem),66dvh);translate:0 -50%}
+.fb-svg.left{right:calc(50% + var(--card-half) - 2rem)}
+.fb-svg.right{left:calc(50% + var(--card-half) - 2rem)}
+@media (width >= 80rem){
+  .fb-wide{--card-half:calc(28rem * var(--card-zoom,1))}
+  .fb-wide .fb-svg.right{left:calc(50% + var(--card-half) - 4rem);width:min(calc(50% - var(--card-half) + 7rem),66dvh)}
+}
 
 .fb .grow{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .6s ease-in}
 .fb .twig{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .4s ease-in}
@@ -29,3 +38,6 @@
 @media (prefers-reduced-motion:reduce){
   .fb *{transition:none!important;animation:none!important}
 }
+
+/* These pages fit one screen, or nearly: no strip is kept for a scrollbar, so the branches reach the edge. They still scroll. */
+:root:has(.fb){scrollbar-gutter:auto;scrollbar-width:none}

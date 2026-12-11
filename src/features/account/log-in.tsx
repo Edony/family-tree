@@ -74,7 +74,10 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
   }
 
   return (
-    <AccountShell around={<FamilyBranches drawings={drawings} grown={grown} />}>
+    <AccountShell
+      photo="/photos/log-in.jpg"
+      around={<FamilyBranches drawings={drawings} grown={grown} className="fb-wide" />}
+    >
       <CardHeading>Welcome back to your family</CardHeading>
 
       <form
