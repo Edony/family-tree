@@ -261,3 +261,18 @@
 @keyframes sway{0%{transform:rotate(var(--r))}25%{transform:rotate(calc(var(--r) + 3deg))}55%{transform:rotate(calc(var(--r) - 2deg))}80%{transform:rotate(calc(var(--r) + 1deg))}100%{transform:rotate(var(--r))}}
 @keyframes fdown{to{transform:rotateX(-90deg)}}
 @keyframes fup{to{transform:rotateX(0deg)}}
+
+/*
+ * A laptop: a wide screen that is not very tall. The whole page is drawn smaller, so the hero fits the screen and each
+ * section shows more of itself. Zoom, because many sizes here are in px.
+ */
+@media (width >= 64rem) and (height <= 52rem) {
+  .lp {
+    zoom: 0.88;
+  }
+}
+@media (width >= 64rem) and (height <= 43.75rem) {
+  .lp {
+    zoom: 0.8;
+  }
+}
