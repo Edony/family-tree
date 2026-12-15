@@ -101,19 +101,22 @@ export function MemoryCard({ memory, wide }: { memory: Memory; wide?: boolean })
           </span>
         </span>
       </Link>
-      {count > 1 && (
-        <button
-          ref={opener}
-          type="button"
-          onClick={() => setViewing(true)}
-          className="absolute top-5 right-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-forest-deep/80 px-4 text-base font-medium text-ivory lining-nums backdrop-blur-sm transition duration-300 group-hover:-translate-y-0.75 hover:bg-forest-deep motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
-        >
-          <Images aria-hidden="true" className="size-5" strokeWidth={2} />
-          {count} photos
-          <span className="sr-only"> of {memory.title}: see them all</span>
-        </button>
-      )}
-      {memory.voice && <Listen memory={memory} />}
+      {/* Listen and the photo count, small, side by side on the print; each keeps a finger-sized place to press. */}
+      <div className="pointer-events-none absolute top-4 right-4 flex gap-1.5 *:pointer-events-auto">
+        {memory.voice && <Listen memory={memory} />}
+        {count > 1 && (
+          <button
+            ref={opener}
+            type="button"
+            onClick={() => setViewing(true)}
+            className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-forest-deep/80 px-3 text-sm font-medium text-ivory lining-nums after:absolute after:-inset-y-1.5 after:inset-x-0 backdrop-blur-sm transition duration-300 group-hover:-translate-y-0.75 hover:bg-forest-deep motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+          >
+            <Images aria-hidden="true" className="size-4" strokeWidth={2} />
+            {count}
+            <span className="sr-only"> photos of {memory.title}: see them all</span>
+          </button>
+        )}
+      </div>
       {viewing && (
         <PhotoViewer
           memory={memory}
@@ -249,12 +252,12 @@ function Listen({ memory }: { memory: Memory }) {
       <button
         type="button"
         onClick={() => (playing ? sound.current?.pause() : sound.current?.play())}
-        className="absolute top-5 right-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-paper/95 px-4 text-base font-medium text-forest lining-nums shadow-soft transition duration-300 group-hover:-translate-y-0.75 hover:bg-paper motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+        className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-paper/95 px-3 text-sm font-medium text-forest lining-nums after:absolute after:-inset-y-1.5 after:inset-x-0 shadow-soft transition duration-300 group-hover:-translate-y-0.75 hover:bg-paper motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
       >
         {playing ? (
-          <Pause aria-hidden="true" className="size-5 fill-current" />
+          <Pause aria-hidden="true" className="size-4 fill-current" />
         ) : (
-          <Play aria-hidden="true" className="size-5 fill-current" />
+          <Play aria-hidden="true" className="size-4 fill-current" />
         )}
         {playing ? "Pause" : "Listen"}
         <span className="sr-only"> to {memory.title}</span>
