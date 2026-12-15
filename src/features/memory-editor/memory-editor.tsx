@@ -241,7 +241,8 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   return (
     <>
       <div className="mx-auto w-full max-w-7xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
-        <BackToVault />
+        {/* Editing: a way back without changing anything; from the vault, back to the vault. */}
+        <BackToVault orBack={!!memory} />
         <h1 className="text-[clamp(2.5rem,5vw,3.75rem)] leading-tight font-light text-forest">
           {memory ? "Edit memory" : letter ? "A new letter" : "A new memory"}
         </h1>
