@@ -218,6 +218,10 @@
     overflow: hidden;
     background: color-mix(in srgb, var(--color-ivory) 40%, var(--color-forest-deep));
   }
+  /* A window that fills the screen (the photo viewer): the scrollbar strip takes its colour, so the two read as one. */
+  html:has(dialog[open][data-full]) {
+    background: var(--color-forest-deep);
+  }
   /*
    * Scrollbars: a thin rounded walnut line with no track, darker while it is held.
    * Firefox has only the standard properties; the others draw it with the -webkit- parts.

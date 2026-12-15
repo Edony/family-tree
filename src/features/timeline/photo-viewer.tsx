@@ -55,7 +55,8 @@ export function PhotoViewer({
         if (event.key === "ArrowLeft") go(at - 1);
         if (event.key === "ArrowRight") go(at + 1);
       }}
-      className="m-0 h-dvh max-h-none w-dvw max-w-none bg-forest-deep/90 text-on-forest backdrop:bg-forest-deep/90 open:animate-rise"
+      data-full
+      className="m-0 h-dvh max-h-none w-dvw max-w-none bg-forest-deep text-on-forest backdrop:bg-forest-deep open:animate-rise"
     >
       <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto] gap-4 px-4 pt-4 pb-5 sm:gap-6 sm:px-8 sm:pt-6 sm:pb-7">
         <header className="flex items-start justify-between gap-4">
