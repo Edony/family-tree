@@ -72,7 +72,7 @@ function Portrait({ profile }: { profile: Profile }) {
       </Suspense>
 
       {/* The family's cover across the top, their portrait over its edge, and who they are beside it. */}
-      <header className="overflow-hidden rounded-2xl bg-paper shadow-soft ring-1 ring-line">
+      <header className="@container overflow-hidden rounded-2xl bg-paper shadow-soft ring-1 ring-line">
         <div className="relative h-32 bg-forest-deep sm:h-44">
           <Image
             src={cover}
@@ -85,10 +85,11 @@ function Portrait({ profile }: { profile: Profile }) {
           />
           <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-forest-deep/50 to-transparent" />
         </div>
-        <div className="flex flex-col items-center gap-5 px-5 pb-7 text-center sm:flex-row sm:items-end sm:gap-8 sm:px-10 sm:text-left">
+        {/* Narrow: one column. Wider: the buttons go under the name. Wide: they sit on the right. */}
+        <div className="grid justify-items-center gap-5 px-5 pb-7 text-center sm:grid-cols-[auto_minmax(0,1fr)] sm:justify-items-start sm:gap-x-8 sm:px-10 sm:text-left @5xl:grid-cols-[auto_minmax(0,1fr)_auto] @5xl:items-end">
           <span
             className={cn(
-              "relative -mt-20 grid h-44 w-34 shrink-0 place-items-center overflow-hidden rounded-portrait bg-sage-light shadow-lifted ring-4 ring-paper sm:-mt-24 sm:h-52 sm:w-40",
+              "relative -mt-20 grid h-44 w-34 shrink-0 place-items-center overflow-hidden rounded-portrait bg-sage-light shadow-lifted ring-4 ring-paper sm:row-span-2 sm:-mt-24 sm:h-52 sm:w-40 @5xl:row-span-1",
               remembered && "ring-gold/60",
             )}
           >
@@ -109,7 +110,7 @@ function Portrait({ profile }: { profile: Profile }) {
               </span>
             )}
           </span>
-          <div className="grid min-w-0 flex-1 justify-items-center gap-2 sm:justify-items-start sm:pb-1">
+          <div className="grid min-w-0 justify-items-center gap-2 sm:self-end sm:justify-items-start sm:pt-4 @5xl:pt-0 @5xl:pb-1">
             <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.05] font-light text-ink">
               {name}
             </h1>
@@ -118,7 +119,7 @@ function Portrait({ profile }: { profile: Profile }) {
               <StatusBadge status={profile.status} />
             </p>
           </div>
-          <div className="sm:pb-1">
+          <div className="empty:hidden sm:col-start-2 @5xl:col-start-3 @5xl:pb-1">
             <Actions profile={profile} onEdit={() => opens("edit")} onInvite={() => opens("invite")} />
           </div>
         </div>
@@ -239,8 +240,8 @@ function Actions({ profile, onEdit, onInvite }: { profile: Profile; onEdit: () =
   // The note about turning 16 belongs beside the buttons; with none to show, there is nothing here.
   if (!editable && !invitable) return null;
   return (
-    <div className="grid justify-items-center gap-3 sm:justify-items-start">
-      <div className="flex flex-wrap justify-center gap-2.5 sm:justify-start">
+    <div className="grid justify-items-center gap-3 sm:justify-items-start @5xl:justify-items-end">
+      <div className="flex flex-wrap justify-center gap-2.5 sm:justify-start @5xl:justify-end">
         {editable && (
           <Button variant="outline" icon={<PencilLine aria-hidden="true" />} onClick={onEdit}>
             Edit profile
@@ -253,7 +254,7 @@ function Actions({ profile, onEdit, onInvite }: { profile: Profile; onEdit: () =
         )}
       </div>
       {tooYoung && sixteen && (
-        <p className="text-ink-soft">
+        <p className="text-ink-soft @5xl:text-right">
           {profile.firstName} can take over this profile from <span className="lining-nums">{formatDate(sixteen)}</span>
           , at 16.
         </p>
