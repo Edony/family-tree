@@ -8,7 +8,6 @@ import { allMemories, canSee, drafts, notSharedWithYou } from "@/data/mock-famil
 import { WHO_COOKIE, whoFrom } from "@/data/signed-in";
 import { AppPage } from "@/features/app-shell/app-page";
 import { MemoryView } from "@/features/memory/memory-view";
-import "@/features/memory/memory.css";
 
 type Params = PageProps<"/memories/[id]">["params"];
 

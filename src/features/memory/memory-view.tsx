@@ -317,7 +317,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             <div
               className={cn(
                 "grid max-w-read gap-4",
-                letter && "photo-back -rotate-[0.4deg] px-7 py-9 shadow-soft sm:px-12 sm:py-12",
+                letter && "-rotate-[0.4deg] bg-[#eeeae0] px-7 py-9 shadow-soft sm:px-12 sm:py-12",
                 diary && "ruled bg-ivory py-9 pr-7 pl-12 shadow-soft sm:pr-12 sm:pl-16",
               )}
             >
