@@ -18,6 +18,7 @@ import { Wave } from "@/features/timeline/memory-card";
 import { PhotoViewer } from "@/features/timeline/photo-viewer";
 import { ReportButton } from "@/features/report/report-button";
 import { Conversation, Hearts, personHref } from "./memory-talk";
+import { ReadAloud } from "./read-aloud";
 import { isGiven, justOpened, useOpened } from "@/features/reveal/opened";
 import { BackToLetters } from "@/features/letters/letter-ways";
 import { BackToVault } from "@/features/vault/back-to-vault";
@@ -324,6 +325,14 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                 </li>
               )}
             </ul>
+          )}
+          {memory.text && (
+            <ReadAloud
+              title={memory.title}
+              text={memory.text}
+              by={by?.firstName}
+              className="-mb-5 justify-self-start"
+            />
           )}
           {memory.text && (
             <div
