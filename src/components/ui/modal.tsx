@@ -54,7 +54,7 @@ export function Modal({ open, onClose, title, description, children, actions, si
       <div className="flex max-h-[88dvh] flex-col">
         <header className="flex items-start gap-4 p-6 pb-0 sm:p-8 sm:pb-0">
           <div className="grid min-w-0 flex-1 gap-3">
-            <h2 id={`${id}-title`} className="text-2xl">
+            <h2 id={`${id}-title`} className="text-2xl text-wrap">
               {title}
             </h2>
             {description && (
