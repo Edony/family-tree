@@ -8,8 +8,8 @@ import { getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { useToday } from "@/lib/use-today";
-import { forgetMemory, keepMemory, useInBrowser, useSavedMemory } from "@/features/memory/saved-memories";
-import { forgetDraft, keepDraft as keepInVault, markDeleted, useVaultStore } from "@/features/vault/vault-store";
+import { keepMemory, useInBrowser, useSavedMemory } from "@/features/memory/saved-memories";
+import { forgetDraft, keepDraft as keepInVault, removeMemory, useVaultStore } from "@/features/vault/vault-store";
 import { BackToVault } from "@/features/vault/back-to-vault";
 import { PeopleField, PlaceField, WhenField } from "./details-fields";
 import {
@@ -74,6 +74,8 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState<"save" | "draft" | "delete" | null>(null);
   const [asking, setAsking] = useState(false);
+  // A link or "Back" pressed with changes not yet saved: it waits here until the member says to leave.
+  const [leaving, setLeaving] = useState<HTMLElement | null>(null);
   const changed = useRef(false);
   // Set once the memory is saved, kept as a draft or deleted: the page then starts afresh next time.
   const finished = useRef(false);
@@ -122,6 +124,38 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     window.addEventListener("beforeunload", onLeave);
     return () => window.removeEventListener("beforeunload", onLeave);
   }, []);
+
+  // Going to another page with changes not yet saved asks first, inside the app as well. Only while this page is
+  // shown: a page left behind stays mounted but hidden, and its effects are stopped.
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (!changed.current || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
+      const target = event.target as Element;
+      const link = target.closest<HTMLAnchorElement>("a[href]");
+      const back = target.closest<HTMLElement>("[data-leaves]");
+      const away =
+        link &&
+        link.target !== "_blank" &&
+        link.origin === window.location.origin &&
+        link.pathname + link.search !== window.location.pathname + window.location.search;
+      if (!away && !back) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setLeaving(back ?? link);
+    }
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
+  function leave() {
+    const to = leaving;
+    // The changes are let go: the page starts afresh next time, and the link is followed as it was pressed.
+    changed.current = false;
+    finished.current = true;
+    setLeaving(null);
+    to?.click();
+  }
 
   const problems = tried ? problemsOf(draft, today) : {};
 
@@ -184,15 +218,21 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   async function remove() {
     setBusy("delete");
     await deleteMemory();
-    if (memory) {
-      forgetMemory(memory.id);
-      forgetDraft(memory.id);
-      markDeleted(memory.id);
-    }
+    const undo = memory && removeMemory(memory.id);
     changed.current = false;
     finished.current = true;
     setAsking(false);
-    toast({ tone: "success", message: "The memory was deleted." });
+    toast({
+      tone: "success",
+      message: "The memory was deleted.",
+      action: undo && {
+        label: "Undo",
+        onClick: () => {
+          undo();
+          router.push(`/memories/${memory.id}`);
+        },
+      },
+    });
     router.push("/timeline");
   }
 
@@ -295,12 +335,27 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
         </div>
       </div>
 
+      <Modal
+        open={leaving !== null}
+        onClose={() => setLeaving(null)}
+        title="Leave without saving?"
+        description="What you changed here will be lost."
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setLeaving(null)}>
+              Keep editing
+            </Button>
+            <Button onClick={leave}>Leave</Button>
+          </>
+        }
+      />
+
       {memory && (
         <Modal
           open={asking}
           onClose={() => setAsking(false)}
           title={`Delete “${memory.title}”?`}
-          description="It will be taken away for everyone in the family, with its photos and its story. This cannot be undone."
+          description="It will be taken away for everyone in the family, with its photos and its story."
           actions={
             <>
               <Button variant="outline" onClick={() => setAsking(false)}>

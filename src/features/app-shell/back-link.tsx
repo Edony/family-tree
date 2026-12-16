@@ -25,6 +25,7 @@ export function GoBack() {
   return (
     <button
       type="button"
+      data-leaves
       onClick={() => (window.history.length > 1 ? router.back() : router.push(HOME))}
       className={look}
     >
