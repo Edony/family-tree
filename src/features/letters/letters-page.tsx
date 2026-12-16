@@ -14,7 +14,6 @@ import {
   menuPanel,
   menuRow,
   Tabs,
-  usePageInAddress,
   usePages,
   useToast,
 } from "@/components/ui";
@@ -60,26 +59,24 @@ export function LettersPage() {
   );
 }
 
+/**
+ * The letters still to come as small envelopes side by side, a row of four, and the latest five opened ones;
+ * the rest of each behind "See all", the opened ones then ten at a time.
+ */
 function Piles() {
   const letters = useLetters();
   const piles = useShowEmpty() ? { waiting: [], coming: [], opened: [] } : letters;
-  // Ten at a time, in the order of the piles: waiting, still to come, opened.
-  const { shown, pager } = usePageInAddress(
-    [...piles.waiting, ...piles.coming, ...piles.opened].map((letter, at) => ({
-      letter,
-      pile:
-        at < piles.waiting.length ? "waiting" : at < piles.waiting.length + piles.coming.length ? "coming" : "opened",
-    })),
-    10,
-  );
-  const inPile = (pile: string) => shown.filter((one) => one.pile === pile).map((one) => one.letter);
-  const [waiting, coming, opened] = [inPile("waiting"), inPile("coming"), inPile("opened")];
-  if (!pager.total) {
+  const [allComing, setAllComing] = useState(false);
+  const [allOpened, setAllOpened] = useState(false);
+  const { shown, pager } = usePages(piles.opened, 10, "opened");
+  const coming = allComing ? piles.coming : piles.coming.slice(0, 4);
+  const opened = allOpened ? shown : piles.opened.slice(0, 5);
+  if (!piles.waiting.length && !piles.coming.length && !piles.opened.length) {
     return (
-      <div className="mt-8 grid justify-items-center gap-5 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-14 text-center">
-        <Envelope kind="coming" className="w-36! sm:w-44!" />
-        <p className="font-display text-2xl text-ink">No letters yet</p>
-        <p className="max-w-[28em] text-lg text-pretty text-ink-soft">
+      <div className="mt-8 grid justify-items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center">
+        <Envelope kind="coming" className="w-20! sm:w-24!" />
+        <p className="font-display text-xl text-ink">No letters yet</p>
+        <p className="max-w-[28em] text-pretty text-ink-soft">
           When someone in the family leaves a letter for you, it is kept here safely until its day.
         </p>
       </div>
@@ -87,9 +84,9 @@ function Piles() {
   }
   return (
     <div className="mt-8 grid gap-16">
-      {waiting.length > 0 && (
+      {piles.waiting.length > 0 && (
         <Pile title="Waiting for you">
-          {waiting.map((letter) => (
+          {piles.waiting.map((letter) => (
             <li key={letter.id}>
               <Waiting letter={letter} />
             </li>
@@ -97,13 +94,25 @@ function Piles() {
         </Pile>
       )}
       {coming.length > 0 && (
-        <Pile title="Still to come">
-          {coming.map((letter) => (
-            <li key={letter.id}>
-              <Coming letter={letter} />
-            </li>
-          ))}
-        </Pile>
+        <section aria-labelledby="pile-coming">
+          <h2 id="pile-coming" className="text-[1.75rem] text-ink">
+            Still to come
+          </h2>
+          <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {coming.map((letter) => (
+              <li key={letter.id}>
+                <Coming letter={letter} />
+              </li>
+            ))}
+          </ul>
+          {piles.coming.length > 4 && (
+            <SeeAll
+              all={allComing}
+              words={`See all ${piles.coming.length} letters still to come`}
+              toggle={() => setAllComing(!allComing)}
+            />
+          )}
+        </section>
       )}
       {opened.length > 0 && (
         <section aria-labelledby="pile-opened">
@@ -117,10 +126,30 @@ function Piles() {
               </li>
             ))}
           </ul>
+          {allOpened && <Pager {...pager} bare />}
+          {piles.opened.length > 5 && (
+            <SeeAll
+              all={allOpened}
+              words={`See all ${piles.opened.length} opened letters`}
+              toggle={() => setAllOpened(!allOpened)}
+            />
+          )}
         </section>
       )}
-      <Pager {...pager} bare />
     </div>
+  );
+}
+
+/** "See all …" under a pile, and "Show fewer" once it is open. */
+function SeeAll({ all, words, toggle }: { all: boolean; words: string; toggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      className="mt-4 inline-flex min-h-tap cursor-pointer items-center gap-2 font-medium text-forest underline decoration-gold underline-offset-6 hover:decoration-forest"
+    >
+      {all ? "Show fewer" : words}
+    </button>
   );
 }
 
@@ -241,11 +270,15 @@ function Waiting({ letter }: { letter: Letter }) {
   );
 }
 
+/** A letter still to come as a small card: the envelope on top, who it is from and the day it opens below. */
 function Coming({ letter }: { letter: Letter }) {
   return (
-    <div className={cn(row, "bg-paper/60 ring-1 ring-line")}>
-      <Envelope kind="coming" />
-      <About letter={letter} line={`Opens on ${formatDate(letter.opensOn)}`} />
+    <div className="grid h-full content-start gap-3 rounded-sm bg-paper/60 p-3 ring-1 ring-line">
+      <Envelope kind="coming" className="w-full!" />
+      <span className="grid gap-0.5">
+        <span className="font-display text-xl leading-tight text-ink">From {letter.by.firstName}</span>
+        <span className="text-sm text-ink-soft lining-nums">Opens {formatDate(letter.opensOn)}</span>
+      </span>
     </div>
   );
 }
@@ -293,9 +326,9 @@ function Written() {
   const { shown, pager } = usePages(letters, 10, "written");
   if (!letters.length) {
     return (
-      <div className="mt-8 grid justify-items-center gap-5 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-14 text-center">
-        <p className="font-display text-2xl text-ink">You haven’t written a letter yet</p>
-        <p className="max-w-[28em] text-lg text-pretty text-ink-soft">
+      <div className="mt-8 grid justify-items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center">
+        <p className="font-display text-xl text-ink">You haven’t written a letter yet</p>
+        <p className="max-w-[28em] text-pretty text-ink-soft">
           Write to someone in the family, and choose the day it opens. It waits here, sealed, until then.
         </p>
         <ButtonLink href={WRITE_LETTER} icon={<PenLine aria-hidden="true" />}>
