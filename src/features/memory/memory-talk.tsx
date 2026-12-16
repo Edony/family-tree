@@ -7,6 +7,7 @@ import { Avatar, Button } from "@/components/ui";
 import type { Comment } from "@/data/mock-activity";
 import { currentPersonId, fullName, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
+import { ReportButton } from "@/features/report/report-button";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { addComment, toggleHeart, useTalk } from "./family-talk";
@@ -113,7 +114,7 @@ function Said({ comment }: { comment: Comment }) {
         <span className="size-14" />
       )}
       <div className="min-w-0">
-        <p className="flex flex-wrap items-baseline gap-x-3">
+        <div className="flex flex-wrap items-baseline gap-x-3">
           {person ? (
             <Link
               href={personHref(person.id)}
@@ -125,7 +126,16 @@ function Said({ comment }: { comment: Comment }) {
             <span className="text-lg font-medium text-ink">Someone</span>
           )}
           <span className="text-ink-soft lining-nums">{formatDate(comment.on)}</span>
-        </p>
+          {!mine && (
+            <ReportButton
+              kind="comment"
+              about={comment.id}
+              excerpt={comment.text}
+              author={comment.by}
+              className="ml-auto"
+            />
+          )}
+        </div>
         <p className="mt-1.5 max-w-read text-lg leading-relaxed whitespace-pre-line text-ink">{comment.text}</p>
       </div>
     </li>

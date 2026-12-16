@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, type ReactNode } from "react";
 import { Avatar, Badge, Tabs } from "@/components/ui";
-import { contentReports, type ContentReport } from "@/data/mock-admin";
+import type { ContentReport } from "@/data/mock-admin";
 import { cn } from "@/lib/cn";
 import { AdminTitle, REQUESTS } from "./admin-shell";
-import { daysAgoWords, nameOf, useAdmin, useDecisions, useReveals, useWaiting } from "./admin-store";
+import { daysAgoWords, nameOf, useAdmin, useDecisions, useReports, useReveals, useWaiting } from "./admin-store";
 import { RevealBadge } from "./reveal-status";
 
 const tabs = ["reveal", "reports"] as const;
@@ -93,6 +93,7 @@ function Reveals() {
 
 function Reports() {
   const { reports } = useDecisions();
+  const all = useReports();
   const { userOf, familyOf } = useAdmin();
 
   const row = (report: ContentReport) => {
@@ -124,8 +125,8 @@ function Reports() {
 
   return (
     <Groups
-      open={contentReports.filter((report) => !reports[report.id]).map(row)}
-      closed={contentReports.filter((report) => reports[report.id]).map(row)}
+      open={all.filter((report) => !reports[report.id]).map(row)}
+      closed={all.filter((report) => reports[report.id]).map(row)}
       none="No report waits for an answer."
     />
   );

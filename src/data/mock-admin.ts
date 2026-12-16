@@ -63,6 +63,10 @@ export interface ContentReport {
   author: string;
   reportedBy: string;
   reason: string;
+  /** What the member added in their own words, if anything */
+  note?: string;
+  /** The id of the comment or memory, for a report sent from the family app */
+  about?: string;
   daysAgo: number;
 }
 

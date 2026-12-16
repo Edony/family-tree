@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { adminAccount } from "@/config/demo-account";
+import { useSentReports } from "@/features/report/sent-reports";
 import {
   adminFamilies,
   adminTeam,
@@ -417,14 +418,20 @@ export function useReveals() {
     .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || a.daysAgo - b.daysAgo);
 }
 
+/** Every reported comment or memory: those sent from the family app in this browser first, then the sample ones. */
+export function useReports(): ContentReport[] {
+  return [...(useSentReports() ?? []), ...contentReports];
+}
+
 /** How much waits for the admin: requests to confirm or still waiting, and open reports. */
 export function useWaiting() {
   const decisions = useDecisions();
   const reveals = useReveals();
+  const reports = useReports();
   return {
     ready: reveals.filter((request) => request.status === "ready").length,
     waiting: reveals.filter((request) => request.status === "waiting").length,
-    reports: contentReports.filter((report) => !decisions.reports[report.id]).length,
+    reports: reports.filter((report) => !decisions.reports[report.id]).length,
   };
 }
 

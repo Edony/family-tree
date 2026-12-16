@@ -16,6 +16,7 @@ import { minutes } from "@/lib/memory-kinds";
 import { deleteMemory } from "@/features/memory-editor/editor-state";
 import { Wave } from "@/features/timeline/memory-card";
 import { PhotoViewer } from "@/features/timeline/photo-viewer";
+import { ReportButton } from "@/features/report/report-button";
 import { Conversation, Hearts, personHref } from "./memory-talk";
 import { isGiven, justOpened, useOpened } from "@/features/reveal/opened";
 import { BackToLetters } from "@/features/letters/letter-ways";
@@ -390,6 +391,16 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             <div className="border-t border-line pt-5">
               <Hearts memoryId={memory.id} />
             </div>
+          )}
+          {/* Something someone else shared with the family can be reported to the team. */}
+          {talk && !mine && (
+            <ReportButton
+              kind="memory"
+              about={memory.id}
+              excerpt={memory.title}
+              author={memory.addedBy}
+              className="justify-self-start"
+            />
           )}
         </aside>
       </div>

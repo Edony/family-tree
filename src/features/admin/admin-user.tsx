@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { Avatar, Badge, Checkbox, TextArea, TextInput } from "@/components/ui";
-import { contentReports, userDetails, type Activity } from "@/data/mock-admin";
+import { userDetails, type Activity } from "@/data/mock-admin";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
 import { BackLink } from "@/features/app-shell/back-link";
@@ -30,6 +30,7 @@ import {
   useReveals,
   type Family,
   type User,
+  useReports,
 } from "./admin-store";
 import { USERS, UserStatusBadge } from "./admin-users";
 import { AskDialog } from "./ask-dialog";
@@ -325,7 +326,7 @@ function AboutThem({ user }: { user: User }) {
   const { userOf, rules } = useAdmin();
   const { reports } = useDecisions();
   const reveal = useReveals().find((request) => request.member === user.id);
-  const reported = contentReports.filter((report) => report.author === user.id);
+  const reported = useReports().filter((report) => report.author === user.id);
   const outcome = { removed: "Removed", kept: "Kept" };
   const rows = [
     reveal && (

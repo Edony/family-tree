@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar, Badge, Button, useToast } from "@/components/ui";
-import { contentReports } from "@/data/mock-admin";
 import { BackLink } from "@/features/app-shell/back-link";
 import { AskDialog } from "./ask-dialog";
-import { daysAgoWords, decideReport, nameOf, useAdmin, useDecisions } from "./admin-store";
+import { useSentReports } from "@/features/report/sent-reports";
+import { daysAgoWords, decideReport, nameOf, useAdmin, useDecisions, useReports } from "./admin-store";
 import { REQUESTS } from "./admin-shell";
 import { USERS } from "./admin-users";
 
@@ -14,13 +14,16 @@ const link = "text-forest underline decoration-gold underline-offset-4 hover:dec
 
 /** One reported comment or memory: what it says, who wrote it, who reported it and why, and the team's answer. */
 export function ReportPage({ id }: { id: string }) {
-  const report = contentReports.find((one) => one.id === id);
+  const report = useReports().find((one) => one.id === id);
+  // A report sent from the family app is known only once the page is in the browser.
+  const inBrowser = useSentReports() !== undefined;
   const { userOf, familyOf } = useAdmin();
   const decided = useDecisions().reports[id];
   const [removing, setRemoving] = useState(false);
   const toast = useToast();
 
   if (!report) {
+    if (!inBrowser) return null;
     return (
       <>
         <BackLink href={`${REQUESTS}?tab=reports`}>Requests</BackLink>
@@ -76,6 +79,7 @@ export function ReportPage({ id }: { id: string }) {
             <div className="sm:col-span-2">
               <dt className="text-sm text-ink-soft">Why it was reported</dt>
               <dd className="text-lg text-ink">{report.reason}</dd>
+              {report.note && <dd className="mt-1 text-ink-soft">“{report.note}”</dd>}
             </div>
             {facts.map(({ term, detail }) => (
               <div key={term}>

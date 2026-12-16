@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar, Badge, SearchBox, Select, TextArea, TextInput } from "@/components/ui";
-import { adminInvitations, contentReports } from "@/data/mock-admin";
+import { adminInvitations } from "@/data/mock-admin";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
 import { BackLink } from "@/features/app-shell/back-link";
@@ -29,6 +29,7 @@ import {
   useReveals,
   type Family,
   type User,
+  useReports,
 } from "./admin-store";
 import { FewFirst, Panel, TeamActions, UserActions, item } from "./admin-user";
 import { USERS, UserStatusBadge } from "./admin-users";
@@ -330,6 +331,7 @@ export function AdminFamily({ id }: { id: string }) {
 function OpenRequests({ inFamily }: { inFamily: Set<string> }) {
   const { userOf, rules } = useAdmin();
   const { reports } = useDecisions();
+  const reported = useReports();
   const open = [
     ...useReveals()
       .filter((request) => inFamily.has(request.member) && (request.status === "waiting" || request.status === "ready"))
@@ -345,7 +347,7 @@ function OpenRequests({ inFamily }: { inFamily: Set<string> }) {
             <Badge className="lining-nums">{`Day ${Math.min(request.daysAgo + 1, rules.waitingDays)} of ${rules.waitingDays}`}</Badge>
           ),
       })),
-    ...contentReports
+    ...reported
       .filter((report) => inFamily.has(report.author) && !reports[report.id])
       .map((report) => ({
         id: report.id,

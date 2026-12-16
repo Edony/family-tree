@@ -6,8 +6,11 @@ import { RevealRequestPage } from "@/features/admin/reveal-request";
 
 type Params = PageProps<"/admin/requests/[id]">["params"];
 
-/** A Reveal After Passing request, or a reported comment or memory: one page each. */
-const isReport = (id: string) => contentReports.some((report) => report.id === id);
+/**
+ * A Reveal After Passing request, or a reported comment or memory: one page each. Every report's address starts with
+ * "report-", the sample ones and those sent from the family app.
+ */
+const isReport = (id: string) => id.startsWith("report-");
 
 export function generateStaticParams() {
   return [...revealRequests, ...contentReports].map((request) => ({ id: request.id }));
