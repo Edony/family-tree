@@ -9,15 +9,18 @@ import { givenToYou } from "@/data/mock-activity";
  */
 
 const KEY = "opened-memories";
+const openedBefore = givenToYou.filter((kept) => kept.openedBefore).map((kept) => kept.id);
 const listeners = new Set<() => void>();
 let opened: string | null = null;
 
 function read(): string {
   if (opened === null) {
     try {
-      opened = localStorage.getItem(KEY) ?? "[]";
+      // The letters opened long before these pages count as opened too.
+      const ids = JSON.parse(localStorage.getItem(KEY) ?? "[]") as string[];
+      opened = JSON.stringify([...new Set([...openedBefore, ...ids])]);
     } catch {
-      opened = "[]";
+      opened = JSON.stringify(openedBefore);
     }
   }
   return opened;

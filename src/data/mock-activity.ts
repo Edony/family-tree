@@ -19,6 +19,8 @@ export interface Kept {
   opensOn: string;
   /** The words they wrote on the outside */
   note: string;
+  /** Opened long before these pages, so it is never shown waiting */
+  openedBefore?: true;
 }
 
 /** Letters are Clara's alone in the sample; Hannah, signed in with the member demo account, has none. */
@@ -57,11 +59,22 @@ export const photoForYou: Kept | null = forClara({
   note: "For an ordinary day",
 });
 
+/** A few more letters for Clara: two opened years ago, one that opened this week, and two still to come. */
+const moreForYou: (Kept | null)[] = (
+  [
+    { id: "clara-at-forty", from: "daniel", opensOn: "2022-05-06", note: "For the big one", openedBefore: true },
+    { id: "tarte-tatin-properly", from: "helene", opensOn: "2019-10-13", note: "Pour ma Clara", openedBefore: true },
+    { id: "sunday-before-christmas", from: "hannah", opensOn: "2026-12-13", note: "For the Sunday before Christmas" },
+    { id: "for-mum", from: "lucy", opensOn: "2027-03-07", note: "For Mothering Sunday" },
+    { id: "clara-birthday", from: "eleanor", opensOn: "2027-05-06", note: "For your birthday" },
+  ] satisfies Kept[]
+).map(forClara);
+
 /**
  * Every letter left for Clara, opened or not: the Letters page lists them. Each one shows its opening screen
  * the first time only, and none opens before its day.
  */
-export const givenToYou: Kept[] = [waitingForYou, photoForYou, leftForYou, comingForYou].filter(
+export const givenToYou: Kept[] = [waitingForYou, photoForYou, leftForYou, comingForYou, ...moreForYou].filter(
   (kept) => kept !== null,
 );
 
