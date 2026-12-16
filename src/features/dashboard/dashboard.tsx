@@ -11,6 +11,7 @@ import { formatWhen } from "@/lib/dates";
 import { WaitingLine } from "@/features/letters/waiting-line";
 import { ComingUp, OnThisDay, PartOfDay, StoryPrompt } from "./dashboard-today";
 import { SectionHead } from "./section-head";
+import { WelcomeTour } from "./welcome-tour";
 import { familyFigures, me, recentlyAdded, type WallMemory } from "./dashboard-data";
 
 export const memoryHref = (id: string) => `/memories/${id}`;
@@ -48,6 +49,7 @@ export function Dashboard() {
         <Figures />
       </Greet>
 
+      <WelcomeTour />
       <WaitingLine className={cn(page, "-mb-6 pt-10 lg:-mb-8 lg:pt-12")} />
       <div
         className={cn(
