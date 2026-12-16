@@ -59,22 +59,22 @@ function Concepts() {
 /** A family with only its first member: you at the root, and two empty places above for the people who came before. */
 function EmptyTree() {
   const me = getPerson(currentPersonId);
-  const place = "size-16 rounded-full border-2 border-dashed border-line-strong/60 bg-linen/60";
+  const place = "size-11 rounded-full border-2 border-dashed border-line-strong/60 bg-linen/60";
   return (
     <AppPage>
       <h1 className="text-[clamp(2.25rem,6vw,3.25rem)] leading-tight font-light text-forest">Family tree</h1>
-      <div className="mt-8 grid justify-items-center gap-5 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-14 text-center">
+      <div className="mt-8 grid justify-items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center">
         <div aria-hidden="true" className="grid justify-items-center">
-          <div className="flex gap-10">
+          <div className="flex gap-7">
             <span className={place} />
             <span className={place} />
           </div>
-          <span className="h-6 w-[6.5rem] border-x-2 border-b-2 border-dashed border-line-strong/60" />
-          <span className="h-6 border-l-2 border-dashed border-line-strong/60" />
-          {me && <Avatar name={fullName(me)} photo={me.photo} size="lg" decorative />}
+          <span className="h-4 w-[4.5rem] border-x-2 border-b-2 border-dashed border-line-strong/60" />
+          <span className="h-4 border-l-2 border-dashed border-line-strong/60" />
+          {me && <Avatar name={fullName(me)} photo={me.photo} size="md" decorative />}
         </div>
-        <p className="font-display text-2xl text-ink">Your tree begins with you</p>
-        <p className="max-w-[28em] text-lg text-pretty text-ink-soft">
+        <p className="font-display text-xl text-ink">Your tree begins with you</p>
+        <p className="max-w-[28em] text-pretty text-ink-soft">
           Add your parents, your children and the people closest to you, and the tree grows around you.
         </p>
         <ButtonLink href="/members" icon={<UserRoundPlus aria-hidden="true" />} className="max-sm:w-full">

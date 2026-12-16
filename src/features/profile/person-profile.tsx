@@ -275,9 +275,9 @@ function Memories({ profile, memories }: { profile: Profile; memories: Memory[] 
         {profile.firstName}’s memories
       </h2>
       {memories.length === 0 ? (
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-xl border-2 border-dashed border-line px-6 py-8">
-          <Feather aria-hidden="true" className="size-7 text-gold" strokeWidth={1.5} />
-          <p className="flex-1 text-lg text-ink-soft">No memories with {profile.firstName} yet.</p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-xl border-2 border-dashed border-line px-6 py-6">
+          <Feather aria-hidden="true" className="size-6 text-gold" strokeWidth={1.5} />
+          <p className="flex-1 text-ink-soft">No memories with {profile.firstName} yet.</p>
           <ButtonLink href={`/memories/new?with=${profile.id}`} variant="outline" icon={<Plus aria-hidden="true" />}>
             Add a memory
           </ButtonLink>

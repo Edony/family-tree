@@ -38,9 +38,9 @@ export function NotificationsPage() {
       </div>
 
       {all.length === 0 ? (
-        <div className="mt-8 grid justify-items-center gap-4 rounded-2xl border-2 border-dashed border-line px-6 py-16 text-center">
-          <Bell aria-hidden="true" className="size-9 text-gold" strokeWidth={1.5} />
-          <p className="max-w-[26em] text-lg text-pretty text-ink-soft">
+        <div className="mt-8 grid justify-items-center gap-3 rounded-2xl border-2 border-dashed border-line px-6 py-10 text-center">
+          <Bell aria-hidden="true" className="size-7 text-gold" strokeWidth={1.5} />
+          <p className="max-w-[26em] text-pretty text-ink-soft">
             Nothing new. When the family adds a memory or answers yours, you’ll find it here.
           </p>
         </div>

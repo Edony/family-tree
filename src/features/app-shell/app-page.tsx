@@ -23,10 +23,10 @@ export function ComingSoon({
     <AppPage>
       <h1 className="text-[clamp(2.25rem,6vw,3.25rem)] leading-tight font-light text-forest">{title}</h1>
       {above}
-      <div className="mt-8 grid justify-items-center gap-5 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-16 text-center sm:py-24">
-        <RingMark className="size-16 text-forest" />
+      <div className="mt-8 grid justify-items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center sm:py-14">
+        <RingMark className="size-10 text-forest" />
         {children}
-        <p className="max-w-[26em] text-lg text-pretty text-ink-soft">{text}</p>
+        <p className="max-w-[26em] text-pretty text-ink-soft">{text}</p>
       </div>
     </AppPage>
   );

@@ -156,10 +156,10 @@ function Vault() {
           </div>
         </>
       ) : inView.length > 0 ? (
-        <p className="mt-8 text-lg text-ink-soft">Nothing here matches these filters.</p>
+        <p className="mt-8 text-ink-soft">Nothing here matches these filters.</p>
       ) : (
-        <div className="mt-10 grid justify-items-start gap-5 rounded-xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 sm:px-10">
-          <p className="max-w-[30em] text-lg text-pretty text-ink-soft">{emptyWords[view]}</p>
+        <div className="mt-10 grid justify-items-start gap-4 rounded-xl border-2 border-dashed border-line bg-paper/60 px-6 py-7 sm:px-8">
+          <p className="max-w-[30em] text-pretty text-ink-soft">{emptyWords[view]}</p>
           {(view === "all" || view === "drafts") && (
             <ButtonLink href={ADD_MEMORY} icon={<Plus aria-hidden="true" strokeWidth={2.25} />}>
               Add a memory

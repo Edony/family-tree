@@ -75,9 +75,9 @@ export function MembersPage() {
             content: (
               <>
                 {alone && (
-                  <div className="mb-6 grid justify-items-center gap-2 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center">
-                    <p className="font-display text-2xl text-pretty text-ink">{familyName} begins with you</p>
-                    <p className="max-w-[30em] text-lg text-pretty text-ink-soft">
+                  <div className="mb-6 grid justify-items-center gap-2 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-8 text-center">
+                    <p className="font-display text-xl text-pretty text-ink">{familyName} begins with you</p>
+                    <p className="max-w-[30em] text-pretty text-ink-soft">
                       Invite the people you share your memories with, or add a profile for someone who isn’t here to
                       join.
                     </p>
@@ -105,7 +105,7 @@ export function MembersPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center text-lg text-pretty text-ink-soft">
+                <p className="rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-8 text-center text-pretty text-ink-soft">
                   No one is waiting to join. When you invite someone, you’ll see them here until they say yes.
                 </p>
               ),

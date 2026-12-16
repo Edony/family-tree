@@ -248,8 +248,8 @@ function LookSwitch({ look }: { look: Look }) {
 /** One person with no memories yet. */
 function NothingWith({ person }: { person: Person | null }) {
   return (
-    <div className="grid justify-items-center gap-6 py-20 text-center">
-      <p className="font-display text-[2rem] leading-tight text-balance text-ink-soft italic">
+    <div className="grid justify-items-center gap-5 py-12 text-center">
+      <p className="font-display text-2xl leading-tight text-balance text-ink-soft italic">
         {person ? `No memories with ${person.firstName} yet.` : "No memories yet."}
       </p>
       <ButtonLink href={ADD_MEMORY}>Add a memory</ButtonLink>
@@ -261,20 +261,20 @@ function NothingWith({ person }: { person: Person | null }) {
 function EmptyTimeline() {
   return (
     <div className={cn(page, "pt-10 pb-16 lg:pt-16")}>
-      <h1 className="max-w-[14em] text-[clamp(2.75rem,5vw,4.5rem)] leading-[0.98] font-light tracking-[-0.02em] text-balance text-ink">
+      <h1 className="max-w-[14em] text-[clamp(2.25rem,6vw,3.25rem)] leading-tight font-light text-balance text-forest">
         Your timeline starts with the first memory
       </h1>
-      <p className="mt-4 max-w-[32em] text-lg text-pretty text-ink-soft">
+      <p className="mt-3 max-w-[32em] text-pretty text-ink-soft">
         Add a photo or a story, and it takes its place in the year it happened.
       </p>
-      <ButtonLink href={ADD_MEMORY} size="lg" className="mt-8 max-sm:w-full">
+      <ButtonLink href={ADD_MEMORY} className="mt-6 max-sm:w-full">
         Add the first memory
       </ButtonLink>
       <div aria-hidden="true" className="mt-14 grid gap-6 border-t border-gold/40 pt-10 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
           <span key={i} className={cn("bg-paper p-2.5 ring-1 ring-gold/25", i > 0 && "max-sm:hidden")}>
             <span className="grid aspect-[4/3] place-items-center border-2 border-dashed border-line-strong/45 bg-linen/50">
-              {i === 0 && <ImagePlus className="size-9 text-line-strong" strokeWidth={1.5} />}
+              {i === 0 && <ImagePlus className="size-7 text-line-strong" strokeWidth={1.5} />}
             </span>
           </span>
         ))}

@@ -91,7 +91,7 @@ export function Conversation({ memory }: { memory: Memory }) {
           ))}
         </ol>
       ) : (
-        <p className="-mt-4 max-w-read text-lg text-pretty text-ink-soft">
+        <p className="-mt-4 max-w-read text-pretty text-ink-soft">
           No one has written here yet. Be the first to say what you remember.
         </p>
       )}
