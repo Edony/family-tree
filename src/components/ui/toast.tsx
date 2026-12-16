@@ -28,9 +28,9 @@ export function useToast(): ShowToast {
 const icons = { success: CircleCheck, info: Info, error: CircleAlert };
 
 /** Long enough to read slowly; a problem, or one with Undo, a little longer. Pointing at a message holds it. */
-const STAY_MS = { success: 4000, info: 5000, error: 6000 };
+const STAY_MS = { success: 7000, info: 8000, error: 9000 };
 /** A message with a button to press stays longer, so there is time to press it. */
-const WITH_ACTION_MS = 10000;
+const WITH_ACTION_MS = 12000;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
