@@ -23,9 +23,8 @@ import { formatDate } from "@/lib/dates";
 import { AppPage } from "@/features/app-shell/app-page";
 import { useShowEmpty } from "@/features/app-shell/show-empty";
 import { useVault } from "@/features/vault/vault-data";
-import { forgetDraft, markDeleted } from "@/features/vault/vault-store";
+import { removeMemory } from "@/features/vault/vault-store";
 import { deleteMemory } from "@/features/memory-editor/editor-state";
-import { forgetMemory } from "@/features/memory/saved-memories";
 import type { Memory } from "@/data/types";
 import { openHref, useLetters, type Letter } from "./letters";
 
@@ -359,12 +358,10 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
   async function remove() {
     setBusy(true);
     await deleteMemory();
-    forgetMemory(memory.id);
-    forgetDraft(memory.id);
-    markDeleted(memory.id);
+    const undo = removeMemory(memory.id);
     setBusy(false);
     setAsking(false);
-    toast({ tone: "success", message: "The letter was deleted." });
+    toast({ tone: "success", message: "The letter was deleted.", action: { label: "Undo", onClick: undo } });
   }
 
   const names = namesOf(memory);
@@ -402,8 +399,8 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
         title={`Delete “${memory.title}”?`}
         description={
           open
-            ? "It will be taken away from the people it was for, with everything in it. This cannot be undone."
-            : "It will be gone, and nobody will receive it. This cannot be undone."
+            ? "It will be taken away from the people it was for, with everything in it."
+            : "It will be gone, and nobody will receive it."
         }
         actions={
           <>

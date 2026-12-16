@@ -40,6 +40,9 @@ export function keepMemory(memory: Memory) {
   write({ ...all(), [memory.id]: memory });
 }
 
+/** The saved version of a memory, read once. */
+export const savedMemory = (id: string): Memory | undefined => all()[id];
+
 export function forgetMemory(id: string) {
   const rest = { ...all() };
   delete rest[id];

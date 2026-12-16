@@ -10,8 +10,8 @@ import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatWhen } from "@/lib/dates";
 import { deleteMemory } from "@/features/memory-editor/editor-state";
-import { forgetMemory, keepMemory } from "@/features/memory/saved-memories";
-import { forgetDraft, markDeleted } from "./vault-store";
+import { keepMemory } from "@/features/memory/saved-memories";
+import { removeMemory } from "./vault-store";
 import { fromVault } from "./back-to-vault";
 import { isWaiting } from "./vault-data";
 import { aMoment } from "@/lib/a-moment";
@@ -183,12 +183,14 @@ function Options({
   async function remove() {
     setBusy(true);
     await deleteMemory();
-    forgetMemory(memory.id);
-    forgetDraft(memory.id);
-    markDeleted(memory.id);
+    const undo = removeMemory(memory.id);
     setBusy(false);
     setAsking(null);
-    toast({ tone: "success", message: draft ? "The draft was deleted." : "The memory was deleted." });
+    toast({
+      tone: "success",
+      message: draft ? "The draft was deleted." : "The memory was deleted.",
+      action: { label: "Undo", onClick: undo },
+    });
   }
 
   async function cancelReveal() {
@@ -260,10 +262,10 @@ function Options({
         title={`Delete “${memory.title}”?`}
         description={
           draft
-            ? "The draft and everything in it will be gone. This cannot be undone."
+            ? "The draft and everything in it will be gone."
             : memory.privacy === "family" || (memory.privacy === "on-date" && !waiting)
-              ? "It will be taken away for everyone in the family, with its photos, its story and what the family wrote under it. This cannot be undone."
-              : "It will be gone, with its photos and its story, and nobody will receive it. This cannot be undone."
+              ? "It will be taken away for everyone in the family, with its photos, its story and what the family wrote under it."
+              : "It will be gone, with its photos and its story, and nobody will receive it."
         }
         actions={
           <>

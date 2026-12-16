@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Memory } from "@/data/types";
+import { forgetMemory, keepMemory, savedMemory } from "@/features/memory/saved-memories";
 
 /*
  * While there is no back end, what a member does in their vault is kept in this browser tab:
@@ -60,6 +61,26 @@ export function forgetDraft(id: string) {
 export function markDeleted(id: string) {
   const vault = read();
   if (!vault.deleted.includes(id)) write({ ...vault, deleted: [...vault.deleted, id] });
+}
+
+/**
+ * Deletes a memory, letter or draft in this tab, with its saved version and its draft. What it returns brings it
+ * all back, for Undo.
+ */
+export function removeMemory(id: string): () => void {
+  const saved = savedMemory(id);
+  const draft = read().drafts[id];
+  forgetMemory(id);
+  forgetDraft(id);
+  markDeleted(id);
+  return () => {
+    if (saved) keepMemory(saved);
+    const vault = read();
+    write({
+      drafts: draft ? { ...vault.drafts, [id]: draft } : vault.drafts,
+      deleted: vault.deleted.filter((gone) => gone !== id),
+    });
+  };
 }
 
 /** What was kept and deleted in this tab. Nothing on the server. */

@@ -20,7 +20,8 @@ import { Conversation, Hearts, personHref } from "./memory-talk";
 import { isGiven, justOpened, useOpened } from "@/features/reveal/opened";
 import { BackToLetters } from "@/features/letters/letter-ways";
 import { BackToVault } from "@/features/vault/back-to-vault";
-import { forgetMemory, useInBrowser, useSavedMemory } from "./saved-memories";
+import { removeMemory } from "@/features/vault/vault-store";
+import { useInBrowser, useSavedMemory } from "./saved-memories";
 
 /** Photos from before 1990 keep the warmth of an old print. */
 const OLD = 1990;
@@ -69,10 +70,20 @@ function ForTheAuthor({ memory, className }: { memory: Memory; className?: strin
   async function remove() {
     setBusy(true);
     await deleteMemory();
-    forgetMemory(memory.id);
+    const undo = removeMemory(memory.id);
     setAsking(false);
     setBusy(false);
-    toast({ tone: "success", message: "The memory was deleted." });
+    toast({
+      tone: "success",
+      message: "The memory was deleted.",
+      action: {
+        label: "Undo",
+        onClick: () => {
+          undo();
+          router.push(`/memories/${memory.id}`);
+        },
+      },
+    });
     router.push("/timeline");
   }
 
@@ -102,7 +113,7 @@ function ForTheAuthor({ memory, className }: { memory: Memory; className?: strin
         open={asking}
         onClose={() => setAsking(false)}
         title={`Delete “${memory.title}”?`}
-        description="It will be taken away for everyone in the family, with its photos, its story and what the family wrote under it. This cannot be undone."
+        description="It will be taken away for everyone in the family, with its photos, its story and what the family wrote under it."
         actions={
           <>
             <Button variant="outline" onClick={() => setAsking(false)}>
