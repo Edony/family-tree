@@ -1,8 +1,7 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useId, useState } from "react";
-import { Avatar, DateInput, Select, TextInput, pickState } from "@/components/ui";
+import { Avatar, DateInput, SearchBox, Select, TextInput, pickState } from "@/components/ui";
 import { currentPersonId, family, fullName } from "@/data/mock-family";
 import type { DateKnown, Person } from "@/data/types";
 import { cn } from "@/lib/cn";
@@ -198,19 +197,7 @@ export function PeoplePicker({
           {hint}
         </p>
       )}
-      {people.length > 12 && (
-        <label className="relative block max-w-sm">
-          <span className="sr-only">Find someone</span>
-          <Search aria-hidden="true" className="absolute top-1/2 left-4 size-5 -translate-y-1/2 text-walnut" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Find someone"
-            className="block min-h-tap w-full rounded-full border-2 border-line-strong bg-paper pr-4 pl-11 hover:border-forest focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10"
-          />
-        </label>
-      )}
+      {people.length > 12 && <SearchBox label="Find someone" value={query} onChange={setQuery} className="max-w-sm" />}
       <ul className="flex flex-wrap gap-2.5">
         {shown.map((person) => {
           const on = chosen.includes(person.id);

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronsUpDown, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -23,34 +23,6 @@ export function useRowOpen() {
     if (window.getSelection()?.toString()) return;
     router.push(href);
   };
-}
-
-/** The search above a table, as wide as there is room for beside its filters. */
-export function SearchBox({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label className="relative min-w-0 flex-1 basis-72">
-      <span className="sr-only">{label}</span>
-      <Search
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-walnut"
-      />
-      <input
-        type="search"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={label}
-        className="block min-h-tap w-full rounded-full border-2 border-line-strong bg-paper py-2 pr-4 pl-12 text-ink transition-colors placeholder:text-ink-faint hover:border-forest focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10"
-      />
-    </label>
-  );
 }
 
 /** "Clear", beside the filters while one is in use. */

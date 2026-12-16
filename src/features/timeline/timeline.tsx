@@ -2,8 +2,8 @@
 
 import { ImagePlus } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ButtonLink } from "@/components/ui";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { Button, ButtonLink, SearchBox } from "@/components/ui";
 import type { Person } from "@/data/types";
 import { ADD_MEMORY } from "@/features/app-shell/places";
 import { cn } from "@/lib/cn";
@@ -13,6 +13,7 @@ import {
   allDecades,
   decadeOf,
   decadesOf,
+  matching,
   memoriesOf,
   personById,
   rowsOf,
@@ -49,7 +50,9 @@ export function TimelineFromAddress() {
  * A bar that stays in view while scrolling jumps to any decade, and narrows the album to one person.
  */
 export function Timeline({ person, look = "list" }: { person: Person | null; look?: Look }) {
-  const rows = useMemo(() => rowsOf(memoriesOf(person)), [person]);
+  const [query, setQuery] = useState("");
+  const searched = useDeferredValue(query.trim());
+  const rows = useMemo(() => rowsOf(matching(memoriesOf(person), searched)), [person, searched]);
   const years = useMemo(() => yearsByDecade(rows), [rows]);
   const decades = useMemo(() => decadesOf(rows), [rows]);
   const first = rows[0]?.year ?? null;
@@ -107,7 +110,9 @@ export function Timeline({ person, look = "list" }: { person: Person | null; loo
             ? `Born ${formatDate(person.birthDate)} in ${person.birthPlace}.`
             : "Every memory in the year it happened."}
         </p>
-        <div className="mt-6 sm:hidden">
+        {/* Search and the person on one row; the years in the bar below. */}
+        <div className="mt-6 flex items-center gap-3">
+          <SearchBox label="Search memories" hint="Search" value={query} onChange={setQuery} className="flex-1" />
           <PersonMenu person={person} />
         </div>
       </header>
@@ -117,20 +122,26 @@ export function Timeline({ person, look = "list" }: { person: Person | null; loo
         data-timeline-bar
         className={cn(
           "sticky top-17 z-10 border-y border-line bg-ivory/95 backdrop-blur-sm lg:top-0",
-          first === null && "max-sm:hidden",
+          first === null && "hidden",
         )}
       >
-        <div className={cn(page, "flex items-center justify-between gap-6 py-2")}>
-          {/* With nothing to jump to, only the way back to the whole family is left. */}
-          {first === null ? <span /> : <YearJump years={years} active={active} onJump={jumpTo} />}
-          <div className="max-sm:hidden">
-            <PersonMenu person={person} />
-          </div>
+        {/* With nothing to jump to, the bar is not shown. */}
+        <div className={cn(page, "py-2")}>
+          <YearJump years={years} active={active} onJump={jumpTo} />
         </div>
       </div>
 
       <div className={cn(page, "pb-16")}>
-        {first === null ? (
+        {first === null && searched ? (
+          <div className="grid justify-items-center gap-5 py-12 text-center">
+            <p className="font-display text-2xl leading-tight text-balance text-ink-soft italic">
+              Nothing matches “{searched}”.
+            </p>
+            <Button variant="outline" onClick={() => setQuery("")}>
+              Clear the search
+            </Button>
+          </div>
+        ) : first === null ? (
           <NothingWith person={person} />
         ) : (
           decades.map(({ decade, rows }) => (
@@ -144,7 +155,7 @@ export function Timeline({ person, look = "list" }: { person: Person | null; loo
               <h2
                 id={`decade-${decade}-title`}
                 tabIndex={-1}
-                className="border-b-2 border-forest pb-3 text-[clamp(3rem,6vw,4.75rem)] leading-none font-light text-forest lining-nums outline-none"
+                className="border-b-2 border-forest pb-2.5 text-[clamp(2rem,3.5vw,2.75rem)] leading-none font-light text-forest lining-nums outline-none"
               >
                 {decade}s
               </h2>

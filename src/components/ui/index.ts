@@ -8,5 +8,6 @@ export { actionPill, menuArrow, menuButton, pickState, menuPanel, menuRow, menuS
 export { Loading, MemoryCardSkeleton, Skeleton, SkeletonText, Spinner } from "./loading";
 export { Modal } from "./modal";
 export { Pager, usePageInAddress, usePages } from "./pager";
+export { SearchBox } from "./search-box";
 export { Tabs } from "./tabs";
 export { ToastProvider, useToast } from "./toast";

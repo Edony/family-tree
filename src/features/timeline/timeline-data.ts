@@ -29,6 +29,22 @@ export function memoriesOf(person: Person | null): Memory[] {
     .toSorted(happenedOrder);
 }
 
+/** The memories that have every word searched for in their title, story, place, year or people. */
+export function matching(memories: Memory[], query: string): Memory[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return memories;
+  return memories.filter((memory) => {
+    const people = memory.people.map((id) => {
+      const person = getPerson(id);
+      return person ? `${person.firstName} ${person.lastName}` : "";
+    });
+    const said = [memory.title, memory.text, memory.place, memory.eventDate.slice(0, 4), ...people]
+      .join(" ")
+      .toLowerCase();
+    return words.every((word) => said.includes(word));
+  });
+}
+
 export function rowsOf(memories: Memory[]): Row[] {
   const rows: Row[] = [];
   for (const memory of memories) {

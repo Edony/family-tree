@@ -3,13 +3,13 @@
 import { House, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Avatar, Badge } from "@/components/ui";
+import { Avatar, Badge, SearchBox } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
 import { FilterButton } from "@/features/vault/filter-button";
 import { ADMIN, AdminTitle } from "./admin-shell";
 import { nameOf, useAdmin, type UserStatus } from "./admin-store";
-import { ClearFilters, Pager, SearchBox, SortHeader, td, th, tr, usePages, useRowOpen, useSort } from "./sortable";
+import { ClearFilters, Pager, SortHeader, td, th, tr, usePages, useRowOpen, useSort } from "./sortable";
 import { UserActions } from "./admin-user";
 
 export const USERS = `${ADMIN}/users`;
@@ -59,7 +59,7 @@ export function AdminUsers() {
       <AdminTitle>Users</AdminTitle>
 
       <div className="mt-8 flex flex-wrap items-center gap-2.5">
-        <SearchBox label="Search by name or email" value={query} onChange={setQuery} />
+        <SearchBox label="Search by name or email" value={query} onChange={setQuery} className="flex-1 basis-72" />
         {filtering && (
           <ClearFilters
             onClear={() => {

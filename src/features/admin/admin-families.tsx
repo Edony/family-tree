@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Avatar, Badge, Select, TextArea, TextInput } from "@/components/ui";
+import { Avatar, Badge, SearchBox, Select, TextArea, TextInput } from "@/components/ui";
 import { adminInvitations, contentReports } from "@/data/mock-admin";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
@@ -34,7 +34,7 @@ import { FewFirst, Panel, TeamActions, UserActions, item } from "./admin-user";
 import { USERS, UserStatusBadge } from "./admin-users";
 import { AskDialog } from "./ask-dialog";
 import { FilterButton } from "@/features/vault/filter-button";
-import { ClearFilters, Pager, SearchBox, SortHeader, td, tr, usePages, useRowOpen, useSort } from "./sortable";
+import { ClearFilters, Pager, SortHeader, td, tr, usePages, useRowOpen, useSort } from "./sortable";
 
 export const FAMILIES = `${ADMIN}/families`;
 
@@ -93,7 +93,7 @@ export function AdminFamilies() {
       <AdminTitle>Families</AdminTitle>
 
       <div className="mt-8 flex flex-wrap items-center gap-2.5">
-        <SearchBox label="Search by family or Founder" value={query} onChange={setQuery} />
+        <SearchBox label="Search by family or Founder" value={query} onChange={setQuery} className="flex-1 basis-72" />
         {status !== "all" && <ClearFilters onClear={() => setStatus("all")} />}
         <FilterButton label="Status" icon={Lock} options={statuses} value={status} onChange={setStatus} />
       </div>
