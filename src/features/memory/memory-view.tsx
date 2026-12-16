@@ -18,6 +18,7 @@ import { Wave } from "@/features/timeline/memory-card";
 import { PhotoViewer } from "@/features/timeline/photo-viewer";
 import { ReportButton } from "@/features/report/report-button";
 import { Conversation, Hearts, personHref } from "./memory-talk";
+import { Magnified, MagnifierButton } from "./magnifier";
 import { ReadAloud } from "./read-aloud";
 import { isGiven, justOpened, useOpened } from "@/features/reveal/opened";
 import { BackToLetters } from "@/features/letters/letter-ways";
@@ -149,6 +150,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   const given = isGiven(id);
   const opened = useOpened(id);
   const [arriving] = useState(() => justOpened(id));
+  const [magnifier, setMagnifier] = useState(false);
   useEffect(() => {
     if (given && opened === false) router.replace(`/reveal/${id}`);
   }, [given, opened, router, id]);
@@ -327,15 +329,15 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             </ul>
           )}
           {memory.text && (
-            <ReadAloud
-              title={memory.title}
-              text={memory.text}
-              by={by?.firstName}
-              className="-mb-5 justify-self-start"
-            />
+            // Side by side on a phone too, each taking half the row.
+            <div className="-mb-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+              <ReadAloud title={memory.title} text={memory.text} by={by?.firstName} className="max-sm:px-3" />
+              <MagnifierButton on={magnifier} onChange={setMagnifier} className="max-sm:px-3" />
+            </div>
           )}
           {memory.text && (
-            <div
+            <Magnified
+              on={magnifier}
               className={cn(
                 "grid max-w-read gap-4",
                 letter && "-rotate-[0.4deg] bg-[#eeeae0] px-7 py-9 shadow-soft sm:px-12 sm:py-12",
@@ -351,7 +353,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                 {memory.text}
               </p>
               {by && <p className="font-hand text-2xl text-walnut">– {by.firstName}</p>}
-            </div>
+            </Magnified>
           )}
           {memory.recipe && <RecipeCard memory={memory} />}
           {cover && memory.voice && <VoicePlayer memory={memory} />}
