@@ -188,7 +188,8 @@ export function problemsOf(draft: Draft, today: string): Problems {
   } else {
     const year = Number(draft.year);
     if (!/^\d{4}$/.test(draft.year) || year < 1800 || year > thisYear) {
-      problems.year = `Write the year it happened, between 1800 and ${thisYear}.`;
+      const what = draft.keeping === "recipe" ? "the family first made it" : "it happened";
+      problems.year = `Write the year ${what}, between 1800 and ${thisYear}.`;
     } else if (draft.dateKnown === "month" && !draft.month) problems.year = "Choose the month it happened.";
   }
   if (draft.privacy === "on-date" && (!draft.opensOn || draft.opensOn <= today)) {

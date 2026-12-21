@@ -79,6 +79,7 @@ export function Choices<T extends string>({
 /** When it happened, told only as far as it is known: a day, a month, a year, or a guess at the year. */
 export function WhenField({ draft, change, problems, today }: FieldsProps) {
   const id = useId();
+  const recipe = draft.keeping === "recipe";
   const year = (label: string) => (
     <TextInput
       label={label}
@@ -95,7 +96,13 @@ export function WhenField({ draft, change, problems, today }: FieldsProps) {
   );
   return (
     <fieldset className="grid gap-5">
-      <legend className="mb-4 font-display text-2xl text-ink">When did it happen?</legend>
+      <legend className="mb-4 font-display text-2xl text-ink">
+        {recipe ? "Since when has the family made it?" : "When did it happen?"}
+      </legend>
+      {/* A recipe didn't happen on a day, so say why a year is asked for. */}
+      {recipe && (
+        <p className="-mt-5 text-sm text-ink-soft">Roughly is fine. It puts the recipe in its place on the Timeline.</p>
+      )}
       <Choices
         name={`${id}-known`}
         options={precisions}
