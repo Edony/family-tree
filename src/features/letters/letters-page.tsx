@@ -109,7 +109,7 @@ function Piles() {
     );
   }
   return (
-    <>
+    <div className="relative mt-8">
       <StatusMenu
         value={show}
         onChange={setShow}
@@ -119,7 +119,7 @@ function Piles() {
           { value: "opened", label: "Opened", count: piles.opened.length },
         ]}
       />
-      <div className="mt-8 grid gap-16">
+      <div className="grid gap-16">
         {waiting.length > 0 && (
           <Pile title="Waiting for you">
             {waiting.map((letter) => (
@@ -173,7 +173,7 @@ function Piles() {
           </section>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -387,13 +387,13 @@ function Written() {
     { value: "passed", title: "After you’re gone", list: passed },
   ];
   return (
-    <>
+    <div className="relative mt-8">
       <StatusMenu
         value={show}
         onChange={setShow}
         statuses={piles.map(({ value, title, list }) => ({ value, label: title, count: list.length }))}
       />
-      <div className="mt-8 grid gap-10">
+      <div className="grid gap-10">
         {piles.map(
           ({ value, title, list }) =>
             list.length > 0 &&
@@ -408,7 +408,7 @@ function Written() {
             ),
         )}
       </div>
-    </>
+    </div>
   );
 }
 

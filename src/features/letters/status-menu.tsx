@@ -11,7 +11,7 @@ export interface Status {
 
 /**
  * All letters, or only one kind: waiting, still to come, opened. The same filter as in the Memory vault. Hidden when
- * there is only one kind to show; a kind with no letters in it is left out.
+ * there is only one kind to show; a kind with no letters in it is left out. Put it first in a `relative` box.
  */
 export function StatusMenu({
   statuses,
@@ -25,7 +25,8 @@ export function StatusMenu({
   const some = statuses.filter((status) => status.count > 0);
   if (some.length < 2) return null;
   return (
-    <div className="mt-6 sm:flex sm:justify-end">
+    // On a wider screen it sits beside the first heading, so it takes no row of its own.
+    <div className="mb-5 sm:absolute sm:top-0 sm:right-0 sm:mb-0">
       <FilterButton
         label="Show"
         icon={Mail}
