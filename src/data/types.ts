@@ -60,6 +60,8 @@ export interface Reveal {
   to: "family" | string[];
   /** Until it opens, they see that something is waiting and when. Otherwise it is a surprise. */
   tell: boolean;
+  /** Who has read it since it opened, and on which day, YYYY-MM-DD. Shown to its author. */
+  readBy?: { id: string; on: string }[];
 }
 
 export interface Video {

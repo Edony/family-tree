@@ -1,13 +1,25 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { Ellipsis, PencilLine, PenLine, Trash2 } from "lucide-react";
+import {
+  CalendarClock,
+  CheckCheck,
+  Clock,
+  Ellipsis,
+  Hourglass,
+  Lock,
+  MailOpen,
+  PencilLine,
+  PenLine,
+  Trash2,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   Avatar,
   Button,
   ButtonLink,
+  DateInput,
   Loading,
   Modal,
   Pager,
@@ -24,9 +36,11 @@ import { AppPage } from "@/features/app-shell/app-page";
 import { useShowEmpty } from "@/features/app-shell/show-empty";
 import { useVault } from "@/features/vault/vault-data";
 import { removeMemory } from "@/features/vault/vault-store";
+import { keepMemory } from "@/features/memory/saved-memories";
 import { deleteMemory } from "@/features/memory-editor/editor-state";
 import type { Memory } from "@/data/types";
 import { openHref, useLetters, type Letter } from "./letters";
+import { StatusMenu } from "./status-menu";
 
 /** The Add memory page, set up as a letter: sealed, for the people chosen, opened on a day. */
 const WRITE_LETTER = "/memories/new?letter=1";
@@ -45,16 +59,24 @@ export function LettersPage() {
         </ButtonLink>
       </div>
       <Suspense fallback={<Loading label="Finding your letters" />}>
-        <Tabs
-          label="Letters"
-          className="mt-8"
-          tabs={[
-            { id: "for-you", label: "For you", content: <Piles /> },
-            { id: "written", label: "Written by you", content: <Written /> },
-          ]}
-        />
+        <LetterTabs />
       </Suspense>
     </AppPage>
+  );
+}
+
+/** For you, and Written by you with how many there are. */
+function LetterTabs() {
+  const { memories } = useVault();
+  return (
+    <Tabs
+      label="Letters"
+      className="mt-8"
+      tabs={[
+        { id: "for-you", label: "For you", content: <Piles /> },
+        { id: "written", label: "Written by you", count: memories.filter(written).length, content: <Written /> },
+      ]}
+    />
   );
 }
 
@@ -65,11 +87,16 @@ export function LettersPage() {
 function Piles() {
   const letters = useLetters();
   const piles = useShowEmpty() ? { waiting: [], coming: [], opened: [] } : letters;
+  const [show, setShow] = useState("all");
   const [allComing, setAllComing] = useState(false);
   const [allOpened, setAllOpened] = useState(false);
   const { shown, pager } = usePages(piles.opened, 10, "opened");
-  const coming = allComing ? piles.coming : piles.coming.slice(0, 4);
-  const opened = allOpened ? shown : piles.opened.slice(0, 5);
+  // Shown on its own, a pile is shown whole, the opened ones ten at a time.
+  const wholeComing = allComing || show === "coming";
+  const wholeOpened = allOpened || show === "opened";
+  const waiting = show === "all" || show === "waiting" ? piles.waiting : [];
+  const coming = show !== "all" && show !== "coming" ? [] : wholeComing ? piles.coming : piles.coming.slice(0, 4);
+  const opened = show !== "all" && show !== "opened" ? [] : wholeOpened ? shown : piles.opened.slice(0, 5);
   if (!piles.waiting.length && !piles.coming.length && !piles.opened.length) {
     return (
       <div className="mt-8 grid justify-items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center">
@@ -82,60 +109,71 @@ function Piles() {
     );
   }
   return (
-    <div className="mt-8 grid gap-16">
-      {piles.waiting.length > 0 && (
-        <Pile title="Waiting for you">
-          {piles.waiting.map((letter) => (
-            <li key={letter.id}>
-              <Waiting letter={letter} />
-            </li>
-          ))}
-        </Pile>
-      )}
-      {coming.length > 0 && (
-        <section aria-labelledby="pile-coming">
-          <h2 id="pile-coming" className="text-[1.75rem] text-ink">
-            Still to come
-          </h2>
-          <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {coming.map((letter) => (
+    <>
+      <StatusMenu
+        value={show}
+        onChange={setShow}
+        statuses={[
+          { value: "waiting", label: "Waiting for you", count: piles.waiting.length },
+          { value: "coming", label: "Still to come", count: piles.coming.length },
+          { value: "opened", label: "Opened", count: piles.opened.length },
+        ]}
+      />
+      <div className="mt-8 grid gap-16">
+        {waiting.length > 0 && (
+          <Pile title="Waiting for you">
+            {waiting.map((letter) => (
               <li key={letter.id}>
-                <Coming letter={letter} />
+                <Waiting letter={letter} />
               </li>
             ))}
-          </ul>
-          {piles.coming.length > 4 && (
-            <SeeAll
-              all={allComing}
-              words={`See all ${piles.coming.length} letters still to come`}
-              toggle={() => setAllComing(!allComing)}
-            />
-          )}
-        </section>
-      )}
-      {opened.length > 0 && (
-        <section aria-labelledby="pile-opened">
-          <h2 id="pile-opened" className="text-[1.75rem] text-ink">
-            Opened
-          </h2>
-          <ul className="mt-5 grid divide-y divide-line border-y border-line">
-            {opened.map((letter) => (
-              <li key={letter.id}>
-                <Opened letter={letter} />
-              </li>
-            ))}
-          </ul>
-          {allOpened && <Pager {...pager} bare />}
-          {piles.opened.length > 5 && (
-            <SeeAll
-              all={allOpened}
-              words={`See all ${piles.opened.length} opened letters`}
-              toggle={() => setAllOpened(!allOpened)}
-            />
-          )}
-        </section>
-      )}
-    </div>
+          </Pile>
+        )}
+        {coming.length > 0 && (
+          <section aria-labelledby="pile-coming">
+            <h2 id="pile-coming" className="text-[1.75rem] text-ink">
+              Still to come
+            </h2>
+            <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+              {coming.map((letter) => (
+                <li key={letter.id}>
+                  <Coming letter={letter} />
+                </li>
+              ))}
+            </ul>
+            {piles.coming.length > 4 && show === "all" && (
+              <SeeAll
+                all={allComing}
+                words={`See all ${piles.coming.length} letters still to come`}
+                toggle={() => setAllComing(!allComing)}
+              />
+            )}
+          </section>
+        )}
+        {opened.length > 0 && (
+          <section aria-labelledby="pile-opened">
+            <h2 id="pile-opened" className="text-[1.75rem] text-ink">
+              Opened
+            </h2>
+            <ul className="mt-5 grid divide-y divide-line border-y border-line">
+              {opened.map((letter) => (
+                <li key={letter.id}>
+                  <Opened letter={letter} />
+                </li>
+              ))}
+            </ul>
+            {wholeOpened && <Pager {...pager} bare />}
+            {piles.opened.length > 5 && show === "all" && (
+              <SeeAll
+                all={allOpened}
+                words={`See all ${piles.opened.length} opened letters`}
+                toggle={() => setAllOpened(!allOpened)}
+              />
+            )}
+          </section>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -314,15 +352,13 @@ function namesOf(memory: Memory): string[] {
 }
 
 /**
- * The letters this member has written for others, still sealed or already opened, to read again, change or
- * see when each one opens. Ten at a time.
+ * The letters this member has written for others, to manage: still sealed, the nearest day first; already opened,
+ * with who has read them; and those left for after they are gone.
  */
 function Written() {
   const { today, memories } = useVault();
-  const letters = memories
-    .filter((memory) => memory.privacy === "on-date" || memory.privacy === "after-passing")
-    .toSorted((a, b) => b.addedOn.localeCompare(a.addedOn));
-  const { shown, pager } = usePages(letters, 10, "written");
+  const [show, setShow] = useState("all");
+  const letters = memories.filter(written);
   if (!letters.length) {
     return (
       <div className="mt-8 grid justify-items-center gap-3 rounded-2xl border-2 border-dashed border-line bg-paper/60 px-6 py-10 text-center">
@@ -336,44 +372,110 @@ function Written() {
       </div>
     );
   }
+  const opensOn = (memory: Memory) => memory.reveal?.opensOn ?? "9999";
+  const passed = letters.filter((memory) => memory.privacy === "after-passing");
+  const dated = letters.filter((memory) => memory.privacy === "on-date");
+  const sealed = dated
+    .filter((memory) => opensOn(memory) > today)
+    .toSorted((a, b) => opensOn(a).localeCompare(opensOn(b)));
+  const opened = dated
+    .filter((memory) => opensOn(memory) <= today)
+    .toSorted((a, b) => opensOn(b).localeCompare(opensOn(a)));
+  const piles = [
+    { value: "sealed", title: "Still sealed", list: sealed },
+    { value: "opened", title: "Already opened", list: opened },
+    { value: "passed", title: "After you’re gone", list: passed },
+  ];
   return (
-    <div className="mt-8 grid gap-8">
-      <ul className="grid gap-4">
-        {shown.map((memory) => (
-          <li key={memory.id}>
-            <WrittenRow memory={memory} today={today} />
-          </li>
-        ))}
-      </ul>
-      <Pager {...pager} bare />
-    </div>
+    <>
+      <StatusMenu
+        value={show}
+        onChange={setShow}
+        statuses={piles.map(({ value, title, list }) => ({ value, label: title, count: list.length }))}
+      />
+      <div className="mt-8 grid gap-10">
+        {piles.map(
+          ({ value, title, list }) =>
+            list.length > 0 &&
+            (show === "all" || show === value) && (
+              <Pile key={title} title={title}>
+                {list.map((memory) => (
+                  <li key={memory.id}>
+                    <WrittenRow memory={memory} today={today} />
+                  </li>
+                ))}
+              </Pile>
+            ),
+        )}
+      </div>
+    </>
   );
 }
 
+/** A letter this member wrote for someone else. */
+const written = (memory: Memory) => memory.privacy === "on-date" || memory.privacy === "after-passing";
+
+/** Whole days from one YYYY-MM-DD to another. */
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
+/** "tomorrow", "in 3 days"; nothing when it is further than two months away, where the date says enough. */
+function soon(today: string, day: string): string {
+  const days = daysBetween(today, day);
+  if (days === 1) return " · tomorrow";
+  return days <= 60 ? ` · in ${days} days` : "";
+}
+
+/** The next day, YYYY-MM-DD: the first a letter can still be moved to. */
+const dayAfter = (day: string) => new Date(Date.parse(day) + 86_400_000).toISOString().slice(0, 10);
+
 function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
   const toast = useToast();
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<"delete" | "move" | null>(null);
   const [busy, setBusy] = useState(false);
+  const [day, setDay] = useState(memory.reveal?.opensOn ?? "");
 
   async function remove() {
     setBusy(true);
     await deleteMemory();
     const undo = removeMemory(memory.id);
     setBusy(false);
-    setAsking(false);
+    setAsking(null);
     toast({ tone: "success", message: "The letter was deleted.", action: { label: "Undo", onClick: undo } });
   }
 
+  function move() {
+    if (!memory.reveal || !day) return;
+    keepMemory({ ...memory, reveal: { ...memory.reveal, opensOn: day } });
+    setAsking(null);
+    toast({ tone: "success", message: `It now opens on ${formatDate(day)}.` });
+  }
+
+  const reveal = memory.reveal;
   const names = namesOf(memory);
   const to = names.length ? names.join(names.length > 2 ? ", " : " and ") : "the family";
-  const opensOn = memory.reveal?.opensOn;
+  const opensOn = reveal?.opensOn;
   const passed = memory.privacy === "after-passing";
   const open = !passed && !!opensOn && opensOn <= today;
-  const when = passed
-    ? "Given after you are gone"
-    : opensOn
-      ? `${open ? "Opened" : "Opens"} on ${formatDate(opensOn)}`
-      : "No day chosen yet";
+  const status = passed
+    ? { Icon: Hourglass, words: "Given after you are gone" }
+    : !opensOn
+      ? { Icon: CalendarClock, words: "No day chosen yet" }
+      : open
+        ? { Icon: MailOpen, words: `Opened on ${formatDate(opensOn)}` }
+        : {
+            Icon: Lock,
+            words: `Sealed, opens on ${formatDate(opensOn)}${soon(today, opensOn)}${reveal?.tell ? "" : " · a surprise"}`,
+          };
+  // Once it has opened, who has read it, one by one. A letter for the whole family says nothing.
+  const readers =
+    open && reveal && reveal.to !== "family"
+      ? reveal.to.flatMap((id) => {
+          const person = getPerson(id);
+          if (!person) return [];
+          const read = reveal.readBy?.find((each) => each.id === id);
+          return [{ id, name: person.firstName, on: read?.on }];
+        })
+      : [];
   return (
     <div
       className={cn(
@@ -382,7 +484,7 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
       )}
     >
       <Envelope kind={passed ? "passed" : open ? "coming" : "waiting"} to={names[0] ?? "Family"} />
-      <span className="grid min-w-0 gap-0.5">
+      <span className="grid min-w-0 gap-1">
         <Link
           href={`/memories/${memory.id}`}
           className="font-display text-xl leading-tight text-ink underline-offset-4 hover:text-forest hover:underline sm:text-2xl"
@@ -390,12 +492,29 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
           {memory.title}
         </Link>
         <span className="text-ink-soft">To {to}</span>
-        <span className="text-walnut lining-nums">{when}</span>
+        <span className="flex items-start gap-2 text-walnut lining-nums">
+          <status.Icon aria-hidden="true" className="mt-0.5 size-4.5 shrink-0" />
+          {status.words}
+        </span>
+        {readers.map(({ id, name, on }) => (
+          <span key={id} className={cn("flex items-start gap-2 lining-nums", on ? "text-forest" : "text-ink-soft")}>
+            {on ? (
+              <CheckCheck aria-hidden="true" className="mt-0.5 size-4.5 shrink-0" />
+            ) : (
+              <Clock aria-hidden="true" className="mt-0.5 size-4.5 shrink-0" />
+            )}
+            {on ? `${name} read it on ${formatDate(on)}` : `${name} hasn’t read it yet`}
+          </span>
+        ))}
       </span>
-      <LetterMenu memory={memory} onDelete={() => setAsking(true)} />
+      <LetterMenu
+        memory={memory}
+        onMove={!passed && !open ? () => setAsking("move") : undefined}
+        onDelete={() => setAsking("delete")}
+      />
       <Modal
-        open={asking}
-        onClose={() => setAsking(false)}
+        open={asking === "delete"}
+        onClose={() => setAsking(null)}
         title={`Delete “${memory.title}”?`}
         description={
           open
@@ -404,7 +523,7 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
         }
         actions={
           <>
-            <Button variant="outline" onClick={() => setAsking(false)}>
+            <Button variant="outline" onClick={() => setAsking(null)}>
               Keep it
             </Button>
             <Button variant="danger" loading={busy} onClick={remove}>
@@ -413,12 +532,30 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
           </>
         }
       />
+      <Modal
+        open={asking === "move"}
+        onClose={() => setAsking(null)}
+        title="Change the day it opens"
+        description={`“${memory.title}”, for ${to}. It stays sealed until then.`}
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setAsking(null)}>
+              Cancel
+            </Button>
+            <Button onClick={move} disabled={!day || day === opensOn}>
+              Save the new day
+            </Button>
+          </>
+        }
+      >
+        <DateInput label="The day it opens" min={dayAfter(today)} className="w-full" value={day} onChange={setDay} />
+      </Modal>
     </div>
   );
 }
 
-/** The three dots on a letter written here: change it, or delete it. */
-function LetterMenu({ memory, onDelete }: { memory: Memory; onDelete: () => void }) {
+/** The three dots on a letter written here: change it, move the day it opens while still sealed, or delete it. */
+function LetterMenu({ memory, onMove, onDelete }: { memory: Memory; onMove?: () => void; onDelete: () => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -462,6 +599,21 @@ function LetterMenu({ memory, onDelete }: { memory: Memory; onDelete: () => void
               Edit
             </Link>
           </li>
+          {onMove && (
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onMove();
+                }}
+                className={item}
+              >
+                <CalendarClock aria-hidden="true" />
+                Change the day it opens
+              </button>
+            </li>
+          )}
           <li>
             <button
               type="button"
