@@ -8,7 +8,7 @@ import type { Invitation } from "@/data/mock-members";
 import { cn } from "@/lib/cn";
 import { useShowEmpty } from "@/features/app-shell/show-empty";
 import { formatShortDate } from "@/lib/dates";
-import { AddProfileDialog, type ProfileStart } from "./add-profile-dialog";
+import { AddRelativeDialog, type ProfileStart } from "./add-relative-dialog";
 import { InviteDialog } from "./invite-dialog";
 import { MemberCard } from "./member-card";
 import { canInvite, isFounder, relationshipLabel, relativesOf, todayHere } from "./members-data";
@@ -29,7 +29,7 @@ export function MembersPage() {
   const { name: familyName } = useFamilyLook();
   const [open, setOpen] = useState<Open>(null);
   const [profileStart, setProfileStart] = useState<ProfileStart>();
-  // A fresh Add profile form each time it opens, started from the Invite form when it comes from there.
+  // A fresh Add a relative form each time it opens, started from the Invite form when it comes from there.
   const [round, setRound] = useState(0);
   // A dialog that closes as another opens in its place leaves the new one open.
   const shut = (which: Open) => setOpen((now) => (now === which ? null : now));
@@ -55,7 +55,7 @@ export function MembersPage() {
             }}
             className={cn("max-sm:px-4", !canInvite(currentPersonId) && "col-span-2")}
           >
-            Add profile
+            Add a relative
           </Button>
           {canInvite(currentPersonId) && (
             <Button icon={<Mail aria-hidden="true" />} onClick={() => setOpen("invite")} className="max-sm:px-4">
@@ -122,7 +122,17 @@ export function MembersPage() {
           setOpen("profile");
         }}
       />
-      <AddProfileDialog key={round} open={open === "profile"} start={profileStart} onClose={() => shut("profile")} />
+      <AddRelativeDialog
+        key={round}
+        open={open === "profile"}
+        start={profileStart}
+        people={everyone.map(({ id, firstName, lastName, generation }) => ({
+          id,
+          name: `${firstName} ${lastName}`,
+          generation,
+        }))}
+        onClose={() => shut("profile")}
+      />
     </div>
   );
 }

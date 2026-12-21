@@ -380,6 +380,12 @@ $('ft-dim').addEventListener('click', () => shutBox(true));
 /* ---------- add a relative ---------- */
 const back = $('addrel'), form = $('add-form'), msg = form.querySelector('.inv-msg'); let lastFocus = null;
 function openAdd(to, rel) {
+  /* inside the app, the app's own Add a relative form opens, the same as on Family members */
+  if (parent !== window) {
+    const people = Object.keys(fam.people).map(id => ({id, name: fam.people[id].n}));
+    parent.postMessage({type: 'tree-add', of: to, rel: rel || 'child', people}, location.origin);
+    return;
+  }
   $('add-rel').value = rel || 'child';
   $('add-to').innerHTML = Object.keys(fam.people).sort((a, b) => fam.people[a].n.localeCompare(fam.people[b].n)).map(id => `<option value="${esc(id)}"${id === to ? ' selected' : ''}>${esc(fam.people[id].n)}</option>`).join('');
   form.querySelectorAll('input,textarea').forEach(i => i.value = ''); msg.textContent = ''; msg.className = 'inv-msg';
@@ -398,6 +404,13 @@ $('ft-add').addEventListener('click', () => openAdd(sel));
 /* inside the app, the page around the tree is covered and blurred too; a click there closes the window */
 function covered(on) { if (parent !== window) parent.postMessage({type: 'tree-modal', open: on}, location.origin); }
 addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'tree-modal-close' && !back.hidden) closeAdd(); });
+/* the app added someone: read the relatives again and show the new one */
+addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data || e.data.type !== 'tree-refresh') return;
+  added = read(); build();
+  if (fam.people[e.data.id]) { sel = e.data.id; reveal(sel); opened = false; }
+  draw();
+});
 back.querySelector('.inv-x').addEventListener('click', closeAdd);
 back.querySelector('.inv-cancel').addEventListener('click', () => step ? showStep(step - 1) : closeAdd());
 /* the window asks in steps (where the page has them): the name first, then the dates, then their story */

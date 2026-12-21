@@ -28,7 +28,7 @@ export interface Relative {
   added: boolean;
 }
 
-/** The choices of the Invite and Add profile forms, in the order the family grows. */
+/** The choices of the Invite form, in the order the family grows. */
 export const relationshipChoices: Choice[] = [
   { value: "parent", label: "Parent" },
   { value: "partner", label: "Partner" },
@@ -105,9 +105,9 @@ export function relativesOf(
     lastName: edits[person.id]?.lastName ?? person.lastName,
     photo: edits[person.id]?.photo ?? person.photo,
     birthDate: edits[person.id]?.birthDate ?? person.birthDate,
-    relationship: relationshipWords(person.relationship),
+    relationship: person.relationship ? relationshipWords(person.relationship) : (person.ties ?? "Family"),
     status: person.deathDate !== undefined ? "remembered" : "profile",
-    generation: me.generation + generationStep[person.relationship],
+    generation: person.generation ?? me.generation + (person.relationship ? generationStep[person.relationship] : 0),
     founder: false,
     you: false,
     added: true,

@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { invitations, type Invitation } from "@/data/mock-members";
 import type { Relationship } from "@/data/types";
 import { session } from "@/features/app-shell/places";
+import { forgetOnTree } from "./tree-store";
 
 /*
  * While there is no back end, what is changed on the Family members page is kept in this browser tab:
@@ -22,7 +23,12 @@ export interface AddedProfile {
   birthDate?: string;
   /** Only for someone who has passed away. "" when the date is not known. */
   deathDate?: string;
-  relationship: Relationship;
+  /** Who they are to you, when they are your own parent, partner, child, brother or sister */
+  relationship?: Relationship;
+  /** Otherwise who they are to someone else: "Samuel’s child" */
+  ties?: string;
+  /** Their row on the tree, counted like everyone's */
+  generation?: number;
 }
 
 /** What the family changed on someone's profile. */
@@ -89,8 +95,10 @@ export function editProfile(id: string, edit: ProfileEdit) {
 
 export function removePerson(id: string) {
   const { added, removed } = read();
-  if (added.some((person) => person.id === id)) write({ added: added.filter((person) => person.id !== id) });
-  else if (!removed.includes(id)) write({ removed: [...removed, id] });
+  if (added.some((person) => person.id === id)) {
+    write({ added: added.filter((person) => person.id !== id) });
+    forgetOnTree(id);
+  } else if (!removed.includes(id)) write({ removed: [...removed, id] });
 }
 
 export function sendInvite(invite: Invitation) {

@@ -5,22 +5,25 @@ function parse(iso: string): Date {
   return new Date(`${iso}T00:00:00Z`);
 }
 
+/** A relative added with only the year they were born or died keeps just "YYYY". */
+const yearOnly = (iso: string) => /^\d{4}$/.test(iso);
+
 const long = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 /** "1974-09-21" → "21 September 1974" */
 export function formatDate(iso: string): string {
-  return long.format(parse(iso));
+  return yearOnly(iso) ? iso : long.format(parse(iso));
 }
 
 const shortDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /** "1974-09-21" → "21 Sept 1974", where a whole date would take too much room */
 export function formatShortDate(iso: string): string {
-  return shortDay.format(parse(iso));
+  return yearOnly(iso) ? iso : shortDay.format(parse(iso));
 }
 
 export function yearOf(iso: string): number {
-  return parse(iso).getUTCFullYear();
+  return yearOnly(iso) ? Number(iso) : parse(iso).getUTCFullYear();
 }
 
 const monthYear = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });

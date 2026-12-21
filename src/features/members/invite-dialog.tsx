@@ -6,7 +6,7 @@ import { currentPersonId } from "@/data/mock-family";
 import type { Relationship } from "@/data/types";
 import { notYetSixteen, relationshipChoices, todayHere } from "./members-data";
 import { sendInvite, useFamilyLook, useInvitations } from "./members-store";
-import type { ProfileStart } from "./add-profile-dialog";
+import type { ProfileStart } from "./add-relative-dialog";
 import { aMoment } from "@/lib/a-moment";
 
 interface Form {
@@ -141,7 +141,7 @@ export function InviteDialog({
               }}
               className="cursor-pointer font-medium text-forest underline decoration-gold underline-offset-4 hover:decoration-forest"
             >
-              Add them as a profile
+              Add them as a relative instead
             </button>
           </p>
         )}

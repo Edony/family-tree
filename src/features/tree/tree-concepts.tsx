@@ -8,6 +8,11 @@ import { cn } from "@/lib/cn";
 import { currentPersonId, fullName, getPerson } from "@/data/mock-family";
 import { AppPage } from "@/features/app-shell/app-page";
 import { useShowEmpty } from "@/features/app-shell/show-empty";
+import { AddRelativeDialog, type Joinable } from "@/features/members/add-relative-dialog";
+import { relativesOf } from "@/features/members/members-data";
+import { useMembersStore } from "@/features/members/members-store";
+
+type Kind = "child" | "partner" | "parent" | "sibling";
 
 /**
  * The family tree as the client chose it: the concept's Generations view, the oldest at the top and each generation a
@@ -22,11 +27,18 @@ function Concepts() {
   const frame = useRef<HTMLIFrameElement>(null);
   // A window open inside the tree: the rest of the app is covered, blurred and can't be clicked.
   const [covered, setCovered] = useState(false);
+  // "Add a relative" on the tree opens the app's form, joined to the person chosen there.
+  const [adding, setAdding] = useState<{ of: string; kind: Kind; people: Joinable[]; round: number } | null>(null);
+  const { added, removed, edits } = useMembersStore();
 
   useEffect(() => {
     function go(event: MessageEvent) {
       if (event.origin !== location.origin) return;
       if (event.data?.type === "tree-modal") setCovered(event.data.open === true);
+      if (event.data?.type === "tree-add") {
+        const { of, rel, people } = event.data as { of: string; rel: Kind; people: { id: string; name: string }[] };
+        setAdding((now) => ({ of, kind: rel, people, round: (now?.round ?? 0) + 1 }));
+      }
       if (event.data?.type !== "tree-go") return;
       if (typeof event.data.href === "string" && event.data.href.startsWith("/")) router.push(event.data.href);
     }
@@ -45,6 +57,21 @@ function Concepts() {
           covered && "relative z-[45]",
         )}
       />
+      {adding && (
+        <AddRelativeDialog
+          key={adding.round}
+          open
+          of={adding.of}
+          kind={adding.kind}
+          // The tree knows more of the family than the list; each keeps the row the app gives them.
+          people={adding.people.map((person) => ({
+            ...person,
+            generation: relativesOf(added, removed, edits).find((each) => each.id === person.id)?.generation,
+          }))}
+          onClose={() => setAdding(null)}
+          onAdded={(id) => frame.current?.contentWindow?.postMessage({ type: "tree-refresh", id }, location.origin)}
+        />
+      )}
       {covered && (
         <div
           aria-hidden="true"

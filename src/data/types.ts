@@ -20,7 +20,7 @@ export interface Person {
   gender?: "female" | "male";
 }
 
-/** What someone is to the member who brings them into the family, as the Invite and Add profile forms ask it. */
+/** What someone is to the member who brings them into the family, as the Invite form asks it. */
 export type Relationship =
   "parent" | "child" | "partner" | "sibling" | "grandparent" | "grandchild" | "aunt-uncle" | "niece-nephew" | "cousin";
 
