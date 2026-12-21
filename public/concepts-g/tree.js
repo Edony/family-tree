@@ -296,7 +296,7 @@ function story(id, kinToo) {
   let h = kinToo ? '' : heading(id);
   if (p.bio) h += `<p class="bio">${esc(p.bio)}</p>`;
   h += '<dl>' + (p.born ? `<dt>Born</dt><dd>${esc(p.born)}</dd>` : '') + (p.died ? `<dt>Died</dt><dd>${esc(p.died)}</dd>` : '') + (p.job ? `<dt>Work</dt><dd>${esc(p.job)}</dd>` : '') + (kinToo && r.partners.length ? `<dt>Partner</dt><dd>${r.partners.map(b).join('')}${r.m ? `<span>${esc(r.m)}</span>` : ''}</dd>` : r.m ? `<dt>Married</dt><dd>${esc(r.m)}</dd>` : '') + row('Parents', r.parents) + row('Children', r.children) + row('Siblings', r.siblings) + '</dl>';
-  if (mem.length) h += '<div class="mems">' + mem.map(m => `<a href="timeline.html"><img src="${PHOTOS + m[0]}.jpg" alt=""><span>${esc(m[1])}, ${esc(m[2])}</span></a>`).join('') + '</div>';
+  if (mem.length) h += '<div class="mems">' + mem.map(m => `<a href="/timeline"><img src="${PHOTOS + m[0]}.jpg" alt=""><span>${esc(m[1])}, ${esc(m[2])}</span></a>`).join('') + '</div>';
   if (lt) h += `<div class="letter"><b>${esc(lt[0])}</b><span>${esc(lt[1])}</span></div>`;
   h += `<div class="acts"><button type="button" data-do="add">+ Add a relative</button>${added.some(o => o.id === id) ? '<button type="button" data-do="remove">Remove from the tree</button>' : ''}</div>`;
   return h;

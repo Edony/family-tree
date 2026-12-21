@@ -4,9 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family tree</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap">
+<script>
+/* The fonts: inside the app, the app's own (already on this device, and no trip to Google);
+   opened on its own, from Google. */
+(function () {
+  var faces = [];
+  var sheets = parent === window ? [] : parent.document.styleSheets;
+  for (var sheet of sheets) {
+    try {
+      for (var rule of sheet.cssRules) {
+        if (rule.type !== 5) continue; /* @font-face */
+        var base = sheet.href || parent.location.href;
+        faces.push(rule.cssText.replace(/url\((["']?)([^"')]+)\1\)/g, function (_, q, u) {
+          return 'url("' + new URL(u, base) + '")';
+        }));
+      }
+    } catch (e) { /* a sheet from another site can't be read */ }
+  }
+  if (faces.length) {
+    var style = document.createElement('style');
+    style.textContent = faces.join('\n');
+    document.head.appendChild(style);
+  } else {
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Instrument+Sans:wght@400;500;600&display=swap';
+    document.head.appendChild(link);
+  }
+})();
+</script>
 <style>
 /* Layout: a pannable canvas of generation bands (rings, read top to bottom), with the selected person's page open on the right. */
 :root{
@@ -254,11 +280,11 @@ body{background:var(--ivory)}
 
 
 <script src="tree-data.js"></script>
-<script src="tree.js?v=2"></script>
+<script src="tree.js?v=3"></script>
 <script>
 /* A memory in a person's card opens the app's timeline, not the concept's. */
 document.addEventListener('click', function (e) {
-  var a = e.target.closest && e.target.closest('a[href="timeline.html"]');
+  var a = e.target.closest && e.target.closest('a[href="/timeline"]');
   if (!a) return;
   e.preventDefault();
   window.parent.postMessage({ type: 'tree-go', href: '/timeline' }, location.origin);
