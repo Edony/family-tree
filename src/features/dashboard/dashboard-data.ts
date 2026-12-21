@@ -71,27 +71,33 @@ export interface Upcoming {
   title: string;
   /** Something kept for this member: shown a little stronger */
   kept?: boolean;
+  /** The birthday of someone who has passed away, with a way to add a memory of them */
+  remembered?: boolean;
 }
 
 const DAY = 86_400_000;
 const time = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
 
-/** What is coming in the next weeks: something kept for this member, and the family's birthdays. */
+/**
+ * What is coming in the next weeks: something kept for this member, and the family's birthdays, those of the people
+ * who have passed away too, to remember them.
+ */
 export function comingUp(today: string, count = 3): (Upcoming & { inDays: number })[] {
   const year = Number(today.slice(0, 4));
-  const birthdays = family.people
-    .filter((person) => !person.deathDate)
-    .map((person) => {
-      const thisYear = `${year}${person.birthDate.slice(4)}`;
-      const on = thisYear >= today ? thisYear : `${year + 1}${person.birthDate.slice(4)}`;
-      const age = Number(on.slice(0, 4)) - Number(person.birthDate.slice(0, 4));
-      return {
-        key: person.id,
-        on,
-        person,
-        title: person.id === currentPersonId ? "Your birthday" : `${person.firstName} turns ${age}`,
-      };
-    });
+  const birthdays = family.people.map((person) => {
+    const thisYear = `${year}${person.birthDate.slice(4)}`;
+    const on = thisYear >= today ? thisYear : `${year + 1}${person.birthDate.slice(4)}`;
+    const age = Number(on.slice(0, 4)) - Number(person.birthDate.slice(0, 4));
+    if (person.deathDate) {
+      return { key: person.id, on, person, title: `${person.firstName} would have been ${age}`, remembered: true };
+    }
+    return {
+      key: person.id,
+      on,
+      person,
+      title: person.id === currentPersonId ? "Your birthday" : `${person.firstName} turns ${age}`,
+    };
+  });
   const kept: Upcoming[] = coming
     ? [
         {

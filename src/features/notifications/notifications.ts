@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { family, getPerson } from "@/data/mock-family";
 import { notices, type Notice } from "@/data/mock-notifications";
 import type { Person } from "@/data/types";
+import { ADD_MEMORY } from "@/features/app-shell/places";
 import { yearOf } from "@/lib/dates";
 
 /*
@@ -126,6 +127,13 @@ function tell(notice: Notice, kept: Kept): Told {
         text: `${who} left a memory for you.`,
         more: "It is yours to open when you are ready.",
         href: `/reveal/${notice.memory}`,
+      };
+    case "asked":
+      return {
+        ...base,
+        text: `${who} asks you: “${notice.quote}”`,
+        more: "Answer in your own voice, or in a few words.",
+        href: `${ADD_MEMORY}?title=${encodeURIComponent(notice.quote ?? "")}&voice=1`,
       };
     case "trusted":
       return {

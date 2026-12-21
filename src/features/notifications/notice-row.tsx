@@ -5,6 +5,7 @@ import {
   Heart,
   MailOpen,
   MessageCircle,
+  MessageCircleQuestion,
   ShieldAlert,
   ShieldCheck,
   UserPlus,
@@ -26,6 +27,7 @@ const signs: Record<NoticeKind, LucideIcon> = {
   left: MailOpen,
   trusted: ShieldCheck,
   report: ShieldAlert,
+  asked: MessageCircleQuestion,
 };
 
 /** The face of who it is about, with a small sign of what happened. */

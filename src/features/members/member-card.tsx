@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis, Flower2, UserRound, UserRoundCheck, UserRoundMinus } from "lucide-react";
+import { Ellipsis, Flower2, MessageCircleQuestion, UserRound, UserRoundCheck, UserRoundMinus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +10,8 @@ import { yearOf } from "@/lib/dates";
 import { type Relative } from "./members-data";
 import { removePerson } from "./members-store";
 import { aMoment } from "@/lib/a-moment";
+import type { Person } from "@/data/types";
+import { AskDialog, useAskable } from "@/features/dashboard/ask-someone";
 
 const statusLook = {
   member: { Icon: UserRoundCheck, words: "Member", tone: "sage" },
@@ -71,6 +73,8 @@ function Portrait({ person }: { person: Relative }) {
 export function MemberCard({ person, founderView }: { person: Relative; founderView: boolean }) {
   const name = `${person.firstName} ${person.lastName}`;
   const years = person.status === "remembered" ? lifeYears(person) : "";
+  const askable = useAskable().find((one) => one.id === person.id);
+  const removable = founderView && !person.you;
   const inside = (
     <>
       <Portrait person={person} />
@@ -100,15 +104,27 @@ export function MemberCard({ person, founderView }: { person: Relative; founderV
       <Link href={`/members/${person.id}?from=members`} className={cn(card, "rounded-xl")}>
         {inside}
       </Link>
-      {founderView && !person.you && <Remove person={person} name={name} />}
+      {(removable || askable) && <CardMenu person={person} name={name} removable={removable} askable={askable} />}
     </li>
   );
 }
 
-/** The Founder's way to take someone off the family, behind "…" on their card. */
-function Remove({ person, name }: { person: Relative; name: string }) {
+/** Behind "…" on a card: asking them a question, and for the Founder, taking them off the family. */
+function CardMenu({
+  person,
+  name,
+  removable,
+  askable,
+}: {
+  person: Relative;
+  name: string;
+  removable: boolean;
+  /** Set when they can be asked a question */
+  askable?: Person;
+}) {
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [question, setQuestion] = useState(0);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   const root = useRef<HTMLDivElement>(null);
@@ -161,20 +177,36 @@ function Remove({ person, name }: { person: Relative; name: string }) {
         <span className="sr-only">Options for {name}</span>
       </button>
       {open && (
-        <div className={cn(menuPanel, "top-full right-0 w-64")}>
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              setAsking(true);
-            }}
-            className={cn(menuRow, "text-danger [&_svg]:size-5")}
-          >
-            <UserRoundMinus aria-hidden="true" />
-            Remove from the family
-          </button>
+        <div className={cn(menuPanel, "top-full right-0 w-72")}>
+          {askable && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setQuestion((round) => round + 1);
+              }}
+              className={cn(menuRow, "[&_svg]:size-5")}
+            >
+              <MessageCircleQuestion aria-hidden="true" />
+              Ask {person.firstName} a question
+            </button>
+          )}
+          {removable && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setAsking(true);
+              }}
+              className={cn(menuRow, "text-danger [&_svg]:size-5")}
+            >
+              <UserRoundMinus aria-hidden="true" />
+              Remove from the family
+            </button>
+          )}
         </div>
       )}
+      {askable && question > 0 && <AskDialog key={question} open onClose={() => setQuestion(0)} to={askable} />}
       <Modal
         open={asking}
         onClose={() => !busy && setAsking(false)}

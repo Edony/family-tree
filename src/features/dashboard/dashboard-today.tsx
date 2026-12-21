@@ -9,6 +9,7 @@ import { ADD_MEMORY } from "@/features/app-shell/places";
 import { cn } from "@/lib/cn";
 import { dayAndMonth } from "@/lib/dates";
 import { useNow, useToday } from "@/lib/use-today";
+import { AskSomeone } from "./ask-someone";
 import { comingUp, onThisDay } from "./dashboard-data";
 import { SectionHead } from "./section-head";
 
@@ -69,7 +70,10 @@ export function OnThisDay() {
 
 const inDays = (days: number) => (days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`);
 
-/** The concept's "Coming up": what is kept for this member and when it opens, and the family's next birthdays. */
+/**
+ * The concept's "Coming up": what is kept for this member and when it opens, and the family's next birthdays. On the
+ * birthday of someone who has passed away, a way to add a memory of them.
+ */
 export function ComingUp() {
   const today = useToday();
   const items = comingUp(today);
@@ -106,6 +110,14 @@ export function ComingUp() {
                   {item.title}
                 </strong>
                 <span className="mt-0.5 block text-ink-soft">{inDays(item.inDays)}</span>
+                {item.remembered && (
+                  <Link
+                    href={`${ADD_MEMORY}?with=${item.person.id}`}
+                    className="mt-1 inline-flex min-h-tap items-center font-medium text-forest underline decoration-gold underline-offset-6 hover:decoration-forest"
+                  >
+                    Add a memory of {item.person.firstName}
+                  </Link>
+                )}
               </span>
             </li>
           );
@@ -115,7 +127,10 @@ export function ComingUp() {
   );
 }
 
-/** One question a day, to help someone start writing. It opens Add memory with the question as the title. */
+/**
+ * One question a day, to help someone start writing. It opens Add memory with the question as the title, or goes to
+ * someone else in the family to answer.
+ */
 export function StoryPrompt() {
   const today = useToday();
   const day = Math.floor(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10)) / 86_400_000);
@@ -131,9 +146,13 @@ export function StoryPrompt() {
           {question}
         </h2>
       </div>
-      <ButtonLink href={`${ADD_MEMORY}?title=${encodeURIComponent(question)}`} variant="outline">
-        Write this memory
-      </ButtonLink>
+      {/* Side by side, short enough to fit beside each other in the narrow column too; on a phone they share the width. */}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <ButtonLink href={`${ADD_MEMORY}?title=${encodeURIComponent(question)}`} variant="outline" className="px-4!">
+          Write it
+        </ButtonLink>
+        <AskSomeone question={question} className="px-4!" />
+      </div>
     </section>
   );
 }

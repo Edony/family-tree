@@ -54,9 +54,13 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   const about = getPerson(params.get("with") ?? "")?.id;
   // "Write a letter" on Letters for you: sealed for the people chosen, from the start.
   const letter = params.get("letter") === "1";
+  // A question someone asked: answered by talking, so the recording is ready.
+  const voice = params.get("voice") === "1";
   const router = useRouter();
   const toast = useToast();
-  const [draft, setDraftState] = useState<Draft>(() => (memory ? draftOf(memory) : emptyDraft(asked, about, letter)));
+  const [draft, setDraftState] = useState<Draft>(() =>
+    memory ? draftOf(memory) : emptyDraft(asked, about, letter, voice),
+  );
   // This page stays as it was left when the member goes elsewhere; coming back for someone else adds them to it.
   const [aboutBefore, setAboutBefore] = useState(about);
   if (about !== aboutBefore) {
@@ -70,6 +74,14 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     setLetterBefore(letter);
     if (!memory && letter)
       setDraftState((now) => (now.privacy === "family" ? { ...now, privacy: "on-date", to: "chosen" } : now));
+  }
+  // Coming back with a question (the one of the day, or one someone asked): it becomes the title.
+  const question = `${asked}|${voice}`;
+  const [questionBefore, setQuestionBefore] = useState(question);
+  if (question !== questionBefore) {
+    setQuestionBefore(question);
+    if (!memory && asked)
+      setDraftState((now) => ({ ...now, title: asked, ...(voice && { keeping: "voice" as const }) }));
   }
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState<"save" | "draft" | "delete" | null>(null);
@@ -281,8 +293,8 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   return (
     <>
       <div className="mx-auto w-full max-w-7xl px-5 pt-8 pb-16 sm:px-8 lg:pt-14">
-        {/* Editing: a way back without changing anything; from the vault, back to the vault. */}
-        <BackToVault orBack={!!memory} />
+        {/* A way back to where they came from (from the vault, the vault). With changes not saved, it asks first. */}
+        <BackToVault orBack />
         <h1 className="text-[clamp(2.5rem,5vw,3.75rem)] leading-tight font-light text-forest">
           {memory ? "Edit memory" : letter ? "A new letter" : "A new memory"}
         </h1>

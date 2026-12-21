@@ -21,7 +21,9 @@ export type NoticeKind =
   /** Someone chose Clara as one of their trusted contacts */
   | "trusted"
   /** A trusted contact, named, reported that Clara has passed away, in Reveal After Passing */
-  | "report";
+  | "report"
+  /** Someone asked Clara a question, to answer with a memory */
+  | "asked";
 
 export interface Notice {
   id: string;
@@ -32,7 +34,7 @@ export interface Notice {
   from: string[];
   /** Id of the memory it is about */
   memory?: string;
-  /** For a comment: what they wrote */
+  /** For a comment: what they wrote. For a question: the question. */
   quote?: string;
   /** Already read in the sample */
   read?: boolean;
@@ -44,6 +46,7 @@ const DAY = 24 * HOUR;
 const forClara: Notice[] = [
   { id: "n-report", kind: "report", ago: 40, from: ["hannah"] },
   { id: "n-moon", kind: "memory", ago: 2 * HOUR, from: ["thomas"], memory: "moon-landing" },
+  { id: "n-asked", kind: "asked", ago: 4 * HOUR, from: ["thomas"], quote: "What was Lucy like as a baby?" },
   { id: "n-hearts-lucy", kind: "hearts", ago: 5 * HOUR, from: ["daniel", "hannah"], memory: "lucy-born" },
   {
     id: "n-star",

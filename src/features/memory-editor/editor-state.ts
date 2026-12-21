@@ -73,9 +73,9 @@ export type Problems = Partial<
  * A new memory, with the title and the person it was asked for, if any, already in it.
  * A letter is sealed from the start, for the people the writer chooses, opened on a day they pick.
  */
-export function emptyDraft(title = "", about?: string, letter = false): Draft {
+export function emptyDraft(title = "", about?: string, letter = false, voice = false): Draft {
   return {
-    keeping: "memory",
+    keeping: voice ? "voice" : "memory",
     title,
     text: "",
     serves: "",
