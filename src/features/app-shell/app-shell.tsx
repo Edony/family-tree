@@ -117,14 +117,24 @@ function SideBar({ pathname }: { pathname: string }) {
           <ul className="grid gap-1">
             {places.map(({ href, label, Icon }) => (
               <li key={href}>
-                <Link href={href} aria-current={isHere(pathname, href) ? "page" : undefined} className={link}>
+                <Link
+                  href={href}
+                  aria-current={isHere(pathname, href) ? "page" : undefined}
+                  data-tour={href.slice(1)}
+                  className={link}
+                >
                   <Icon aria-hidden="true" strokeWidth={1.75} />
                   <span className={sideTip}>{label}</span>
                 </Link>
               </li>
             ))}
             <li>
-              <Link href={LETTERS} aria-current={isHere(pathname, LETTERS) ? "page" : undefined} className={link}>
+              <Link
+                href={LETTERS}
+                aria-current={isHere(pathname, LETTERS) ? "page" : undefined}
+                data-tour="letters"
+                className={link}
+              >
                 <Mail aria-hidden="true" strokeWidth={1.75} />
                 <span className={sideTip}>Letters for you</span>
                 <WaitingCount className="ml-auto folded:absolute folded:top-0.5 folded:right-0.5 folded:ml-0" />
@@ -134,6 +144,7 @@ function SideBar({ pathname }: { pathname: string }) {
               <Link
                 href={NOTIFICATIONS}
                 aria-current={isHere(pathname, NOTIFICATIONS) ? "page" : undefined}
+                data-tour="notifications"
                 className={link}
               >
                 <Bell aria-hidden="true" strokeWidth={1.75} />
@@ -180,6 +191,7 @@ function BottomBar({ pathname }: { pathname: string }) {
       {home && (
         <Link
           href={ADD_MEMORY}
+          data-tour="add"
           className="fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 flex min-h-14 items-center gap-2.5 rounded-full bg-gold pr-6 pl-5 text-lg font-medium text-forest-deep shadow-over transition-colors hover:bg-gold-bright sm:right-6 lg:hidden [&_svg]:size-6"
         >
           <Plus aria-hidden="true" strokeWidth={2.25} />
@@ -198,12 +210,15 @@ function BottomBar({ pathname }: { pathname: string }) {
                 <Link
                   href={href}
                   aria-current={here ? "page" : undefined}
+                  data-tour={href.slice(1)}
                   className={cn(
                     "flex min-h-[4.75rem] flex-col items-center justify-center gap-1 px-1 text-center text-sm leading-tight",
                     here ? "font-semibold text-forest" : "text-ink-soft hover:text-forest",
                   )}
                 >
+                  {/* The welcome tour rings this, not the whole tab. */}
                   <span
+                    data-tour-shape
                     className={cn(
                       "grid h-8 w-14 place-items-center rounded-full transition-colors",
                       here && "bg-sage-light",
@@ -217,7 +232,8 @@ function BottomBar({ pathname }: { pathname: string }) {
               </li>
             );
           })}
-          <li>
+          {/* On a phone, Letters for you is under More: the welcome tour points here. */}
+          <li data-tour="letters">
             <MoreMenu
               here={(href) => isHere(pathname, href)}
               items={[

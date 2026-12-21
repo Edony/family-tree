@@ -64,6 +64,7 @@ export function MoreMenu({ items, here: isHere }: { items: MorePlace[]; here: (h
         )}
       >
         <span
+          data-tour-shape
           className={cn("grid h-8 w-14 place-items-center rounded-full transition-colors", here && "bg-sage-light")}
         >
           <Ellipsis aria-hidden="true" className="size-6" strokeWidth={here ? 2 : 1.75} />

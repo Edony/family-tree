@@ -77,6 +77,7 @@ export function NotificationBell({ className, here }: { className: string; here:
       <button
         ref={opener}
         type="button"
+        data-tour="notifications"
         popoverTarget={`${id}-list`}
         aria-expanded={open}
         aria-current={here ? "page" : undefined}

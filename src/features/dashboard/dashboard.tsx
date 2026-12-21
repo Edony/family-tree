@@ -39,6 +39,7 @@ export function Dashboard() {
             variant="gold"
             size="lg"
             href={ADD_MEMORY}
+            data-tour="add"
             icon={<Plus aria-hidden="true" strokeWidth={2.25} />}
             className="shrink-0 shadow-soft max-lg:hidden [&_svg]:size-6"
           >

@@ -1,13 +1,14 @@
 "use client";
 
-import { ChevronDown, LogOut, Settings, UserRound } from "lucide-react";
+import { ChevronDown, Compass, LogOut, Settings, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Avatar, menuPanel, menuRow } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { signOut } from "@/data/signed-in";
-import { LOG_OUT, isHere, session, yours } from "./places";
+import { showTourAgain } from "@/features/dashboard/welcome-tour";
+import { HOME, LOG_OUT, isHere, session, yours } from "./places";
 import { sideTip } from "./sidebar-fold";
 
 const icons = { "/profile": UserRound, "/settings": Settings } as Record<string, typeof UserRound>;
@@ -108,6 +109,20 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
               </li>
             );
           })}
+          <li>
+            {/* For whoever forgets where things are: the welcome tour on Home, as on the first day. */}
+            <Link
+              href={HOME}
+              onClick={() => {
+                setOpen(false);
+                showTourAgain();
+              }}
+              className={item}
+            >
+              <Compass aria-hidden="true" />
+              Show me around again
+            </Link>
+          </li>
           <li className="mt-1 border-t border-line pt-1">
             <Link
               href={LOG_OUT}
