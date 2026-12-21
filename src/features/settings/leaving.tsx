@@ -1,13 +1,18 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, Checkbox, Modal } from "@/components/ui";
 import { useSave } from "./settings-store";
 
-const link =
-  "inline-flex min-h-tap items-center text-forest underline decoration-gold underline-offset-6 hover:decoration-forest";
+/** On a phone, each choice in Account settings is a button of its own. */
+export const phoneRow =
+  "max-lg:flex max-lg:min-h-15 max-lg:items-center max-lg:justify-between max-lg:rounded-xl max-lg:border max-lg:border-line max-lg:bg-paper max-lg:px-5 max-lg:text-lg max-lg:active:bg-linen";
+
+const link = `${phoneRow} max-lg:text-ink lg:inline-flex lg:min-h-tap lg:items-center lg:text-forest lg:underline lg:decoration-gold lg:underline-offset-6 lg:hover:decoration-forest`;
+const arrow = <ChevronRight aria-hidden="true" className="size-5 text-ink-soft lg:hidden" />;
 
 const whatHappens = [
   "The memories you shared stay with the family, under your name.",
@@ -21,12 +26,14 @@ export function Leaving() {
   const [round, setRound] = useState(0);
 
   return (
-    <footer className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-2 border-t-2 border-line pt-6">
+    <footer className="mt-10 grid gap-2.5 border-t-2 border-line pt-6 lg:flex lg:flex-wrap lg:items-center lg:gap-x-8 lg:gap-y-2">
       <Link href="/privacy?from=settings" className={link}>
         Privacy policy
+        {arrow}
       </Link>
       <Link href="/terms?from=settings" className={link}>
         Terms
+        {arrow}
       </Link>
       <button
         type="button"
@@ -34,7 +41,7 @@ export function Leaving() {
           setRound((now) => now + 1);
           setAsking(true);
         }}
-        className="inline-flex min-h-tap cursor-pointer items-center text-danger sm:ml-auto underline decoration-danger/40 underline-offset-6 hover:decoration-danger"
+        className={`${phoneRow} cursor-pointer text-danger max-lg:mt-4 max-lg:border-danger/30 lg:ml-auto lg:inline-flex lg:min-h-tap lg:items-center lg:underline lg:decoration-danger/40 lg:underline-offset-6 lg:hover:decoration-danger`}
       >
         Delete my account
       </button>

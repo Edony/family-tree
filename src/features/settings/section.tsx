@@ -38,7 +38,7 @@ export function Switch({ label, on, onChange }: { label: string; on: boolean; on
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="flex min-h-tap w-full cursor-pointer items-center justify-between gap-4 py-2 text-left text-lg text-ink"
+      className="flex min-h-15 w-full cursor-pointer items-center justify-between gap-4 py-3 text-left text-lg text-ink"
     >
       {label}
       <span

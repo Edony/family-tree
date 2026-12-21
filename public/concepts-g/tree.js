@@ -269,8 +269,16 @@ function clear(id) {
   const t = el.getBoundingClientRect().top - 90; if (t < 0) scrollBy({top: t, behavior: 'instant'});
 }
 /* where a person opens: a small pop-up in 1, a large portrait in 2, a low strip in 3 */
+/* On a phone the card is a sheet from the bottom: while it is open, nothing behind it scrolls, here or in the app. */
+let held = false;
+function hold(on) {
+  if (on === held) return; held = on;
+  document.documentElement.classList.toggle('held', on);
+  if (parent !== window) parent.postMessage({type: 'tree-sheet', open: on}, location.origin);
+}
+addEventListener('resize', () => hold(opened && innerWidth <= 860));
 function details() {
-  const pop = $('ft-pop'); pop.hidden = !opened; document.querySelector('.ft').classList.toggle('roomy', opened && view === '3'); $('ft-dim').hidden = !(opened && view === '2'); if (pop.hidden) return;
+  const pop = $('ft-pop'); pop.hidden = !opened; hold(opened && innerWidth <= 860); document.querySelector('.ft').classList.toggle('roomy', opened && view === '3'); $('ft-dim').hidden = !(opened && view === '2'); if (pop.hidden) return;
   const p = fam.people[sel], x = '<button type="button" class="ft-x" data-do="shut" aria-label="Close">&times;</button>', pic = `<span class="pic${p.bw ? ' bw' : ''}">${face(p)}</span>`;
   pop.className = 'ft-box ft-pop' + (view === '2' ? ' big' : view === '3' ? ' low' : '');
   pop.setAttribute('aria-label', p.n); pop.setAttribute('aria-modal', view === '2');

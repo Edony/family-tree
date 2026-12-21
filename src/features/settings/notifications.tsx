@@ -25,8 +25,8 @@ export function Notifications() {
 
   return (
     <Section id="notifications" title="Notifications" text="What we email you about.">
-      <form noValidate onSubmit={submit} className="mt-4 grid gap-6">
-        <div className="divide-y divide-line">
+      <form noValidate onSubmit={submit} className="mt-6 grid gap-7">
+        <div className="divide-y divide-line border-y border-line">
           {notices.map(({ id, label }) => (
             <Switch
               key={id}
@@ -36,7 +36,7 @@ export function Notifications() {
             />
           ))}
         </div>
-        <Button type="submit" loading={busy} disabled={!changed} className="justify-self-start">
+        <Button type="submit" loading={busy} disabled={!changed} className="max-sm:w-full sm:justify-self-end">
           Save
         </Button>
       </form>

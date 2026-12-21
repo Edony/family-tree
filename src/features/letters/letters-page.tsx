@@ -72,6 +72,7 @@ function LetterTabs() {
     <Tabs
       label="Letters"
       className="mt-8"
+      even
       tabs={[
         { id: "for-you", label: "For you", content: <Piles /> },
         { id: "written", label: "Written by you", count: memories.filter(written).length, content: <Written /> },

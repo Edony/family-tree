@@ -38,7 +38,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <SideBar pathname={pathname} />
       <TopBar pathname={pathname} />
-      <main id="content" tabIndex={-1} className="outline-none max-lg:pb-44">
+      {/* On a phone, room for the bar at the bottom (4.75rem), less the space each page already leaves under itself (4rem),
+          so the last thing on a page sits a little above the bar. On Home, also room for the Add memory button. */}
+      <main
+        id="content"
+        tabIndex={-1}
+        className={cn(
+          "outline-none",
+          isHere(pathname, HOME)
+            ? "max-lg:pb-[calc(7.75rem+env(safe-area-inset-bottom))]"
+            : "max-lg:pb-[calc(3.25rem+env(safe-area-inset-bottom))]",
+        )}
+      >
         {children}
       </main>
       <BottomBar pathname={pathname} />

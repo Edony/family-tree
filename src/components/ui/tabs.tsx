@@ -17,9 +17,11 @@ interface TabsProps {
   tabs: Tab[];
   initial?: string;
   className?: string;
+  /** On a phone, the tabs share the width equally */
+  even?: boolean;
 }
 
-export function Tabs({ label, tabs, initial, className }: TabsProps) {
+export function Tabs({ label, tabs, initial, className, even }: TabsProps) {
   const base = useId();
   const [active, setActive] = useState(initial ?? tabs[0]?.id);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -68,6 +70,7 @@ export function Tabs({ label, tabs, initial, className }: TabsProps) {
               }}
               className={cn(
                 "min-h-13 shrink-0 rounded-t-md border-b-4 px-5 py-2 whitespace-nowrap transition-colors focus-visible:-outline-offset-3",
+                even && "max-sm:flex-1 max-sm:px-3",
                 selected
                   ? "border-gold font-semibold text-forest"
                   : "border-transparent text-ink-soft hover:border-line hover:text-ink",

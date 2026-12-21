@@ -121,7 +121,7 @@ export function TrustedContacts() {
           )}
           {problem && <p className="text-sm font-medium text-danger">{problem}</p>}
         </fieldset>
-        <Button type="submit" loading={busy} disabled={!changed} className="justify-self-start">
+        <Button type="submit" loading={busy} disabled={!changed} className="max-sm:w-full sm:justify-self-end">
           Save
         </Button>
       </form>

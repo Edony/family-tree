@@ -304,6 +304,7 @@ export function AddRelativeDialog({
             <TextInput
               label="Surname at birth"
               optional
+              placeholder="If it changed with marriage"
               autoComplete="off"
               value={form.birthName}
               onChange={(event) => set("birthName", event.target.value)}

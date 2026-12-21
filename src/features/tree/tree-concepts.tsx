@@ -27,6 +27,15 @@ function Concepts() {
   const frame = useRef<HTMLIFrameElement>(null);
   // A window open inside the tree: the rest of the app is covered, blurred and can't be clicked.
   const [covered, setCovered] = useState(false);
+  // A person's card open as a sheet on a phone: the app's page stays still behind it, until it closes or Tree is left.
+  const [sheet, setSheet] = useState(false);
+  useEffect(() => {
+    if (!sheet) return;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [sheet]);
   // "Add a relative" on the tree opens the app's form, joined to the person chosen there.
   const [adding, setAdding] = useState<{ of: string; kind: Kind; people: Joinable[]; round: number } | null>(null);
   const { added, removed, edits } = useMembersStore();
@@ -35,6 +44,7 @@ function Concepts() {
     function go(event: MessageEvent) {
       if (event.origin !== location.origin) return;
       if (event.data?.type === "tree-modal") setCovered(event.data.open === true);
+      if (event.data?.type === "tree-sheet") setSheet(event.data.open === true);
       if (event.data?.type === "tree-add") {
         const { of, rel, people } = event.data as { of: string; rel: Kind; people: { id: string; name: string }[] };
         setAdding((now) => ({ of, kind: rel, people, round: (now?.round ?? 0) + 1 }));
@@ -53,7 +63,7 @@ function Concepts() {
         src={`/concepts-g/tree-embed.html?me=${currentPersonId}`}
         title="Family tree"
         className={cn(
-          "block h-[calc(100dvh-9rem-1px-env(safe-area-inset-bottom))] w-full border-0 max-lg:-mb-44 lg:h-dvh",
+          "block h-[calc(100dvh-9rem-1px-env(safe-area-inset-bottom))] w-full border-0 max-lg:-mb-[calc(3.25rem+env(safe-area-inset-bottom))] lg:h-dvh",
           covered && "relative z-[45]",
         )}
       />

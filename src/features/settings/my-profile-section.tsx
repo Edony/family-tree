@@ -27,7 +27,7 @@ function MyProfileForm({ profile }: { profile: Profile }) {
     <Section id="my-profile" title="My profile" text="How the family sees you.">
       <form noValidate onSubmit={submit} className="mt-6 grid max-w-2xl gap-5">
         {fields}
-        <Button type="submit" loading={busy} disabled={!changed} className="justify-self-start">
+        <Button type="submit" loading={busy} disabled={!changed} className="max-sm:w-full sm:justify-self-end">
           Save
         </Button>
       </form>

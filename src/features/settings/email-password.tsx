@@ -94,7 +94,7 @@ function EmailForm({ account }: { account: Account }) {
         }}
         error={problems.password}
       />
-      <Button type="submit" loading={busy} disabled={!next && !password} className="justify-self-start">
+      <Button type="submit" loading={busy} disabled={!next && !password} className="max-sm:w-full sm:justify-self-end">
         Change email
       </Button>
     </form>
@@ -167,7 +167,12 @@ function PasswordForm({ account }: { account: Account }) {
         }}
         error={problems.repeat}
       />
-      <Button type="submit" loading={busy} disabled={!current && !next && !repeat} className="justify-self-start">
+      <Button
+        type="submit"
+        loading={busy}
+        disabled={!current && !next && !repeat}
+        className="max-sm:w-full sm:justify-self-end"
+      >
         Change password
       </Button>
     </form>

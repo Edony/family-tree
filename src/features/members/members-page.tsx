@@ -68,6 +68,7 @@ export function MembersPage() {
       <Tabs
         label="Who to show"
         className="mt-8"
+        even
         tabs={[
           {
             id: "family",

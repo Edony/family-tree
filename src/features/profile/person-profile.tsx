@@ -9,18 +9,20 @@ import { Avatar, Button, ButtonLink } from "@/components/ui";
 import { fullName, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/dates";
+import { formatDate, formatWhen } from "@/lib/dates";
 import { BackLink, GoBack } from "@/features/app-shell/back-link";
 import { useFamilyLook } from "@/features/members/members-store";
 import { InviteDialog } from "@/features/members/invite-dialog";
 import { StatusBadge } from "@/features/members/member-card";
 import { canEditProfile, MEMBERS, todayHere } from "@/features/members/members-data";
 import { trustedBy } from "@/data/mock-activity";
-import { MemoryCard } from "@/features/timeline/memory-card";
+import { MemoryCard, OLD, privacyBadge } from "@/features/timeline/memory-card";
+import { memoryKinds } from "@/lib/memory-kinds";
 import { memoriesOf } from "@/features/timeline/timeline-data";
 import { familyOf, sixteenOn, useProfile, type Profile } from "./profile-data";
 import { EditProfileDialog } from "./profile-form";
 import { LetUsKnow } from "./let-us-know";
+import { AskSomeone, useAskable } from "@/features/dashboard/ask-someone";
 
 /** Added to a link from Family members, so the profile can lead back there. */
 export const FROM_MEMBERS = "from=members";
@@ -55,6 +57,7 @@ function Portrait({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState<"edit" | "invite" | null>(null);
   const [round, setRound] = useState(0);
   const remembered = profile.status === "remembered";
+  const askable = useAskable().find((person) => person.id === profile.id);
   const kept = profile.status !== "member";
   const memories = profile.added ? [] : memoriesOf(getPerson(profile.id) ?? null);
   const ties = profile.added ? [] : familyOf(profile.id);
@@ -185,6 +188,7 @@ function Portrait({ profile }: { profile: Profile }) {
               {remembered ? `Remember ${profile.firstName}` : "Add a memory"}
             </ButtonLink>
           )}
+          {askable && <AskSomeone to={askable} className="w-full" />}
           {!remembered && trustedBy.includes(profile.id) && <LetUsKnow id={profile.id} firstName={profile.firstName} />}
         </aside>
       </div>
@@ -283,13 +287,23 @@ function Memories({ profile, memories }: { profile: Profile; memories: Memory[] 
           </ButtonLink>
         </div>
       ) : (
-        <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {latest.map((memory) => (
-            <li key={memory.id}>
-              <MemoryCard memory={memory} />
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* On a phone, a short row each, so all of them fit on about one screen; larger, as prints, from a tablet up. */}
+          <ul className="mt-4 divide-y divide-line border-y border-line sm:hidden">
+            {latest.map((memory) => (
+              <li key={memory.id}>
+                <MemoryRow memory={memory} />
+              </li>
+            ))}
+          </ul>
+          <ul className="mt-6 grid gap-6 max-sm:hidden sm:grid-cols-2 xl:grid-cols-3">
+            {latest.map((memory) => (
+              <li key={memory.id}>
+                <MemoryCard memory={memory} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       {memories.length > 0 && (
         <Link
@@ -303,5 +317,49 @@ function Memories({ profile, memories }: { profile: Profile; memories: Memory[] 
         </Link>
       )}
     </section>
+  );
+}
+
+/** One memory on a phone: its photo small, or the mark of its kind, then the title, the date and who can see it. */
+function MemoryRow({ memory }: { memory: Memory }) {
+  const kind = memoryKinds[memory.kind];
+  const privacy = privacyBadge(memory);
+  const photo = memory.photo;
+  return (
+    <Link href={`/memories/${memory.id}`} className="group flex items-center gap-4 py-4">
+      <span
+        className={cn(
+          "relative grid size-20 shrink-0 place-items-center overflow-hidden rounded-lg ring-1 ring-gold/25",
+          memory.voice && !photo ? "bg-forest text-on-forest" : "bg-ivory text-walnut",
+        )}
+      >
+        {photo ? (
+          <Image
+            src={photo.src}
+            alt=""
+            fill
+            sizes="80px"
+            className={cn("object-cover", Number(memory.eventDate.slice(0, 4)) < OLD && "contrast-95 sepia-35")}
+          />
+        ) : (
+          <kind.Icon aria-hidden="true" className="size-7" strokeWidth={1.5} />
+        )}
+      </span>
+      <span className="grid min-w-0 flex-1 gap-1">
+        <span className="line-clamp-2 font-display text-xl leading-tight text-ink italic group-hover:text-forest">
+          {memory.title}
+        </span>
+        <span className="text-ink-soft lining-nums">
+          {memory.kind !== "photo" && `${kind.label} · `}
+          {formatWhen(memory.eventDate, memory.dateKnown)}
+        </span>
+        {privacy && (
+          <span className="inline-flex items-center gap-1.5 justify-self-start rounded-full bg-linen px-2.5 py-0.5 text-sm font-medium text-walnut">
+            <privacy.Icon aria-hidden="true" className="size-4" strokeWidth={2} />
+            {privacy.words}
+          </span>
+        )}
+      </span>
+    </Link>
   );
 }

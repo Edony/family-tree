@@ -68,7 +68,11 @@ export function DownloadEverything() {
       </p>
 
       {!download ? (
-        <Button loading={busy} onClick={() => save(askForDownload, "We’re getting your copy ready.")} className="mt-6">
+        <Button
+          loading={busy}
+          onClick={() => save(askForDownload, "We’re getting your copy ready.")}
+          className="mt-6 flex! w-full sm:ml-auto sm:w-fit"
+        >
           Prepare my download
         </Button>
       ) : ready ? (
@@ -77,7 +81,7 @@ export function DownloadEverything() {
           title="Your copy is ready"
           text={`The link works until ${formatShortDate(new Date(download + LINK_DAYS * 864e5).toISOString().slice(0, 10))}.`}
         >
-          <Button icon={<FolderDown aria-hidden="true" />} loading={making} onClick={make}>
+          <Button icon={<FolderDown aria-hidden="true" />} loading={making} onClick={make} className="max-sm:w-full">
             Download ZIP
           </Button>
         </Status>
