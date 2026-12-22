@@ -42,7 +42,7 @@ export function SiteFooter({ tone = "dark" }: { tone?: "light" | "dark" }) {
             ))}
           </ul>
         </nav>
-        <p>Private by default · © 2026 {platform.name}</p>
+        <p>© 2026 {platform.name}</p>
       </div>
     </footer>
   );

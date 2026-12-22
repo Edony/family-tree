@@ -128,7 +128,8 @@
     background-color:#EEEAE0;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='64'%3E%3Ctext x='0' y='14' font-family='Arial' font-size='7' letter-spacing='2' fill='%236B4A33' fill-opacity='.10' transform='rotate(-24 75 32)'%3EPHOTOGRAPHIC PAPER %C2%B7 PHOTOGRAPHIC PAPER%3C/text%3E%3Ctext x='-40' y='50' font-family='Arial' font-size='7' letter-spacing='2' fill='%236B4A33' fill-opacity='.10' transform='rotate(-24 75 32)'%3EPHOTOGRAPHIC PAPER %C2%B7 PHOTOGRAPHIC PAPER%3C/text%3E%3C/svg%3E")}
   .pol .back .bd{position:absolute;right:12px;top:10px;font-size:16px;transform:rotate(4deg)}
-  .pol .back .bn{display:block;margin-top:24px;font-size:17px;line-height:1.32;transform:rotate(var(--nr,-2deg));transform-origin:0 0}
+  /* Small enough for the longest note to fit the smallest photo (150px); a turned photo is shown 16% larger. */
+  .pol .back .bn{display:block;margin-top:24px;font-size:15px;line-height:1.25;transform:rotate(var(--nr,-2deg));transform-origin:0 0}
   .pol .back.pen{color:#33456B}
   .pol .back.pencil{color:#5A5F58}
   .pol .back.pencil .bn,.pol .back.pencil .bd{opacity:.85}
@@ -224,6 +225,8 @@
     .tree-stage{padding-left:0}.tree-stage .rings-bg{left:0;width:100%}
     .gen{display:none}
     .pcard{max-width:420px;width:100%;margin:0 auto}
+    /* The card sits right above "Explore the whole tree", which leads to the same place. */
+    .pcard .pc-link{display:none}
     .cd .sep{display:none}
     .cd{gap:10px}
     .cd .tiles{font-size:44px;gap:3px}
