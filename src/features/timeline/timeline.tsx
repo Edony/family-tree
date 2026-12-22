@@ -58,6 +58,8 @@ export function Timeline({ person, look = "list" }: { person: Person | null; loo
   const first = rows[0]?.year ?? null;
   const [active, setActive] = useState(first);
   const bar = useRef<HTMLDivElement>(null);
+  // Until when the page is still on its way to a decade that was chosen in the bar.
+  const goingUntil = useRef(0);
 
   // The year at the top of the page, under the bar, is the one marked in the bar.
   useEffect(() => {
@@ -73,29 +75,42 @@ export function Timeline({ person, look = "list" }: { person: Person | null; loo
       setActive(current);
     }
     function onScroll() {
-      if (!frame) frame = requestAnimationFrame(update);
+      // On the way to a chosen decade, that one stays marked, not each one the page passes.
+      const now = performance.now();
+      if (now < goingUntil.current) goingUntil.current = now + 200;
+      else if (!frame) frame = requestAnimationFrame(update);
+    }
+    // Scrolling by hand on the way there takes over.
+    function byHand() {
+      goingUntil.current = 0;
     }
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("wheel", byHand, { passive: true });
+    window.addEventListener("touchmove", byHand, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("wheel", byHand);
+      window.removeEventListener("touchmove", byHand);
     };
   }, [first]);
 
   function jumpTo(decade: number) {
-    const section = document.getElementById(`decade-${decade}`);
+    const heading = document.getElementById(`decade-${decade}-title`);
     const year = years.get(decade)?.[0];
-    if (!section || year === undefined) return;
-    const under = bar.current?.getBoundingClientRect().bottom ?? 0;
+    if (!heading || !bar.current || year === undefined) return;
+    // Where the bar's lower edge is once it sticks, not where it is now: from the top of the page it still has to move.
+    const under = parseFloat(getComputedStyle(bar.current).top) + bar.current.offsetHeight;
     const calm = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    goingUntil.current = performance.now() + 500;
     window.scrollTo({
-      top: section.getBoundingClientRect().top + window.scrollY - under - 8,
+      top: heading.getBoundingClientRect().top + window.scrollY - under - 24,
       behavior: calm ? "smooth" : "auto",
     });
-    section.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+    heading.focus({ preventScroll: true });
     setActive(year);
   }
 

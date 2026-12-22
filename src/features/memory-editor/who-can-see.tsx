@@ -178,7 +178,15 @@ function Recipients({ draft, change, problems }: Omit<Props, "today">) {
 
 function OnDate({ draft, change, problems, today }: Props) {
   const id = useId();
-  const suggestions = eighteenths(today).slice(0, 3);
+  const birthdays = eighteenths(today);
+  const nearest = birthdays.slice(0, 3);
+  const chosen = draft.to === "chosen" ? draft.recipients : [];
+  // Someone chosen by tapping their birthday here: the others stay, so it is easy to change.
+  const tapped =
+    chosen.length === 1 && nearest.some(({ person, day }) => person.id === chosen[0] && day === draft.opensOn);
+  // Otherwise, once people are chosen, only their birthdays are offered.
+  const suggestions =
+    chosen.length && !tapped ? birthdays.filter(({ person }) => chosen.includes(person.id)).slice(0, 3) : nearest;
   const whom = draft.to === "family" ? "the family" : namesOf(draft.recipients) || "them";
   return (
     <>
@@ -194,7 +202,10 @@ function OnDate({ draft, change, problems, today }: Props) {
           onChange={(opensOn) => change({ opensOn })}
         />
         {suggestions.length > 0 && (
-          <div className="flex flex-wrap gap-2">
+          <div role="group" aria-labelledby={`${id}-birthdays`} className="flex flex-wrap gap-2">
+            <p id={`${id}-birthdays`} className="w-full text-ink-soft">
+              Or choose a birthday
+            </p>
             {suggestions.map(({ person, day }) => (
               <button
                 key={person.id}
@@ -203,9 +214,7 @@ function OnDate({ draft, change, problems, today }: Props) {
                 onClick={() =>
                   change({
                     opensOn: day,
-                    ...(draft.to === "chosen" || draft.recipients.length
-                      ? {}
-                      : { to: "chosen" as const, recipients: [person.id] }),
+                    ...(draft.recipients.length && !tapped ? {} : { to: "chosen" as const, recipients: [person.id] }),
                   })
                 }
                 className="inline-flex min-h-tap cursor-pointer items-center rounded-full border-2 border-line-strong bg-paper px-4 text-left text-ink transition-colors hover:border-forest aria-pressed:border-forest aria-pressed:bg-sage-light aria-pressed:text-forest"
@@ -237,7 +246,7 @@ function OnDate({ draft, change, problems, today }: Props) {
               <label
                 key={option.title}
                 className={cn(
-                  "grid cursor-pointer gap-1 rounded-xl border-2 bg-paper p-4 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest",
+                  "grid cursor-pointer content-start gap-1 rounded-xl border-2 bg-paper p-4 transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-forest",
                   pickState(on),
                 )}
               >
@@ -248,11 +257,12 @@ function OnDate({ draft, change, problems, today }: Props) {
                   onChange={() => change({ tell: option.tell })}
                   className="sr-only"
                 />
-                <span className="flex items-center gap-3 font-medium text-ink">
+                <span className="flex items-start gap-3 font-medium text-ink">
+                  {/* Level with the first line of the title, however many it takes. */}
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "size-5 shrink-0 rounded-full border-2",
+                      "mt-[calc((1lh-1.25rem)/2)] size-5 shrink-0 rounded-full border-2",
                       on ? "border-forest bg-forest shadow-[inset_0_0_0_3px_var(--color-paper)]" : "border-line-strong",
                     )}
                   />

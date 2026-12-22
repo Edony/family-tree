@@ -306,7 +306,7 @@ function story(id, kinToo) {
   h += '<dl>' + (p.born ? `<dt>Born</dt><dd>${esc(p.born)}</dd>` : '') + (p.died ? `<dt>Died</dt><dd>${esc(p.died)}</dd>` : '') + (p.job ? `<dt>Work</dt><dd>${esc(p.job)}</dd>` : '') + (kinToo && r.partners.length ? `<dt>Partner</dt><dd>${r.partners.map(b).join('')}${r.m ? `<span>${esc(r.m)}</span>` : ''}</dd>` : r.m ? `<dt>Married</dt><dd>${esc(r.m)}</dd>` : '') + row('Parents', r.parents) + row('Children', r.children) + row('Siblings', r.siblings) + '</dl>';
   if (mem.length) h += '<div class="mems">' + mem.map(m => `<a href="/timeline"><img src="${PHOTOS + m[0]}.jpg" alt=""><span>${esc(m[1])}, ${esc(m[2])}</span></a>`).join('') + '</div>';
   if (lt) h += `<div class="letter"><b>${esc(lt[0])}</b><span>${esc(lt[1])}</span></div>`;
-  h += `<div class="acts"><button type="button" data-do="add">+ Add a relative</button>${added.some(o => o.id === id) ? '<button type="button" data-do="remove">Remove from the tree</button>' : ''}</div>`;
+  h += `<div class="acts"><button type="button" data-do="add">+ Add a relative</button>${added.some(o => o.id === id) ? '<button type="button" data-do="remove" aria-label="Remove from the tree">Remove<span> from the tree</span></button>' : ''}</div>`;
   return h;
 }
 
@@ -349,14 +349,26 @@ function press(e) {
   else if (d.do === 'me') choose(ME);
   else if (d.do === 'shut') shutBox(true);
   else if (d.do === 'add') openAdd(sel);
-  else if (d.do === 'remove') {
-    // no one else may lose their place in the tree
-    const all = added, me = sel, near = kin(sel);
-    added = all.filter(o => o.id !== me);
-    const held = new Set(added.filter(o => o.to === me).concat(build()).map(o => o.p.n));
-    if (held.size) { added = all; build(); sel = me; note('Remove ' + [...held].join(' and ') + ' first. Their place in the tree depends on ' + fam.people[me].n + '.'); return; }
+  else if (d.do === 'remove') askRemove();
+  else if (d.do === 'keep') { details(); $('ft-pop').querySelector('[data-do="remove"]').focus(); }
+  else if (d.do === 'gone') {
+    const near = kin(sel);
+    added = added.filter(o => o.id !== sel); build();
     sel = near.parents.concat(near.partners, near.children).find(x => fam.people[x]) || ME; opened = false; save(); draw();
   }
+}
+/* Remove asks first, in the card itself. No one else may lose their place: then it says who to remove before. */
+function askRemove() {
+  const all = added, me = sel, name = esc(fam.people[me].n);
+  added = all.filter(o => o.id !== me);
+  const held = [...new Set(added.filter(o => o.to === me).concat(build()).map(o => o.p.n))];
+  added = all; build(); sel = me;
+  const acts = $('ft-pop').querySelector('.acts');
+  acts.classList.add('ask');
+  acts.innerHTML = held.length
+    ? `<p role="status">Remove ${esc(held.join(' and '))} first. Their place in the tree depends on ${name}.</p><button type="button" data-do="keep">OK</button>`
+    : `<p id="ft-ask">Remove ${name} from the tree?</p><button type="button" data-do="keep" aria-describedby="ft-ask">Keep</button><button type="button" data-do="gone" aria-describedby="ft-ask">Remove</button>`;
+  place(); acts.querySelector('button').focus();
 }
 ['ft-strip', 'ft-pop'].forEach(id => $(id).addEventListener('click', press));
 $('ft-dim').addEventListener('click', () => shutBox(true));

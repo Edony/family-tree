@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
 /** A link inside the card: underlined in gold, and big enough to tap. */
 export const textLink =
@@ -9,6 +10,7 @@ interface CardHeadingProps {
   /** h2 when the page has its main heading elsewhere */
   as?: "h1" | "h2";
   announce?: boolean;
+  className?: string;
   children: ReactNode;
 }
 
@@ -16,7 +18,7 @@ interface CardHeadingProps {
  * The card's heading. When the card changes to say something new, `announce` moves focus to it,
  * so a screen reader reads the news and the keyboard starts from the top.
  */
-export function CardHeading({ as: Tag = "h1", announce, children }: CardHeadingProps) {
+export function CardHeading({ as: Tag = "h1", announce, className, children }: CardHeadingProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (announce) heading.current?.focus();
@@ -25,7 +27,10 @@ export function CardHeading({ as: Tag = "h1", announce, children }: CardHeadingP
     <Tag
       ref={heading}
       tabIndex={-1}
-      className="text-[clamp(1.75rem,7.5vw,2.625rem)] leading-tight font-light text-balance text-forest outline-none"
+      className={cn(
+        "text-[clamp(1.75rem,7.5vw,2.625rem)] leading-tight font-light text-wrap text-forest outline-none",
+        className,
+      )}
     >
       {children}
     </Tag>

@@ -12,7 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { cn } from "@/lib/cn";
-import { Shell, border, control, described, shape, type FieldProps } from "./field";
+import { Shell, border, control, described, type FieldProps } from "./field";
 import { menuArrow, menuPanel, menuRow } from "./menu";
 
 /*
@@ -20,7 +20,7 @@ import { menuArrow, menuPanel, menuRow } from "./menu";
  * phone and computer: the same field, the same panel, and a date always written as "12 June 1971".
  */
 
-type PickerField = Omit<FieldProps, "compact"> & { className?: string };
+type PickerField = FieldProps & { className?: string };
 
 /** Placed by usePanel, above everything, so no dialog or scrolling box around the field can cut it off. */
 const panelClass = cn(menuPanel, "max-h-none overflow-visible");
@@ -28,7 +28,6 @@ const panelClass = cn(menuPanel, "max-h-none overflow-visible");
 function triggerClass(open: boolean, error?: string) {
   return cn(
     control,
-    shape(),
     border(error),
     "flex cursor-pointer items-center justify-between gap-3 text-left disabled:cursor-not-allowed",
     open && "border-forest ring-4 ring-forest/10",

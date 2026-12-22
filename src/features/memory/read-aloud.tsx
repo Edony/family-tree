@@ -1,7 +1,7 @@
 "use client";
 
 import { Square, Volume2 } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
 
 const noChange = () => () => {};
@@ -51,8 +51,20 @@ export function ReadAloud({
   useEffect(() => {
     // Some browsers list their voices only a moment after the page opens; asking early makes them ready in time.
     if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+  }, []);
+
+  // Leaving stops it at once: for another page, which keeps this one hidden, or by reloading or closing the tab.
+  useLayoutEffect(() => {
+    function stop() {
+      if (!mine.current) return;
+      mine.current = false;
+      window.speechSynthesis.cancel();
+      setReading(false);
+    }
+    window.addEventListener("pagehide", stop);
     return () => {
-      if (mine.current) window.speechSynthesis.cancel();
+      window.removeEventListener("pagehide", stop);
+      stop();
     };
   }, []);
 

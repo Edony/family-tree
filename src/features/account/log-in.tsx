@@ -8,6 +8,7 @@ import { Button, PasswordInput, TextInput } from "@/components/ui";
 import { adminAccount, demoAccount, memberAccount } from "@/config/demo-account";
 import { signIn } from "@/data/signed-in";
 import { platform } from "@/config/platform";
+import { cn } from "@/lib/cn";
 import { CardHeading, textLink } from "./account-parts";
 import { logIn, WrongDetails } from "./account-service";
 import { AccountShell } from "./account-shell";
@@ -78,7 +79,7 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
       photo="/photos/log-in.jpg"
       around={<FamilyBranches drawings={drawings} grown={grown} className="fb-wide" />}
     >
-      <CardHeading>Welcome back to your family</CardHeading>
+      <CardHeading className="text-center">Welcome back to your family</CardHeading>
 
       <form
         ref={form}
@@ -122,7 +123,8 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
             <Link
               href="/forgot-password"
               onClick={() => rememberEmail(emailError(email) ? "" : email.trim())}
-              className={textLink}
+              // Tall enough to tap, without pushing the label away from its field.
+              className={cn(textLink, "-my-3")}
             >
               Forgot password?
             </Link>

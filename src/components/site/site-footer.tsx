@@ -22,9 +22,11 @@ export function SiteFooter({ tone = "dark" }: { tone?: "light" | "dark" }) {
       )}
     >
       <div className="page-wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 max-sm:flex-col max-sm:gap-y-2 max-sm:text-center">
-        <Link href="/" className="inline-flex min-h-tap items-center rounded-sm">
+        {/* An empty address is the page you are on: it loads again, from the top. The logo in the header leads home. */}
+        <a href="" className="inline-flex min-h-tap items-center rounded-sm">
           <Wordmark tone={tone} />
-        </Link>
+          <span className="sr-only">: this page again, from the top</span>
+        </a>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-7 max-sm:justify-center max-sm:gap-x-5">
             {pages.map((page) => (

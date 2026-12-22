@@ -4,7 +4,7 @@ import { Eye, Hourglass, Lock, Mail, Mic, Pause, Pencil, Play, Trash2, Users } f
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useStopOnLeave } from "@/lib/use-stop-on-leave";
 import { Avatar, Badge, Button, ButtonLink, Loading, Modal, useToast } from "@/components/ui";
 import { currentPersonId, family, fullName, getPerson } from "@/data/mock-family";
@@ -151,6 +151,8 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   const opened = useOpened(id);
   const [arriving] = useState(() => justOpened(id));
   const [magnifier, setMagnifier] = useState(false);
+  // Next keeps a page you leave, hidden, as it was: the magnifier is put away, so it isn't out on coming back.
+  useLayoutEffect(() => () => setMagnifier(false), []);
   useEffect(() => {
     if (given && opened === false) router.replace(`/reveal/${id}`);
   }, [given, opened, router, id]);

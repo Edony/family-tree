@@ -165,15 +165,18 @@ function CardMenu({
         : `${person.firstName}’s profile and their place on the family tree will be taken away. The memories about them stay.`;
 
   return (
-    <div ref={root} className="absolute top-3 right-3">
+    <div ref={root} className="absolute top-3 right-3 sm:top-1.5 sm:right-1.5">
       <button
         ref={button}
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((now) => !now)}
-        className="grid size-12 cursor-pointer place-items-center rounded-full text-walnut transition-colors hover:bg-linen hover:text-forest aria-expanded:bg-linen"
+        className="group/dots grid size-12 cursor-pointer place-items-center rounded-full text-walnut transition-colors hover:text-forest"
       >
-        <Ellipsis aria-hidden="true" className="size-6" />
+        {/* The circle is drawn smaller than what can be tapped, so it stays clear of the photo. */}
+        <span className="grid size-9 place-items-center rounded-full transition-colors group-hover/dots:bg-linen group-aria-expanded/dots:bg-linen">
+          <Ellipsis aria-hidden="true" className="size-6" />
+        </span>
         <span className="sr-only">Options for {name}</span>
       </button>
       {open && (

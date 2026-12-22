@@ -15,7 +15,11 @@
 
 .ft-bar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:24px 0 14px}
 .ft-find{position:relative;flex:0 1 240px}
-.ft-find input{width:100%;height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font:inherit;color:var(--ink)}
+/* the same search box as the rest of the app (search-box.tsx) */
+.ft-find input{width:100%;height:44px;padding:0 14px 0 42px;border:2px solid #8a7c62;border-radius:999px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b4a33' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3C/svg%3E") 14px 50%/18px no-repeat;font:inherit;color:var(--ink);transition:border-color .15s}
+.ft-find input::placeholder{color:#5f635a;opacity:1}
+.ft-find input:hover{border-color:var(--forest)}
+.ft-find input:focus-visible{outline:0;border-color:var(--forest);box-shadow:0 0 0 4px rgba(31,58,46,.1)}
 .ft-find ul{position:absolute;left:0;right:0;top:50px;z-index:12;margin:0;padding:6px;list-style:none;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 40px -24px rgba(21,41,31,.6);min-width:250px}
 .ft-find li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer}
 .ft-find li small{color:var(--ink-soft);white-space:nowrap}
@@ -85,9 +89,17 @@
 .mems span{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:var(--ink-soft)}
 .letter{margin-top:16px;padding:11px 14px;background:var(--ivory);font-size:14px;color:var(--ink-soft)}
 .letter b{display:block;font:500 18px/1.2 var(--display);color:var(--forest)}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
 .acts button{min-height:40px;padding:0 16px;border:1px solid var(--forest);border-radius:999px;background:none;color:var(--forest);font-weight:500;font-size:14px;cursor:pointer}
 .acts button:hover{background:var(--sage-light)}
+/* Remove is quieter than Add a relative, and sits across from it on the same line */
+.acts [data-do="remove"]{margin-left:auto;padding:0 8px;border:0;color:var(--walnut);text-decoration:underline;text-decoration-color:var(--oak);text-underline-offset:4px}
+.acts [data-do="remove"]:hover{background:none;text-decoration-color:currentColor}
+.acts [data-do="remove"] span{display:none}
+/* the question before someone is removed: two equal buttons */
+.acts.ask{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts.ask p{grid-column:1/-1;margin:0;font:500 20px/1.25 var(--display);color:var(--ink);overflow-wrap:anywhere}
+.acts.ask [data-do="gone"],.acts.ask [data-do="gone"]:hover{background:#8a3b2a;border-color:#8a3b2a;color:var(--paper)}
 
 /* 1: the pop-up beside a person */
 .ft-pop{position:absolute;width:312px;max-height:calc(100% - 20px);overflow:auto;padding:16px 18px 16px;border:1px solid var(--oak);border-radius:16px;box-shadow:0 26px 50px -26px rgba(21,41,31,.65);animation:ft-in .18s ease}

@@ -7,17 +7,17 @@
   :root {
     --card-zoom: 1;
   }
-  @media (height <= 52rem) {
+  @media (height <= 54.5rem) {
     :root {
       --card-zoom: 0.9;
     }
   }
-  @media (height <= 47.5rem) {
+  @media (height <= 49.5rem) {
     :root {
       --card-zoom: 0.82;
     }
   }
-  @media (height <= 43.75rem) {
+  @media (height <= 45.5rem) {
     :root {
       --card-zoom: 0.78;
     }

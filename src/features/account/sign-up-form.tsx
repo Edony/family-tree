@@ -76,7 +76,6 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
       value: details[field],
       error: error(field),
       readOnly: sending,
-      compact: true,
       onChange: (event: { target: { value: string } }) => change(field, event.target.value),
       // An empty field is left alone until the button is pressed.
       onBlur: () => details[field] && setShown((now) => ({ ...now, [field]: true })),
@@ -144,7 +143,7 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
         ref={form}
         noValidate
         onSubmit={onSubmit}
-        className="mt-3 grid gap-2 sm:mt-6 sm:gap-4 short:sm:mt-3 short:sm:gap-2"
+        className="mt-4 grid gap-5 max-sm:short:mt-3 max-sm:short:gap-3 short:sm:mt-3"
       >
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <TextInput
@@ -178,10 +177,10 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
           placeholder="At least 8 characters"
           autoComplete="new-password"
           maxLength={128}
-          feedback={<PasswordStrength password={details.password} />}
+          corner={<PasswordStrength password={details.password} />}
           {...text("password")}
         />
-        <div className="grid">
+        <div className="-mb-2 grid">
           <Checkbox
             label="I am 16 or older. Children are added by their parents."
             className="text-sm max-sm:text-[0.8125rem] [&>label]:min-h-0 [&>label]:py-1.5"
@@ -196,7 +195,7 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
             }
             {...tick("agreed")}
           />
-          <p role="alert" className="mb-1 flex min-h-6 items-start gap-1.5 text-sm font-medium text-danger">
+          <p role="alert" className="flex min-h-6 items-start gap-1.5 text-sm font-medium text-danger">
             {message && (
               <>
                 <CircleAlert aria-hidden="true" className="mt-0.75 size-4.5 shrink-0" />

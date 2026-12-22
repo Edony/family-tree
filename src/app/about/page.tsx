@@ -54,10 +54,10 @@ export default function AboutPage() {
       <SiteHeader tone="light" current="/about" />
       <main className="bg-ivory pb-24 sm:pb-32">
         <header className="mx-auto w-[min(60rem,100%-2.5rem)] pt-10 sm:pt-16">
-          <h1 className="text-[clamp(3rem,7vw,4.75rem)] leading-none font-light tracking-tight text-forest">
+          <h1 className="text-[clamp(2.5rem,7vw,4.75rem)] leading-none font-light tracking-tight text-forest">
             About us
           </h1>
-          <p className="mt-6 font-display text-[clamp(1.5rem,2.6vw,1.875rem)] leading-snug text-pretty text-ink italic">
+          <p className="mt-6 font-display text-[clamp(1.5rem,2.6vw,1.875rem)] leading-snug max-sm:mt-4 max-sm:text-[1.3125rem] text-pretty text-ink italic">
             {platform.name} began with a box of photographs, and one afternoon with the person who still knew every
             face.
           </p>
@@ -72,7 +72,7 @@ export default function AboutPage() {
           first
         />
 
-        <article className="mx-auto grid w-[min(60rem,100%-2.5rem)] gap-14 text-lg leading-relaxed text-ink-soft sm:gap-16">
+        <article className="mx-auto grid w-[min(60rem,100%-2.5rem)] gap-14 text-lg leading-relaxed text-ink-soft max-sm:gap-12 max-sm:text-[1.0625rem] sm:gap-16">
           <Part title="How it started">
             <p>
               For thirty years the box sat on top of a wardrobe. Weddings, babies, a man in his best suit, two children
@@ -110,7 +110,9 @@ export default function AboutPage() {
               sizes="(min-width: 1024px) 60rem, 100vw"
               className="w-full rounded-sm object-cover sepia-[.25]"
             />
-            <figcaption className="font-hand text-xl text-walnut">Grandma’s chair. Everyone wanted a turn.</figcaption>
+            <figcaption className="font-hand text-xl text-walnut max-sm:text-lg">
+              Grandma’s chair. Everyone wanted a turn.
+            </figcaption>
           </figure>
 
           <Part title="How it works">
@@ -132,15 +134,19 @@ export default function AboutPage() {
                       className="object-cover sepia-[.2]"
                     />
                   </div>
-                  <div className="grid gap-2">
+                  {/* On a phone the number sits on the title's own line. */}
+                  <div className="grid gap-2 max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:items-baseline max-sm:gap-x-3 max-sm:gap-y-1">
                     <span
                       aria-hidden="true"
-                      className="font-display text-5xl leading-none font-light text-gold lining-nums"
+                      className="font-display text-5xl leading-none font-light text-gold lining-nums max-sm:text-[1.5rem] max-sm:font-normal max-sm:text-walnut"
                     >
                       {index + 1}
+                      <span className="sm:hidden">.</span>
                     </span>
-                    <h3 className="mt-2 text-2xl leading-snug text-ink">{step.title}</h3>
-                    <p>{step.text}</p>
+                    <h3 className="mt-2 text-2xl leading-snug text-ink max-sm:mt-0 max-sm:text-[1.5rem]">
+                      {step.title}
+                    </h3>
+                    <p className="max-sm:col-span-2">{step.text}</p>
                   </div>
                 </li>
               ))}
@@ -150,16 +156,18 @@ export default function AboutPage() {
           <Part title="What we promise">
             {/* Our promise is a letter to every family, signed by the people who make it. */}
             <div className="paper-grain grid gap-6 rounded-sm bg-paper p-7 shadow-[0_1px_2px_rgb(28_36_32/0.06),0_18px_40px_-24px_rgb(28_36_32/0.45)] ring-1 ring-line sm:p-12">
-              <p className="font-display text-[1.75rem] text-ink italic">Dear family,</p>
+              <p className="font-display text-[1.75rem] text-ink italic max-sm:text-[1.5rem]">Dear family,</p>
               <ul className="grid gap-5">
                 {promises.map((promise) => (
                   <li key={promise.title}>
-                    <strong className="font-display text-2xl font-normal text-forest">{promise.title}.</strong>{" "}
+                    <strong className="font-display text-2xl font-normal text-forest max-sm:text-[1.375rem]">
+                      {promise.title}.
+                    </strong>{" "}
                     {promise.text}
                   </li>
                 ))}
               </ul>
-              <p className="font-hand text-3xl text-walnut">All of us at {platform.name}</p>
+              <p className="font-hand text-3xl text-walnut max-sm:text-[1.625rem]">All of us at {platform.name}</p>
             </div>
           </Part>
 
@@ -182,7 +190,7 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
   const id = title.toLowerCase().replace(/\W+/g, "-");
   return (
     <section aria-labelledby={id} className="grid gap-5">
-      <h2 id={id} className="text-[clamp(2rem,4vw,2.5rem)] leading-tight font-light text-forest">
+      <h2 id={id} className="text-[clamp(1.875rem,4vw,2.5rem)] leading-tight font-light text-forest">
         {title}
       </h2>
       {children}

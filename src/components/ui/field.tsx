@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
-import { Check, CircleAlert } from "lucide-react";
+import { Check, CircleAlert, Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export interface FieldProps {
@@ -12,8 +12,6 @@ export interface FieldProps {
   error?: string;
   /** Adds "(optional)". Fields are required unless this is set. */
   optional?: boolean;
-  /** Lower, and a mistake takes the place of the label, so a short form never changes height. Not for hints. */
-  compact?: boolean;
 }
 
 interface ShellProps extends FieldProps {
@@ -24,31 +22,7 @@ interface ShellProps extends FieldProps {
   children: ReactNode;
 }
 
-export function Shell({ id, label, hint, error, optional, compact, className, aside, children }: ShellProps) {
-  if (compact) {
-    return (
-      <div className={cn("grid min-w-0 content-start gap-1", className)}>
-        <div className="flex min-h-7 items-center justify-between gap-3">
-          <label
-            id={`${id}-label`}
-            htmlFor={id}
-            className={cn("font-medium whitespace-nowrap text-ink", error && "sr-only")}
-          >
-            {label}
-          </label>
-          {error ? (
-            <p id={`${id}-error`} className="flex items-center gap-1.5 text-sm font-medium text-danger">
-              <CircleAlert aria-hidden="true" className="size-4.5 shrink-0" />
-              {error}
-            </p>
-          ) : (
-            aside
-          )}
-        </div>
-        {children}
-      </div>
-    );
-  }
+export function Shell({ id, label, hint, error, optional, className, aside, children }: ShellProps) {
   const named = (
     <label id={`${id}-label`} htmlFor={id} className="font-medium text-ink">
       {label}
@@ -78,8 +52,8 @@ export function Shell({ id, label, hint, error, optional, compact, className, as
 
 function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p id={id} className="flex gap-2 text-sm font-medium text-danger">
-      <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+    <p id={id} className="flex gap-2 text-sm font-medium text-danger max-sm:gap-1 max-sm:text-[0.875rem]">
+      <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 max-sm:size-4.5" />
       {children}
     </p>
   );
@@ -89,16 +63,13 @@ export function described(id: string, hint?: string, error?: string): string | u
   return cn(hint && `${id}-hint`, error && `${id}-error`) || undefined;
 }
 
+/** Every field in the app looks the same: one height, one corner. */
 export const control =
-  "block w-full min-w-0 border-2 bg-paper px-4 text-base text-ink " +
+  "block min-h-field w-full min-w-0 rounded-md border-2 bg-paper px-4 py-3 text-base text-ink " +
   "placeholder:text-ink-faint transition-[border-color,box-shadow] " +
   // In focus: the border turns forest with a soft halo, in place of the heavy outline used elsewhere.
   "focus-visible:outline-none focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10 " +
   "disabled:border-line disabled:bg-linen disabled:text-ink-faint";
-
-export function shape(compact?: boolean): string {
-  return compact ? "min-h-tap rounded-xl py-2" : "min-h-field rounded-md py-3";
-}
 
 export function border(error?: string): string {
   return error
@@ -108,10 +79,10 @@ export function border(error?: string): string {
 
 type InputProps = FieldProps & Omit<ComponentProps<"input">, "id">;
 
-export function TextInput({ label, hint, error, optional, compact, className, type = "text", ...rest }: InputProps) {
+export function TextInput({ label, hint, error, optional, className, type = "text", ...rest }: InputProps) {
   const id = useId();
   return (
-    <Shell {...{ id, label, hint, error, optional, compact, className }}>
+    <Shell {...{ id, label, hint, error, optional, className }}>
       <input
         {...rest}
         id={id}
@@ -119,7 +90,7 @@ export function TextInput({ label, hint, error, optional, compact, className, ty
         required={!optional}
         aria-invalid={error ? true : undefined}
         aria-describedby={described(id, hint, error)}
-        className={cn(control, shape(compact), border(error))}
+        className={cn(control, border(error))}
       />
     </Shell>
   );
@@ -128,7 +99,7 @@ export function TextInput({ label, hint, error, optional, compact, className, ty
 interface PasswordInputProps extends Omit<InputProps, "type"> {
   /** Answers while someone types. A mistake takes its place. */
   feedback?: ReactNode;
-  /** Sits across from the label, such as a way to a forgotten password. Not with compact. */
+  /** Sits across from the label, such as a way to a forgotten password. */
   corner?: ReactNode;
 }
 
@@ -138,7 +109,6 @@ export function PasswordInput({
   hint,
   error,
   optional,
-  compact,
   className,
   feedback,
   corner,
@@ -148,7 +118,7 @@ export function PasswordInput({
   const [shown, setShown] = useState(false);
   const answer = feedback && !error ? <div id={`${id}-feedback`}>{feedback}</div> : null;
   return (
-    <Shell {...{ id, label, hint, error, optional, compact, className }} aside={compact ? answer : corner}>
+    <Shell {...{ id, label, hint, error, optional, className }} aside={corner}>
       <span className="relative block">
         <input
           autoCapitalize="none"
@@ -160,24 +130,24 @@ export function PasswordInput({
           required={!optional}
           aria-invalid={error ? true : undefined}
           aria-describedby={cn(described(id, hint, error), answer ? `${id}-feedback` : null) || undefined}
-          className={cn(control, shape(compact), border(error), "pr-22")}
+          className={cn(control, border(error), "pr-14")}
         />
         <button
           type="button"
           aria-controls={id}
           aria-label={shown ? "Hide password" : "Show password"}
           onClick={() => setShown(!shown)}
-          className="absolute inset-y-0 right-0 min-w-20 cursor-pointer rounded-sm px-3 text-sm font-medium text-forest underline decoration-gold underline-offset-4 hover:decoration-forest"
+          className="absolute inset-y-0 right-0 grid w-13 cursor-pointer place-items-center rounded-md text-ink-soft transition-colors hover:text-forest [&_svg]:size-5.5"
         >
-          {shown ? "Hide" : "Show"}
+          {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         </button>
       </span>
-      {!compact && answer}
+      {answer}
     </Shell>
   );
 }
 
-type TextAreaProps = Omit<FieldProps, "compact"> & Omit<ComponentProps<"textarea">, "id">;
+type TextAreaProps = FieldProps & Omit<ComponentProps<"textarea">, "id">;
 
 export function TextArea({ label, hint, error, optional, className, rows = 5, ...rest }: TextAreaProps) {
   const id = useId();
@@ -190,7 +160,7 @@ export function TextArea({ label, hint, error, optional, className, rows = 5, ..
         required={!optional}
         aria-invalid={error ? true : undefined}
         aria-describedby={described(id, hint, error)}
-        className={cn(control, shape(), border(error), "resize-y")}
+        className={cn(control, border(error), "resize-y")}
       />
     </Shell>
   );

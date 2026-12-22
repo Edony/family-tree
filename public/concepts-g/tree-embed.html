@@ -221,9 +221,12 @@ body{background:var(--ivory)}
   /* The person's card is open as a sheet: only the sheet scrolls. */
   html.held,html.held body{overflow:hidden}
   /* In the card, Add a relative is the same full-width button as the one above the tree. */
-  .ft-pop .acts{display:grid;gap:10px;margin-top:22px}
+  .ft-pop .acts{display:grid;gap:6px;margin-top:22px}
+  .ft-pop .acts.ask{gap:12px 10px}
   .ft-pop .acts button{width:100%;min-height:50px;font-size:15px}
   .ft-pop .acts [data-do="add"],.ft-pop .acts [data-do="add"]:hover{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+  .ft-pop .acts [data-do="remove"]{margin:0}
+  .ft-pop .acts [data-do="remove"] span{display:inline}
   .ft-bar .btn{width:100%;height:50px;padding:0 16px;justify-content:center}
 }
 </style>
@@ -289,7 +292,7 @@ body{background:var(--ivory)}
 
 
 <script src="tree-data.js"></script>
-<script src="tree.js?v=4"></script>
+<script src="tree.js?v=6"></script>
 <script>
 /* A memory in a person's card opens the app's timeline, not the concept's. */
 document.addEventListener('click', function (e) {

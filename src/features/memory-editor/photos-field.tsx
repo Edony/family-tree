@@ -47,7 +47,7 @@ function useUploads(setDraft: SetDraft) {
     (key: string, upload: Running) => {
       clearInterval(upload.timer);
       upload.timer = window.setInterval(() => {
-        let progress = Math.min(1, upload.progress + (upload.video ? 0.035 : 0.07) * (0.6 + Math.random() * 0.8));
+        let progress = Math.min(1, upload.progress + (upload.video ? 0.035 : 0.25) * (0.6 + Math.random() * 0.8));
         let state: Upload = progress >= 1 ? "done" : "uploading";
         if (upload.fail && progress > 0.55) {
           failedOnce.current.add(key);
