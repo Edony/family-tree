@@ -350,7 +350,11 @@ function MemoryRow({ memory }: { memory: Memory }) {
             alt=""
             fill
             sizes="80px"
-            className={cn("object-cover", Number(memory.eventDate.slice(0, 4)) < OLD && "contrast-95 sepia-35")}
+            className={cn(
+              "object-cover",
+              photo.height > photo.width && "object-[50%_25%]",
+              Number(memory.eventDate.slice(0, 4)) < OLD && "contrast-95 sepia-35",
+            )}
           />
         ) : (
           <kind.Icon aria-hidden="true" className="size-7" strokeWidth={1.5} />
