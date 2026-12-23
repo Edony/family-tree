@@ -23,7 +23,7 @@ const statusLook = {
 export function StatusBadge({ status }: { status: Relative["status"] }) {
   const { Icon, words, tone } = statusLook[status];
   return (
-    <Badge tone={tone} icon={<Icon aria-hidden="true" strokeWidth={1.75} />}>
+    <Badge tone={tone} icon={<Icon aria-hidden="true" strokeWidth={1.75} />} className="max-sm:gap-1.5 max-sm:px-2.5">
       {words}
     </Badge>
   );
@@ -42,7 +42,8 @@ function Portrait({ person }: { person: Relative }) {
   return (
     <span
       className={cn(
-        "relative grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded-portrait bg-sage-light shadow-soft ring-1 ring-gold/30",
+        // In pixels on a phone, so bigger words get the room and not the photo.
+        "relative grid h-[86px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-portrait bg-sage-light shadow-soft ring-1 ring-gold/30",
         "sm:h-40 sm:w-32",
         remembered && "ring-2 ring-gold/60",
       )}
@@ -76,7 +77,8 @@ export function MemberCard({ person, founderView }: { person: Relative; founderV
     <>
       <Portrait person={person} />
       <span className="flex min-w-0 flex-1 flex-col items-start gap-2.5 sm:mt-4 sm:items-center sm:self-stretch">
-        <span className="grid gap-0.5">
+        {/* On a phone, room beside the name for the "…" above it. */}
+        <span className="grid gap-0.5 max-sm:pr-10">
           <span className="font-display text-[1.375rem] leading-snug text-ink group-hover:text-forest">
             {name}
             {person.you && <span className="sr-only"> (you)</span>}
@@ -95,7 +97,7 @@ export function MemberCard({ person, founderView }: { person: Relative; founderV
   );
   // A row on a phone, the portrait beside the name; a portrait above the name from a tablet up.
   const card =
-    "flex h-full items-center gap-4 py-4 pr-14 pl-4 text-left sm:flex-col sm:gap-0 sm:px-4 sm:pt-6 sm:pb-5 sm:text-center";
+    "flex h-full items-center gap-4 p-4 text-left sm:flex-col sm:gap-0 sm:px-4 sm:pt-6 sm:pb-5 sm:text-center";
   return (
     <li
       className={cn(

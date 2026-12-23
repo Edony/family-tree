@@ -77,7 +77,7 @@ export function NoticeRow({ notice, now, onGo }: { notice: Told; now: number; on
     return (
       <div className="grid gap-2.5 rounded-lg bg-linen/70 px-3 py-2.5 ring-1 ring-walnut/30">
         <div className="flex items-start gap-3">{body}</div>
-        <Button onClick={stillHere} className="min-h-10! justify-self-start px-5! text-[0.9375rem]! sm:ml-[3.25rem]">
+        <Button onClick={stillHere} className="min-h-10! justify-self-start px-5! text-sm! sm:ml-[3.25rem]">
           I’m still here
         </Button>
       </div>

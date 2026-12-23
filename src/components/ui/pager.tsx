@@ -39,7 +39,8 @@ export function Pager({
   bare?: boolean;
 }) {
   if (pages < 2) return null;
-  const step = "grid size-8 cursor-pointer place-items-center rounded-full text-sm transition-colors";
+  // Bigger on a phone, for a finger.
+  const step = "grid size-8 max-sm:size-12 cursor-pointer place-items-center rounded-full text-sm transition-colors";
   return (
     <nav
       aria-label="Pages"
@@ -54,7 +55,7 @@ export function Pager({
           {(page - 1) * size + 1}–{Math.min(page * size, total)} of {total} {noun}
         </p>
       )}
-      <ul className="flex items-center gap-1">
+      <ul className="flex flex-wrap items-center gap-1 max-sm:gap-0">
         <li>
           <button
             type="button"

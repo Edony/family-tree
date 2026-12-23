@@ -56,8 +56,8 @@
   --font-sans: var(--font-instrument), "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   --font-hand: var(--font-cedarville), "Cedarville Cursive", cursive;
 
-  /* 16px is the smallest text anywhere; reading text is 18px. */
-  --text-sm: 1rem;
+  /* 16px is the smallest text anywhere; reading text is 18px. Where the app is drawn smaller, never under 13px. */
+  --text-sm: max(1rem, 13px);
   --text-sm--line-height: 1.5;
   --text-base: 1.125rem;
   --text-base--line-height: 1.6;

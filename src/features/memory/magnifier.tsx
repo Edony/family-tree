@@ -11,6 +11,7 @@ const RADIUS = 96;
 /**
  * The button that takes the magnifier out, or puts it away. While it is out, the button is filled in. A short note
  * under it says what it does, for whoever points at it before trying it (or reaches it with the keyboard).
+ * Not on a phone, where nothing points and it would make the page wider than the screen.
  */
 export function MagnifierButton({
   on,
@@ -37,7 +38,7 @@ export function MagnifierButton({
       <span
         id={id}
         role="tooltip"
-        className="pointer-events-none absolute top-full left-1/2 z-20 mt-3 w-max max-w-80 -translate-x-1/2 sm:max-w-none rounded-xl bg-forest-deep px-4 py-2.5 text-center text-sm leading-snug text-paper opacity-0 shadow-lifted transition-opacity group-hover:opacity-100 group-hover:delay-200 group-has-focus-visible:opacity-100 after:absolute after:bottom-full after:left-1/2 after:-ml-1.5 after:border-6 after:border-transparent after:border-b-forest-deep"
+        className="pointer-events-none absolute top-full left-1/2 z-20 mt-3 w-max -translate-x-1/2 rounded-xl bg-forest-deep px-4 py-2.5 text-center text-sm leading-snug text-paper opacity-0 shadow-lifted transition-opacity group-hover:opacity-100 group-hover:delay-200 group-has-focus-visible:opacity-100 after:absolute after:bottom-full after:left-1/2 after:-ml-1.5 after:border-6 after:border-transparent after:border-b-forest-deep max-sm:hidden"
       >
         {on ? "Put the magnifier away" : "Move it over the words to see them larger"}
       </span>

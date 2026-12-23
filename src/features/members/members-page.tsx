@@ -55,7 +55,8 @@ export function MembersPage() {
     <div className="mx-auto w-full max-w-6xl px-5 pt-8 pb-16 sm:px-8 lg:px-14 lg:pt-14">
       <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
         <h1 className="font-display text-4xl leading-tight font-light text-forest sm:text-[2.75rem]">Family members</h1>
-        <div className="grid w-full grid-cols-2 gap-2.5 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
+        {/* Side by side on a phone; under each other, each on one line, when bigger words need the room. */}
+        <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(10.75rem,1fr))] gap-2.5 whitespace-nowrap sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
           <Button
             variant="outline"
             icon={<UserRoundPlus aria-hidden="true" />}
@@ -64,12 +65,12 @@ export function MembersPage() {
               setRound((now) => now + 1);
               setOpen("profile");
             }}
-            className={cn("max-sm:px-4", !canInvite(currentPersonId) && "col-span-2")}
+            className="max-sm:px-3"
           >
             Add a relative
           </Button>
           {canInvite(currentPersonId) && (
-            <Button icon={<Mail aria-hidden="true" />} onClick={() => setOpen("invite")} className="max-sm:px-4">
+            <Button icon={<Mail aria-hidden="true" />} onClick={() => setOpen("invite")} className="max-sm:px-3">
               Invite
             </Button>
           )}

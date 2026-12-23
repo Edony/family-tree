@@ -101,7 +101,7 @@ export function NotificationBell({ className, here }: { className: string; here:
             <button
               type="button"
               onClick={markAllRead}
-              className="min-h-10 cursor-pointer rounded-sm text-[0.9375rem] font-medium text-forest underline decoration-gold underline-offset-4 hover:decoration-forest"
+              className="min-h-10 cursor-pointer rounded-sm text-sm font-medium text-forest underline decoration-gold underline-offset-4 hover:decoration-forest"
             >
               Mark all as read
             </button>

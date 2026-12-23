@@ -87,7 +87,7 @@ export function ComingUp() {
           return (
             <li
               key={item.key}
-              className="grid grid-cols-[3rem_2.5rem_1fr] items-center gap-3.5 border-b border-line py-4 sm:grid-cols-[3.25rem_2.5rem_1fr]"
+              className="grid grid-cols-[3rem_auto_1fr] items-center gap-3.5 border-b border-line py-4 sm:grid-cols-[3.25rem_auto_1fr]"
             >
               <span className="text-center leading-none">
                 <b className="block font-display text-[1.875rem] font-normal text-forest lining-nums">{day}</b>
@@ -147,7 +147,7 @@ export function StoryPrompt() {
         </h2>
       </div>
       {/* Side by side, short enough to fit beside each other in the narrow column too; on a phone they share the width. */}
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8.75rem,1fr))] gap-2 whitespace-nowrap sm:flex sm:flex-wrap">
         <ButtonLink href={`${ADD_MEMORY}?title=${encodeURIComponent(question)}`} variant="outline" className="px-4!">
           Write it
         </ButtonLink>

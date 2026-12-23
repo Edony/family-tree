@@ -58,6 +58,8 @@ function Concepts() {
 
   return (
     <>
+      {/* The tree draws its own heading; this one is the page's, for screen readers. */}
+      <h1 className="sr-only">Family tree</h1>
       <iframe
         ref={frame}
         src={`/concepts-g/tree-embed.html?me=${currentPersonId}`}

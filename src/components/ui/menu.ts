@@ -37,4 +37,4 @@ export const actionPill =
 
 /** The same, smaller, in a dense list such as the invitations waiting for an answer. */
 export const smallPill =
-  "inline-flex min-h-10 cursor-pointer items-center rounded-full border-2 border-line-strong bg-paper px-3.5 text-[0.9375rem] font-medium text-forest transition-colors hover:border-forest";
+  "inline-flex min-h-10 cursor-pointer items-center rounded-full border-2 border-line-strong bg-paper px-3.5 text-sm font-medium text-forest transition-colors hover:border-forest";

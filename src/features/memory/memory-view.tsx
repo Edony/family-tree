@@ -331,8 +331,8 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             </ul>
           )}
           {memory.text && (
-            // Side by side on a phone too, each taking half the row.
-            <div className="-mb-5 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+            // Side by side on a phone too, each taking half the row; under each other when bigger words need the room.
+            <div className="-mb-5 grid grid-cols-[repeat(auto-fit,minmax(10.75rem,1fr))] gap-2.5 whitespace-nowrap sm:flex sm:flex-wrap">
               <ReadAloud title={memory.title} text={memory.text} by={by?.firstName} className="max-sm:px-3" />
               <MagnifierButton on={magnifier} onChange={setMagnifier} className="max-sm:px-3" />
             </div>
@@ -453,7 +453,7 @@ function VoicePlayer({ memory, children }: { memory: Memory; children?: ReactNod
     <section
       aria-label="The recording"
       className={cn(
-        "grid gap-6 rounded-2xl bg-forest-deep text-on-forest shadow-lifted",
+        "grid grid-cols-[minmax(0,1fr)] gap-6 rounded-2xl bg-forest-deep text-on-forest shadow-lifted",
         large ? "min-h-[22rem] content-between p-6 pt-8 sm:p-10" : "max-w-3xl p-5 sm:p-6",
       )}
     >
@@ -474,7 +474,7 @@ function VoicePlayer({ memory, children }: { memory: Memory; children?: ReactNod
           )}
           <span className="sr-only">{playing ? "Pause" : "Play"} the recording</span>
         </button>
-        <div className="grid min-w-0 flex-1 gap-2">
+        <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] gap-2">
           <div className="relative">
             <Wave seed={memory.id} played={length ? at / length : 0} className="h-12 sm:h-14" />
             <input

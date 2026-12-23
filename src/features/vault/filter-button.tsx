@@ -62,12 +62,18 @@ export function FilterButton({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((now) => !now)}
-        className={cn(menuButton, pickState(inUse), "w-full max-sm:pl-3.5 sm:w-auto")}
+        className={cn(menuButton, pickState(inUse), "w-full max-sm:gap-1! max-sm:pr-2.5! max-sm:pl-3! sm:w-auto")}
       >
         <span className={cn(menuSign, "max-sm:hidden")}>
           <Icon aria-hidden="true" strokeWidth={2} />
         </span>
-        <span className={cn("truncate", inUse && "font-medium")}>
+        {/* On a phone, long or large words take a second line instead of being cut. */}
+        <span
+          className={cn(
+            "text-left max-sm:line-clamp-2 max-sm:leading-tight max-sm:whitespace-normal sm:truncate",
+            inUse && "font-medium",
+          )}
+        >
           <span className="sr-only">{label}: </span>
           {chosen.label}
         </span>

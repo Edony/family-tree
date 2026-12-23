@@ -226,7 +226,7 @@ function YearJump({
               aria-current={open === decade ? "true" : undefined}
               aria-label={inDecade ? `Go to the ${decade}s` : `The ${decade}s, no memories`}
               onClick={() => inDecade && onJump(decade)}
-              className="min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-[1rem] font-medium text-ink-soft ring-1 ring-line transition-colors ring-inset lining-nums tabular-nums hover:bg-linen hover:text-ink disabled:cursor-default disabled:text-ink-soft/40 disabled:ring-line/60 disabled:hover:bg-transparent aria-[current]:bg-forest aria-[current]:text-ivory aria-[current]:ring-forest"
+              className="min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-sm font-medium text-ink-soft ring-1 ring-line transition-colors ring-inset lining-nums tabular-nums hover:bg-linen hover:text-ink disabled:cursor-default disabled:text-ink-soft/40 disabled:ring-line/60 disabled:hover:bg-transparent aria-[current]:bg-forest aria-[current]:text-ivory aria-[current]:ring-forest"
             >
               {decade}s
             </button>

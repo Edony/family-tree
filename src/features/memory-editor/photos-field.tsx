@@ -23,7 +23,7 @@ import { minutes, videoLimitWords, type Draft, type PhotoItem, type Upload, type
 export type SetDraft = (update: (draft: Draft) => Draft) => void;
 
 const small =
-  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3 text-sm font-medium text-forest transition-colors hover:border-forest disabled:cursor-default disabled:opacity-40 disabled:hover:border-line-strong [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex min-h-9 max-sm:min-h-12 max-sm:px-4 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3 text-sm font-medium text-forest transition-colors hover:border-forest disabled:cursor-default disabled:opacity-40 disabled:hover:border-line-strong [&_svg]:size-4 [&_svg]:shrink-0";
 
 /**
  * While there is no back end, an upload is played out: the bar fills in under a second.

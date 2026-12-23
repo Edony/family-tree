@@ -153,7 +153,7 @@ function Portrait({ profile }: { profile: Profile }) {
               <h2 className="text-sm font-medium text-ink-soft">Loves</h2>
               <ul aria-label="Hobbies and interests" className="flex flex-wrap gap-2">
                 {profile.hobbies.map((hobby) => (
-                  <li key={hobby} className="rounded-full bg-sage-light px-3 py-0.5 text-[0.9375rem] text-forest">
+                  <li key={hobby} className="rounded-full bg-sage-light px-3 py-0.5 text-sm text-forest">
                     {hobby}
                   </li>
                 ))}
@@ -190,7 +190,7 @@ function Portrait({ profile }: { profile: Profile }) {
               {remembered ? `Remember ${profile.firstName}` : "Add a memory"}
             </ButtonLink>
           )}
-          {askable && <AskSomeone to={askable} className="w-full" />}
+          {askable && <AskSomeone to={askable} className="w-full max-sm:gap-1.5 max-sm:px-1" />}
         </aside>
       </div>
 

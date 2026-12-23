@@ -88,7 +88,7 @@ export function RecipeFields({
 
 /** The look of the small buttons beside a field, the same as "Add a video". */
 const small =
-  "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3 text-sm font-medium text-forest transition-colors hover:border-forest [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex min-h-9 max-sm:min-h-12 max-sm:px-4 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3 text-sm font-medium text-forest transition-colors hover:border-forest [&_svg]:size-4 [&_svg]:shrink-0";
 
 /**
  * Records from the microphone, here in the browser, and gives back the recording as an address of this tab.

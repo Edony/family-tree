@@ -357,7 +357,7 @@ function Meta({ memory, when, whenOnPhone }: { memory: Memory; when?: string; wh
   const { label, Icon } = memoryKinds[memory.kind];
   const privacy = privacyBadge(memory);
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.9375rem] text-ink-soft lining-nums">
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft lining-nums">
       <span className="inline-flex items-center gap-1.5">
         <Icon aria-hidden="true" className="size-4 text-walnut" strokeWidth={2} />
         {label}

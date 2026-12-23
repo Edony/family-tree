@@ -44,7 +44,7 @@ export function CountBadge({ count, className }: { count: number; className?: st
     <span
       aria-hidden="true"
       className={cn(
-        "grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[0.8125rem] font-semibold text-forest-deep lining-nums",
+        "grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-[max(0.8125rem,11px)] font-semibold text-forest-deep lining-nums",
         className,
       )}
     >

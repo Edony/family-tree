@@ -127,7 +127,7 @@ export function VaultCard({
         >
           {memory.title}
         </Link>
-        <p className="text-[0.9375rem] text-ink-soft lining-nums xl:text-base">
+        <p className="text-sm text-ink-soft lining-nums xl:text-base">
           {draft ? `Last changed on ${formatDate(memory.addedOn)}` : formatWhen(memory.eventDate, memory.dateKnown)}
         </p>
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-3 xl:pt-4">

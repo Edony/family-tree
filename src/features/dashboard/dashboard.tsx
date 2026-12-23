@@ -197,7 +197,7 @@ function Tile({
         )}
         <span className="absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent to-forest-deep/80 px-4 pt-12 pb-3.5 text-ivory">
           <span className="block font-display text-[1.375rem] leading-[1.1] font-medium">{memory.title}</span>
-          <span className="mt-1 block text-[0.9375rem] leading-snug text-ivory/90">
+          <span className="mt-1 block text-sm leading-snug text-ivory/90">
             {formatWhen(memory.eventDate, memory.dateKnown, true)} · added by {memory.by.firstName}
           </span>
         </span>
