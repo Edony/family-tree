@@ -18,7 +18,8 @@ import { PhotoViewer } from "./photo-viewer";
 export type Look = "list" | "strip" | "chapters";
 
 /** The year on the left and its memories beside it, on a screen wide enough for both. */
-export const besideYear = "grid grid-cols-1 gap-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[11rem_minmax(0,1fr)]";
+export const besideYear =
+  "grid grid-cols-1 gap-5 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[11rem_minmax(0,1fr)]";
 
 export function YearOf({ look, year, memories }: { look: Look; year: number; memories: Memory[] }) {
   if (look === "strip") return <StripYear year={year} memories={memories} />;
@@ -286,7 +287,7 @@ function Thumb({ memory, sizes, className }: { memory: Memory; sizes: string; cl
           fill
           sizes={sizes}
           className={cn(
-            "object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+            "object-cover",
             photo.height > photo.width && "object-[50%_25%]",
             old && "contrast-95 sepia-35",
           )}

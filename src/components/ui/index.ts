@@ -1,7 +1,7 @@
 export { Avatar, AvatarGroup } from "./avatar";
 export { Badge, CountBadge, type BadgeTone } from "./badge";
 export { Button, ButtonLink, IconButton, type ButtonSize, type ButtonVariant } from "./button";
-export { Card, MediaCard } from "./card";
+export { boxHover, Card, MediaCard } from "./card";
 export { Checkbox, PasswordInput, TextArea, TextInput } from "./field";
 export { DateInput, formatDay, Select, type Choice } from "./pickers";
 export { actionPill, menuArrow, menuButton, pickState, menuPanel, menuRow, menuSign, smallPill } from "./menu";

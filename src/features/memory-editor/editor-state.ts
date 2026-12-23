@@ -183,14 +183,19 @@ export function problemsOf(draft: Draft, today: string): Problems {
   } else if (draft.keeping === "diary" && !draft.text.trim()) {
     problems.content = "Write the page of the diary.";
   }
+  const what = {
+    recipe: "the family first made it",
+    diary: "it was written",
+    memory: "it happened",
+    voice: "it happened",
+  }[draft.keeping];
   if (draft.dateKnown === "day") {
-    if (!draft.day) problems.day = "Choose the day it happened.";
+    if (!draft.day) problems.day = `Choose the day ${what}.`;
   } else {
     const year = Number(draft.year);
     if (!/^\d{4}$/.test(draft.year) || year < 1800 || year > thisYear) {
-      const what = draft.keeping === "recipe" ? "the family first made it" : "it happened";
       problems.year = `Write the year ${what}, between 1800 and ${thisYear}.`;
-    } else if (draft.dateKnown === "month" && !draft.month) problems.year = "Choose the month it happened.";
+    } else if (draft.dateKnown === "month" && !draft.month) problems.year = `Choose the month ${what}.`;
   }
   if (draft.privacy === "on-date" && (!draft.opensOn || draft.opensOn <= today)) {
     problems.opensOn = "Choose a day in the future for it to open.";

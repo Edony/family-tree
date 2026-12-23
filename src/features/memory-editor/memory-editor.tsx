@@ -25,6 +25,7 @@ import {
 } from "./editor-state";
 import { EditorWaiting } from "./editor-waiting";
 import { KeepingChoice, RecipeFields, VoiceField } from "./kind-fields";
+import { kindWords } from "./kind-words";
 import { PhotosField, type SetDraft } from "./photos-field";
 import { WhoCanSee } from "./who-can-see";
 
@@ -249,6 +250,7 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   }
 
   const { keeping } = draft;
+  const asks = kindWords[letter ? "letter" : keeping];
   const photos = (
     <div id="editor-photos" className="scroll-mt-28">
       {keeping === "voice" ? (
@@ -264,9 +266,14 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   );
   const words = (
     <div id="editor-text" className="grid scroll-mt-28 gap-8">
-      <TitleField value={draft.title} onChange={(title) => change({ title })} error={problems.title} />
+      <TitleField
+        example={asks.title}
+        value={draft.title}
+        onChange={(title) => change({ title })}
+        error={problems.title}
+      />
       <StoryField
-        diary={keeping === "diary"}
+        words={asks.story}
         value={draft.text}
         onChange={(text) => change({ text })}
         error={keeping === "diary" ? problems.content : undefined}
@@ -278,10 +285,10 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     <div className="grid gap-12">
       {/* When and where sit together, as close as the fields within them. */}
       <div id="editor-when" className="grid scroll-mt-28 gap-4">
-        <WhenField draft={draft} change={change} problems={problems} today={today} />
-        <PlaceField draft={draft} change={change} />
+        <WhenField label={asks.when} draft={draft} change={change} problems={problems} today={today} />
+        <PlaceField {...asks.where} draft={draft} change={change} />
       </div>
-      <PeopleField draft={draft} change={change} />
+      <PeopleField label={asks.who} draft={draft} change={change} />
     </div>
   );
   const who = (
@@ -384,7 +391,17 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
   );
 }
 
-function TitleField({ value, onChange, error }: { value: string; onChange: (value: string) => void; error?: string }) {
+function TitleField({
+  example,
+  value,
+  onChange,
+  error,
+}: {
+  example: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}) {
   const id = useId();
   return (
     <div id="editor-title" className="grid scroll-mt-28 gap-2">
@@ -398,7 +415,7 @@ function TitleField({ value, onChange, error }: { value: string; onChange: (valu
         rows={1}
         maxLength={120}
         autoComplete="off"
-        placeholder="Grandma’s garden in summer"
+        placeholder={example}
         value={value}
         onChange={(event) => onChange(event.target.value.replace(/\s*\n\s*/g, " "))}
         onKeyDown={(event) => {
@@ -422,37 +439,30 @@ function TitleField({ value, onChange, error }: { value: string; onChange: (valu
 
 /** The story, written on the ruled lines of the page. For a diary, the page itself. */
 function StoryField({
+  words,
   value,
   onChange,
-  diary,
   error,
 }: {
+  words: (typeof kindWords)["memory"]["story"];
   value: string;
   onChange: (value: string) => void;
-  diary?: boolean;
   error?: string;
 }) {
   const id = useId();
   return (
     <div className="grid gap-2">
       <label htmlFor={id} className="font-medium text-ink">
-        {diary ? (
-          "The page"
-        ) : (
-          <>
-            The story <span className="font-normal text-ink-soft">(optional)</span>
-          </>
-        )}
+        {words.label}
+        {words.optional && <span className="font-normal text-ink-soft"> (optional)</span>}
       </label>
       <p id={`${id}-hint`} className="-mt-1 text-sm text-ink-soft">
-        {diary
-          ? "Copy it as it was written, or say what the day was."
-          : "What happened, who was there, what you remember."}
+        {words.hint}
       </p>
       <textarea
         id={id}
         name="story"
-        placeholder="Start with what you remember most"
+        placeholder={words.example}
         rows={7}
         maxLength={10000}
         value={value}

@@ -56,7 +56,7 @@ export function MemoryCard({ memory, wide }: { memory: Memory; wide?: boolean })
               <span aria-hidden="true" className={cn(print, "-rotate-[1.5deg]")} />
             </>
           )}
-          <span className="relative block bg-paper p-2.5 shadow-[0_1px_2px_rgb(28_36_32/0.08),0_14px_24px_-18px_rgb(28_36_32/0.4)] ring-1 ring-gold/25 transition duration-300 group-hover:-translate-y-0.75 group-hover:shadow-[0_1px_2px_rgb(28_36_32/0.08),0_22px_30px_-18px_rgb(28_36_32/0.45)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+          <span className="relative block bg-paper p-2.5 shadow-soft ring-1 ring-gold/25 transition-shadow group-hover:shadow-lifted">
             {photo ? (
               <span className={cn("relative block overflow-hidden bg-linen", wide ? "aspect-[16/9]" : "aspect-[4/3]")}>
                 <Image
@@ -109,7 +109,7 @@ export function MemoryCard({ memory, wide }: { memory: Memory; wide?: boolean })
             ref={opener}
             type="button"
             onClick={() => setViewing(true)}
-            className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-forest-deep/80 px-3 text-sm font-medium text-ivory lining-nums after:absolute after:-inset-y-1.5 after:inset-x-0 backdrop-blur-sm transition duration-300 group-hover:-translate-y-0.75 hover:bg-forest-deep motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+            className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-forest-deep/80 px-3 text-sm font-medium text-ivory lining-nums after:absolute after:-inset-y-1.5 after:inset-x-0 backdrop-blur-sm transition-colors hover:bg-forest-deep"
           >
             <Images aria-hidden="true" className="size-4" strokeWidth={2} />
             {count}
@@ -252,7 +252,7 @@ function Listen({ memory }: { memory: Memory }) {
       <button
         type="button"
         onClick={() => (playing ? sound.current?.pause() : sound.current?.play())}
-        className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-paper/95 px-3 text-sm font-medium text-forest lining-nums after:absolute after:-inset-y-1.5 after:inset-x-0 shadow-soft transition duration-300 group-hover:-translate-y-0.75 hover:bg-paper motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+        className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-paper/95 px-3 text-sm font-medium text-forest lining-nums after:absolute after:-inset-y-1.5 after:inset-x-0 shadow-soft transition-colors hover:bg-paper"
       >
         {playing ? (
           <Pause aria-hidden="true" className="size-4 fill-current" />

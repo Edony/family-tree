@@ -4,7 +4,7 @@ import { Ellipsis, Flower2, MessageCircleQuestion, UserRound, UserRoundCheck, Us
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Badge, Button, Modal, menuPanel, menuRow, useToast } from "@/components/ui";
+import { Badge, boxHover, Button, Modal, menuPanel, menuRow, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { yearOf } from "@/lib/dates";
 import { type Relative } from "./members-data";
@@ -54,10 +54,7 @@ function Portrait({ person }: { person: Relative }) {
           fill
           sizes="(min-width: 640px) 256px, 160px"
           unoptimized={!person.photo.startsWith("/")}
-          className={cn(
-            "object-cover object-[50%_25%] transition duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
-            remembered && "sepia-30",
-          )}
+          className={cn("object-cover object-[50%_25%]", remembered && "sepia-30")}
         />
       ) : (
         <span aria-hidden="true" className="font-display text-2xl text-forest sm:text-4xl">
@@ -100,7 +97,12 @@ export function MemberCard({ person, founderView }: { person: Relative; founderV
   const card =
     "flex h-full items-center gap-4 py-4 pr-14 pl-4 text-left sm:flex-col sm:gap-0 sm:px-4 sm:pt-6 sm:pb-5 sm:text-center";
   return (
-    <li className="group relative rounded-xl bg-paper shadow-[0_1px_2px_rgb(28_36_32/0.06),0_12px_28px_-20px_rgb(28_36_32/0.45)] ring-1 ring-line transition duration-300 has-[[aria-expanded=true]]:z-30 has-[a:hover]:-translate-y-0.5 has-[a:hover]:shadow-over motion-reduce:transition-none motion-reduce:has-[a:hover]:translate-y-0">
+    <li
+      className={cn(
+        "group relative rounded-xl bg-paper shadow-soft ring-1 ring-line has-[[aria-expanded=true]]:z-30",
+        boxHover,
+      )}
+    >
       <Link href={`/members/${person.id}?from=members`} className={cn(card, "rounded-xl")}>
         {inside}
       </Link>

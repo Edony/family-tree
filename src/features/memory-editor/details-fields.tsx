@@ -77,7 +77,7 @@ export function Choices<T extends string>({
 }
 
 /** When it happened, told only as far as it is known: a day, a month, a year, or a guess at the year. */
-export function WhenField({ draft, change, problems, today }: FieldsProps) {
+export function WhenField({ label, draft, change, problems, today }: FieldsProps & { label: string }) {
   const id = useId();
   const recipe = draft.keeping === "recipe";
   const year = (label: string) => (
@@ -96,9 +96,7 @@ export function WhenField({ draft, change, problems, today }: FieldsProps) {
   );
   return (
     <fieldset className="grid gap-5">
-      <legend className="mb-4 font-display text-2xl text-ink">
-        {recipe ? "Since when has the family made it?" : "When did it happen?"}
-      </legend>
+      <legend className="mb-4 font-display text-2xl text-ink">{label}</legend>
       {/* A recipe didn't happen on a day, so say why a year is asked for. */}
       {recipe && (
         <p className="-mt-5 text-sm text-ink-soft">Roughly is fine. It puts the recipe in its place on the Timeline.</p>
@@ -149,13 +147,18 @@ export function WhenField({ draft, change, problems, today }: FieldsProps) {
 /** Places already written on the family's memories, offered as they type. */
 const knownPlaces = [...new Set(family.memories.map((memory) => memory.place).filter(Boolean))] as string[];
 
-export function PlaceField({ draft, change }: Pick<FieldsProps, "draft" | "change">) {
+export function PlaceField({
+  label,
+  example,
+  draft,
+  change,
+}: Pick<FieldsProps, "draft" | "change"> & { label: string; example: string }) {
   const id = useId();
   return (
     <>
       <TextInput
-        label="Where it happened"
-        placeholder="e.g. Whitstable, Kent"
+        label={label}
+        placeholder={example}
         name="place"
         optional
         maxLength={80}
@@ -239,11 +242,11 @@ export function PeoplePicker({
   );
 }
 
-export function PeopleField({ draft, change }: Pick<FieldsProps, "draft" | "change">) {
+export function PeopleField({ label, draft, change }: Pick<FieldsProps, "draft" | "change"> & { label: string }) {
   return (
     <PeoplePicker
       big
-      label="Who is in it?"
+      label={label}
       people={family.people}
       chosen={draft.people}
       onChange={(people) => change({ people })}

@@ -17,6 +17,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Avatar,
+  boxHover,
   Button,
   ButtonLink,
   DateInput,
@@ -206,7 +207,6 @@ function Pile({ title, children }: { title: string; children: ReactNode }) {
 /* One letter is one slim row: the envelope, who it is from, and, when it is time, the button to open it. */
 const row =
   "group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 rounded-sm p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5";
-const lifts = "transition hover:-translate-y-0.5 motion-reduce:hover:translate-y-0";
 const openIt =
   "col-span-2 inline-flex min-h-tap items-center justify-center rounded-full px-8 font-medium transition-colors sm:col-span-1";
 
@@ -223,7 +223,9 @@ function About({ letter, line }: { letter: Letter; line: string }) {
           decorative
           className={cn(letter.afterPassing && "grayscale")}
         />
-        <span className="font-display text-xl leading-tight text-ink sm:text-2xl">From {by.firstName}</span>
+        <span className="font-display text-xl leading-tight text-ink group-hover:text-forest sm:text-2xl">
+          From {by.firstName}
+        </span>
       </span>
       <span className="text-ink-soft lining-nums">{line}</span>
       {letter.note && <span className="mt-1 font-hand text-lg leading-snug text-walnut">{letter.note}</span>}
@@ -279,11 +281,7 @@ function Waiting({ letter }: { letter: Letter }) {
   return (
     <Link
       href={openHref(letter)}
-      className={cn(
-        row,
-        lifts,
-        passed ? "bg-[#EEEAE2] ring-1 ring-line" : "bg-paper shadow-soft ring-1 ring-line hover:shadow-lifted",
-      )}
+      className={cn(row, boxHover, passed ? "bg-[#EEEAE2] ring-1 ring-line" : "bg-paper shadow-soft ring-1 ring-line")}
     >
       <Envelope kind={passed ? "passed" : "waiting"} />
       <About
@@ -481,14 +479,16 @@ function WrittenRow({ memory, today }: { memory: Memory; today: string }) {
     <div
       className={cn(
         row,
-        "grid-cols-[auto_minmax(0,1fr)_auto]! items-start bg-paper shadow-soft ring-1 ring-line sm:items-center",
+        boxHover,
+        "relative grid-cols-[auto_minmax(0,1fr)_auto]! items-start bg-paper shadow-soft ring-1 ring-line sm:items-center",
       )}
     >
       <Envelope kind={passed ? "passed" : open ? "coming" : "waiting"} to={names[0] ?? "Family"} />
       <span className="grid min-w-0 gap-1">
+        {/* The link reaches over the whole row, under the three dots. */}
         <Link
           href={`/memories/${memory.id}`}
-          className="font-display text-xl leading-tight text-ink underline-offset-4 hover:text-forest hover:underline sm:text-2xl"
+          className="font-display text-xl leading-tight text-ink after:absolute after:inset-0 after:rounded-sm group-hover:text-forest focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-forest sm:text-2xl"
         >
           {memory.title}
         </Link>

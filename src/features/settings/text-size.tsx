@@ -35,16 +35,17 @@ export function TextSize() {
   const chosen = useSyncExternalStore(subscribe, current, () => "standard");
   return (
     <Section id="text-size" title="Text size" text="Make the words bigger. It changes at once, on this device.">
-      <fieldset className="mt-6">
+      <fieldset className="@container mt-6">
         <legend className="sr-only">Text size</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
+        {/* Under each other where three would leave too little room for the words. */}
+        <div className="grid gap-3 sm:@2xs:grid-cols-3">
           {sizes.map(({ id, label, sample }) => (
             <label
               key={id}
               className={cn(
-                "grid min-h-32 cursor-pointer place-items-center content-center gap-2 rounded-xl border-2 p-4 text-center transition-colors",
+                "group grid min-h-32 cursor-pointer place-items-center content-center gap-2 rounded-xl border-2 px-1 py-4 text-center transition-colors",
                 "has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-forest",
-                chosen === id ? "border-forest bg-sage-light" : "border-line-strong bg-paper hover:border-forest",
+                chosen === id ? "border-forest bg-sage-light" : "border-line-strong bg-paper hover:bg-sage-light/25",
               )}
             >
               <input
@@ -58,7 +59,9 @@ export function TextSize() {
               <span aria-hidden="true" className={cn("font-display leading-none text-forest", sample)}>
                 Aa
               </span>
-              <span className={cn("font-medium", chosen === id ? "text-forest" : "text-ink")}>{label}</span>
+              <span className={cn("font-medium", chosen === id ? "text-forest" : "text-ink group-hover:text-forest")}>
+                {label}
+              </span>
             </label>
           ))}
         </div>

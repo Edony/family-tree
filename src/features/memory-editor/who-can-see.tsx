@@ -1,8 +1,8 @@
 "use client";
 
-import { CalendarHeart, Hourglass, Lock, ShieldCheck, UsersRound } from "lucide-react";
+import { CalendarHeart, Hourglass, Lock, Mail, ShieldCheck, UsersRound } from "lucide-react";
 import Link from "next/link";
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import { DateInput, pickState } from "@/components/ui";
 import { currentPersonId, family, getPerson } from "@/data/mock-family";
 import type { Privacy } from "@/data/types";
@@ -58,7 +58,7 @@ function eighteenths(today: string) {
 
 /**
  * Who can see the memory: the four levels, each on its own card. The two that keep a memory sealed
- * open below like an envelope, with what they need: the day, who it is for, and whether they may know it is coming.
+ * open below on a sheet of their own, with what they need: the day, who it is for, and whether they may know it is coming.
  */
 export function WhoCanSee({ draft, change, problems, today }: Props) {
   const id = useId();
@@ -118,34 +118,21 @@ export function WhoCanSee({ draft, change, problems, today }: Props) {
       </fieldset>
 
       {sealed && (
-        <Envelope>
+        <div className="grid animate-rise gap-8 rounded-xl bg-paper px-5 py-6 shadow-soft ring-1 ring-line sm:p-8">
+          <span
+            aria-hidden="true"
+            className="-mb-3 grid size-12 place-items-center rounded-full bg-gold-soft text-walnut"
+          >
+            <Mail className="size-6" strokeWidth={1.75} />
+          </span>
           {draft.privacy === "on-date" ? (
             <OnDate draft={draft} change={change} problems={problems} today={today} />
           ) : (
             <AfterPassing draft={draft} change={change} problems={problems} />
           )}
-        </Envelope>
+        </div>
       )}
     </section>
-  );
-}
-
-/** The sealed choices sit inside an envelope: the paper, its flap, and a wax seal in the middle. */
-function Envelope({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative mt-4 animate-rise rounded-lg bg-gold-soft/70 shadow-soft ring-1 ring-gold/40">
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-20 rounded-t-lg bg-[linear-gradient(to_bottom_right,transparent_49.5%,rgb(176_138_98/0.28)_50%,transparent_50.5%),linear-gradient(to_bottom_left,transparent_49.5%,rgb(176_138_98/0.28)_50%,transparent_50.5%)] bg-[length:50%_100%] bg-[position:left_top,right_top] bg-no-repeat sm:h-24"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute top-14 left-1/2 grid size-12 -translate-x-1/2 place-items-center rounded-full bg-walnut font-display text-xl text-gold-soft italic shadow-[0_3px_8px_rgb(60_40_20/0.35),inset_0_0_0_3px_rgb(255_255_255/0.12)] sm:top-18"
-      >
-        {family.name.replace(/^The /, "").charAt(0)}
-      </span>
-      <div className="grid gap-8 px-5 pt-32 pb-7 sm:px-10 sm:pt-38 sm:pb-10">{children}</div>
-    </div>
   );
 }
 

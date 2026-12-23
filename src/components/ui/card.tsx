@@ -13,6 +13,9 @@ const tones = {
   forest: "bg-forest text-on-forest",
 };
 
+/** What every box that opens something does under the mouse: its shadow grows. Its title turns green with it. */
+export const boxHover = "transition-shadow hover:shadow-lifted";
+
 /** A sheet of paper for anything that belongs together. */
 export function Card({ tone = "paper", className, ...rest }: CardProps) {
   return <div {...rest} className={cn("rounded-lg p-6 sm:p-8", tones[tone], className)} />;
@@ -35,7 +38,8 @@ export function MediaCard({ href, title, meta, children, photo, focus = "50% 35%
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-lg border border-line bg-paper shadow-soft transition-shadow focus-within:shadow-lifted hover:shadow-lifted",
+        "group relative flex flex-col overflow-hidden rounded-lg border border-line bg-paper shadow-soft focus-within:shadow-lifted",
+        boxHover,
         className,
       )}
     >
@@ -53,7 +57,10 @@ export function MediaCard({ href, title, meta, children, photo, focus = "50% 35%
       )}
       <div className="grid content-start gap-2 p-6">
         <h3 className="text-xl">
-          <Link href={href} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-forest">
+          <Link
+            href={href}
+            className="group-hover:text-forest after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-forest"
+          >
             {title}
           </Link>
         </h3>

@@ -4,7 +4,7 @@ import { ImagePlus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { ButtonLink } from "@/components/ui";
+import { boxHover, ButtonLink } from "@/components/ui";
 import { ADD_MEMORY } from "@/features/app-shell/places";
 import { cn } from "@/lib/cn";
 import { formatWhen } from "@/lib/dates";
@@ -181,17 +181,14 @@ function Tile({
   const photo = memory.photo!;
   return (
     <li className={cn("min-h-0", className)}>
-      <Link href={memoryHref(memory.id)} className="group relative block size-full overflow-hidden bg-linen">
+      <Link href={memoryHref(memory.id)} className={cn("relative block size-full overflow-hidden bg-linen", boxHover)}>
         <Image
           src={photo.src}
           alt={photo.alt}
           fill
           sizes={sizes}
           priority={isNew}
-          className={cn(
-            "object-cover transition-transform duration-500 group-hover:scale-[1.03]",
-            photo.height > photo.width ? "object-[50%_25%]" : "object-center",
-          )}
+          className={cn("object-cover", photo.height > photo.width ? "object-[50%_25%]" : "object-center")}
         />
         {isNew && (
           <span className="absolute top-3.5 left-3.5 rounded-[2px] bg-ivory px-2.5 py-1 text-sm font-semibold text-forest">

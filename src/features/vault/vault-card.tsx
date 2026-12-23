@@ -4,7 +4,7 @@ import { Ellipsis, Eye, Feather, Hourglass, Lock, Mail, PencilLine, Play, Trash2
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Badge, Button, Modal, menuPanel, menuRow, useToast } from "@/components/ui";
+import { Badge, boxHover, Button, Modal, menuPanel, menuRow, useToast } from "@/components/ui";
 import { getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
@@ -62,7 +62,7 @@ function Cover({ memory }: { memory: Memory }) {
           sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 100vw"
           unoptimized={memory.photo.src.startsWith("blob:")}
           className={cn(
-            "object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+            "object-cover",
             memory.photo.height > memory.photo.width && "object-[50%_25%]",
             old && "contrast-95 sepia-35",
           )}
@@ -112,7 +112,12 @@ export function VaultCard({
   const opens = `/memories/${memory.id}${draft ? "/edit" : ""}?${fromVault(back)}`;
   const { reveal } = memory;
   return (
-    <article className="group relative flex h-full flex-col rounded-xl has-[[aria-expanded=true]]:z-30 bg-paper shadow-[0_1px_2px_rgb(28_36_32/0.06),0_12px_28px_-20px_rgb(28_36_32/0.45)] ring-1 ring-line transition duration-300 hover:-translate-y-0.5 hover:shadow-over motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <article
+      className={cn(
+        "group relative flex h-full flex-col rounded-xl bg-paper shadow-soft ring-1 ring-line has-[[aria-expanded=true]]:z-30",
+        boxHover,
+      )}
+    >
       <Cover memory={memory} />
       <div className="flex flex-1 flex-col gap-0.5 px-4 pt-3 pb-4 xl:gap-1 xl:px-5 xl:pt-4 xl:pb-5">
         {/* The whole card opens it; the options sit above. */}

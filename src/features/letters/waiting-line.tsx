@@ -3,7 +3,7 @@
 import { ChevronRight, Mail } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Avatar } from "@/components/ui";
+import { Avatar, boxHover } from "@/components/ui";
 import { fullName } from "@/data/mock-family";
 import { cn } from "@/lib/cn";
 import { LETTERS, openHref, useLetters } from "./letters";
@@ -17,7 +17,10 @@ function Line({ className }: { className?: string }) {
     <div className={className}>
       <Link
         href={one ? openHref(first) : LETTERS}
-        className="group flex min-h-tap items-center gap-4 rounded-sm bg-paper px-4 py-3 shadow-soft ring-1 ring-gold/30 transition-colors hover:ring-gold/70 sm:px-5"
+        className={cn(
+          "flex min-h-tap items-center gap-4 rounded-sm bg-paper px-4 py-3 shadow-soft ring-1 ring-gold/30 sm:px-5",
+          boxHover,
+        )}
       >
         {one ? (
           <Avatar
@@ -40,10 +43,7 @@ function Line({ className }: { className?: string }) {
             ? `A letter from ${first.by.firstName} is waiting for you`
             : `${waiting.length} letters are waiting for you`}
         </span>
-        <ChevronRight
-          aria-hidden="true"
-          className="size-5 shrink-0 text-ink-soft transition-transform group-hover:translate-x-0.5"
-        />
+        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-ink-soft" />
       </Link>
     </div>
   );

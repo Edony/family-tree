@@ -47,7 +47,7 @@ export function OnThisDay() {
                       alt={memory.photo.alt}
                       fill
                       sizes="(min-width: 640px) 136px, 112px"
-                      className="object-cover object-[50%_30%] sepia-20 transition-transform duration-500 group-hover:scale-105"
+                      className="object-cover object-[50%_30%] sepia-20"
                     />
                   )}
                 </span>
