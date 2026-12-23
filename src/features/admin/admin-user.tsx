@@ -158,11 +158,9 @@ export function UserActions({ user, inRow = false }: { user: User; inRow?: boole
   const suspended = user.status === "suspended";
 
   const actions: Action[] = [
-    { label: "Change email", Icon: Mail, onSelect: () => ask("email") },
-    suspended
-      ? { label: "Lift suspension", Icon: Undo2, onSelect: () => ask("lift") }
-      : { label: "Suspend", Icon: Ban, onSelect: () => ask("suspend") },
+    // Help with the account first, then the family, and last what shuts someone out.
     { label: "Send password reset", Icon: KeyRound, onSelect: () => ask("reset") },
+    { label: "Change email", Icon: Mail, onSelect: () => ask("email") },
     ...(family && !founder
       ? [
           {
@@ -183,6 +181,9 @@ export function UserActions({ user, inRow = false }: { user: User; inRow?: boole
           },
         ]
       : []),
+    suspended
+      ? { label: "Lift suspension", Icon: Undo2, onSelect: () => ask("lift") }
+      : { label: "Suspend", Icon: Ban, onSelect: () => ask("suspend") },
     { label: "Delete account", Icon: Trash2, onSelect: () => ask("delete"), danger: true },
   ];
 

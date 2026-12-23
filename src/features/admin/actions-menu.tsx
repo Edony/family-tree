@@ -108,7 +108,7 @@ export function ActionsMenu({ label, actions, inRow = false }: { label: string; 
                 menuRow,
                 "[&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-walnut",
                 (note || blocked) && "py-2",
-                danger && "text-danger hover:bg-danger-soft [&_svg]:text-danger",
+                danger && "text-danger! hover:bg-danger-soft! [&_svg]:text-danger!",
                 blocked && "cursor-not-allowed text-ink-faint hover:bg-transparent [&_svg]:text-ink-faint",
               )}
             >
