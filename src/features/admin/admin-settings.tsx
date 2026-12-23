@@ -100,7 +100,7 @@ function Rules() {
             />
           ))}
         </div>
-        <Button type="submit" loading={busy} disabled={!changed.length} className="justify-self-start">
+        <Button type="submit" loading={busy} disabled={!changed.length} className="max-sm:w-full sm:justify-self-end">
           Save
         </Button>
       </form>
@@ -153,17 +153,18 @@ function Team() {
           </li>
         ))}
       </ul>
-      <Button
-        variant="outline"
-        icon={<UserPlus aria-hidden="true" />}
-        className="mt-5"
-        onClick={() => {
-          setRound((now) => now + 1);
-          setInviting(true);
-        }}
-      >
-        Invite to the team
-      </Button>
+      <div className="mt-5 grid sm:justify-end">
+        <Button
+          variant="outline"
+          icon={<UserPlus aria-hidden="true" />}
+          onClick={() => {
+            setRound((now) => now + 1);
+            setInviting(true);
+          }}
+        >
+          Invite to the team
+        </Button>
+      </div>
 
       {inviting && <InviteDialog key={round} team={team} onClose={() => setInviting(false)} />}
       {removing && (

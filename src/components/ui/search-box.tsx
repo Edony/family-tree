@@ -30,7 +30,7 @@ export function SearchBox({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={hint ?? label}
-        className="block min-h-tap w-full rounded-full border-2 border-line-strong bg-paper py-2 pr-2 pl-11 text-ink transition-colors placeholder:text-ink-faint hover:border-forest focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10 focus-visible:outline-none"
+        className="block min-h-tap w-full rounded-full border-2 border-line-strong bg-paper py-1 pr-2 pl-11 text-ink transition-colors placeholder:text-ink-faint hover:border-forest focus-visible:border-forest focus-visible:ring-4 focus-visible:ring-forest/10 focus-visible:outline-none"
       />
     </label>
   );

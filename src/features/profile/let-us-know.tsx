@@ -1,10 +1,12 @@
 "use client";
 
-import { Check, ShieldCheck } from "lucide-react";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { Button, Modal, TextArea, useToast } from "@/components/ui";
+import { Check, FileText, Paperclip, ShieldCheck, Trash2 } from "lucide-react";
+import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { actionPill, Button, Modal, TextArea, useToast } from "@/components/ui";
 import { WAITING_DAYS } from "@/data/mock-admin";
 import { aMoment } from "@/lib/a-moment";
+import { cn } from "@/lib/cn";
+import { isPhoto } from "@/lib/photo-files";
 
 /*
  * For a trusted contact: the one way to tell us that a member who chose them has passed away. It is on that member's
@@ -66,6 +68,7 @@ export function LetUsKnow({ id, firstName }: { id: string; firstName: string }) 
   const done = useTold(id);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
+  const [proof, setProof] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
 
@@ -110,17 +113,78 @@ export function LetUsKnow({ id, firstName }: { id: string; firstName: string }) 
           </>
         }
       >
-        <form id={`let-us-know-${id}`} onSubmit={send}>
+        <form id={`let-us-know-${id}`} onSubmit={send} className="grid grid-cols-[minmax(0,1fr)] gap-5">
           <TextArea
             label="A few words for our team"
             optional
             rows={3}
             value={note}
             onChange={(event) => setNote(event.target.value)}
-            hint="When and where, if you know. We may ask you for a death notice."
+            hint="When and where, if you know."
           />
+          <DocumentField file={proof} onChange={setProof} />
         </form>
       </Modal>
     </>
+  );
+}
+
+/** A death notice or the like, for the team that checks: a PDF or a photo. */
+function DocumentField({ file, onChange }: { file: File | null; onChange: (file: File | null) => void }) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState("");
+
+  function choose(chosen: File) {
+    const fits = isPhoto(chosen) || /\.pdf$/i.test(chosen.name);
+    setProblem(fits ? "" : "Choose a PDF or a photo.");
+    if (fits) onChange(chosen);
+  }
+
+  return (
+    <div role="group" aria-labelledby={id} className="grid grid-cols-[minmax(0,1fr)] gap-2">
+      <p id={id} className="font-medium text-ink">
+        A document <span className="font-normal text-ink-soft">(optional)</span>
+      </p>
+      <p className="-mt-1 text-sm text-ink-soft">A death notice, for example. A PDF or a photo.</p>
+      {file ? (
+        <p className="flex min-h-tap items-center gap-3 rounded-md bg-ivory pl-4 ring-1 ring-line">
+          <FileText aria-hidden="true" className="size-5 shrink-0 text-walnut" />
+          <span className="min-w-0 flex-1 truncate text-ink">{file.name}</span>
+          <button
+            type="button"
+            title="Remove the document"
+            onClick={() => onChange(null)}
+            className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full text-ink-soft transition-colors hover:text-danger"
+          >
+            <Trash2 aria-hidden="true" className="size-5" />
+            <span className="sr-only">Remove the document</span>
+          </button>
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          className={cn(actionPill, "justify-center sm:justify-self-start")}
+        >
+          <Paperclip aria-hidden="true" />
+          Add a document
+        </button>
+      )}
+      <p role="alert" className="text-sm font-medium text-danger empty:hidden">
+        {problem}
+      </p>
+      <input
+        ref={input}
+        type="file"
+        accept="application/pdf,image/*,.heic,.heif"
+        hidden
+        onChange={(event) => {
+          const chosen = event.target.files?.[0];
+          event.target.value = "";
+          if (chosen) choose(chosen);
+        }}
+      />
+    </div>
   );
 }

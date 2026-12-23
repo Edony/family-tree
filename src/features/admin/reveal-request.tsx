@@ -123,10 +123,12 @@ export function RevealRequestPage({ id }: { id: string }) {
                   )}
                 </dd>
               </div>
-              <div className="sm:col-span-2">
-                <dt className="text-sm text-ink-soft">Their note</dt>
-                <dd className="mt-1 font-display text-xl text-pretty text-ink">“{request.note}”</dd>
-              </div>
+              {request.note && (
+                <div className="sm:col-span-2">
+                  <dt className="text-sm text-ink-soft">Their note</dt>
+                  <dd className="mt-1 font-display text-xl text-pretty text-ink">“{request.note}”</dd>
+                </div>
+              )}
             </dl>
           </section>
 

@@ -46,7 +46,8 @@ export interface RevealRequest {
   relation: string;
   /** How many days ago */
   daysAgo: number;
-  note: string;
+  /** A few words of theirs, if they wrote any */
+  note?: string;
   /** The name of what they sent with it */
   document?: string;
   /** Memories sealed for after the member's passing, and how many people they go to */
@@ -600,7 +601,6 @@ export const revealRequests: RevealRequest[] = [
     reportedBy: "lucia",
     relation: "His wife",
     daysAgo: 21,
-    note: "I made a mistake, I am sorry.",
     sealed: 1,
     recipients: 1,
     stillHere: true,

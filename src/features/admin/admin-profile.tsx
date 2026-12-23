@@ -87,7 +87,7 @@ function ProfileForm({ me }: { me: Me }) {
             error={problems.lastName}
           />
         </div>
-        <Button type="submit" loading={busy} disabled={!changed} className="justify-self-start">
+        <Button type="submit" loading={busy} disabled={!changed} className="max-sm:w-full sm:justify-self-end">
           Save
         </Button>
       </form>
