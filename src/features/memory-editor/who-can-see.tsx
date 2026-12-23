@@ -319,7 +319,7 @@ function AfterPassing({ draft, change, problems }: Omit<Props, "today">) {
             </p>
           </div>
           <Link
-            href="/settings#trusted-contacts"
+            href="/settings?show=trusted-contacts"
             className="inline-flex min-h-13 items-center justify-center rounded-full bg-forest px-6 font-medium text-on-forest transition-colors hover:bg-forest-deep max-sm:w-full sm:ml-9"
           >
             Choose trusted contacts

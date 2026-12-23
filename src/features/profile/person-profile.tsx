@@ -242,7 +242,7 @@ function Facts({ profile }: { profile: Profile }) {
 function Actions({ profile, onEdit, onInvite }: { profile: Profile; onEdit: () => void; onInvite: () => void }) {
   if (profile.you) {
     return (
-      <ButtonLink href="/settings#my-profile" variant="outline" icon={<PencilLine aria-hidden="true" />}>
+      <ButtonLink href="/settings?show=my-profile" variant="outline" icon={<PencilLine aria-hidden="true" />}>
         Edit profile
       </ButtonLink>
     );

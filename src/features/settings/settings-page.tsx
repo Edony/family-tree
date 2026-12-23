@@ -1,7 +1,9 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { Suspense, useSyncExternalStore, type ReactNode } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
 import { currentPersonId } from "@/data/mock-family";
 import { cn } from "@/lib/cn";
 import { AppPage } from "@/features/app-shell/app-page";
@@ -33,28 +35,23 @@ const parts: Part[] = [
 ];
 
 /**
- * The part of the page in the address, such as #trusted-contacts, so every part can be linked to.
- * The router changes the address without a hashchange, so the Navigation API is listened to as well,
- * read a moment later: the router changes the address while it is still drawing, when the page can't redraw.
- */
-function subscribe(changed: () => void) {
-  const later = () => queueMicrotask(changed);
-  window.addEventListener("hashchange", changed);
-  const navigation = (window as { navigation?: EventTarget }).navigation;
-  navigation?.addEventListener("currententrychange", later);
-  return () => {
-    window.removeEventListener("hashchange", changed);
-    navigation?.removeEventListener("currententrychange", later);
-  };
-}
-const hash = () => window.location.hash.slice(1);
-
-/**
  * One part at a time, chosen from the list beside it. On a phone the list comes first, the way a phone's own settings do:
- * a part opens on its own, with the way back to the list above it.
+ * a part opens on its own, with the way back to the list above it. The part is in the address, such as
+ * ?show=trusted-contacts, so every part can be linked to.
  */
 export function SettingsPage() {
-  const asked = useSyncExternalStore(subscribe, hash, () => "");
+  return (
+    <Suspense fallback={<Parts asked={null} />}>
+      <AskedPart />
+    </Suspense>
+  );
+}
+
+function AskedPart() {
+  return <Parts asked={useSearchParams().get("show")} />;
+}
+
+function Parts({ asked }: { asked: string | null }) {
   const chosen = parts.find((part) => part.id === asked);
   const shown = chosen ?? parts[0];
 
@@ -82,8 +79,8 @@ export function SettingsPage() {
                   const here = part === shown;
                   return (
                     <li key={part.id}>
-                      <a
-                        href={`#${part.id}`}
+                      <Link
+                        href={`/settings?show=${part.id}`}
                         aria-current={here ? "page" : undefined}
                         className={cn(
                           "flex min-h-13 items-center transition-colors",
@@ -96,7 +93,7 @@ export function SettingsPage() {
                       >
                         {part.label}
                         <ChevronRight aria-hidden="true" className="size-5 text-ink-soft lg:hidden" />
-                      </a>
+                      </Link>
                     </li>
                   );
                 })}

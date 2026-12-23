@@ -60,13 +60,20 @@ export function NotificationBell({ className, here }: { className: string; here:
     function onResize() {
       if (node?.matches(":popover-open")) node.hidePopover();
     }
+    // Older iPhones don't close it on a tap elsewhere, as other browsers do on their own.
+    function onAway(event: PointerEvent) {
+      const at = event.target as Node;
+      if (node?.matches(":popover-open") && !node.contains(at) && !opener.current?.contains(at)) node.hidePopover();
+    }
     node.addEventListener("beforetoggle", onBefore);
     node.addEventListener("toggle", onToggle);
     addEventListener("resize", onResize);
+    document.addEventListener("pointerdown", onAway);
     return () => {
       node.removeEventListener("beforetoggle", onBefore);
       node.removeEventListener("toggle", onToggle);
       removeEventListener("resize", onResize);
+      document.removeEventListener("pointerdown", onAway);
     };
   }, []);
 

@@ -158,7 +158,7 @@ const EDGE = 16;
 
 /** The place on this screen a bubble points at. */
 const spotOf = (name: string) =>
-  [...document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)].find((spot) => spot.checkVisibility());
+  [...document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)].find((spot) => spot.getClientRects().length > 0);
 
 /**
  * One bubble, beside its place: to the right of the menu on a computer, above or below it on a phone. The place

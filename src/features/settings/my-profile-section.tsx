@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { Button } from "@/components/ui";
+import { AskBeforeLeaving, Button } from "@/components/ui";
 import { currentPersonId } from "@/data/mock-family";
 import { useProfile, type Profile } from "@/features/profile/profile-data";
 import { useProfileForm } from "@/features/profile/profile-form";
@@ -31,6 +31,7 @@ function MyProfileForm({ profile }: { profile: Profile }) {
           Save
         </Button>
       </form>
+      <AskBeforeLeaving unsaved={() => changed && !busy} />
     </Section>
   );
 }

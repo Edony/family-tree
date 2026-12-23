@@ -3,7 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { Button, Modal, useToast } from "@/components/ui";
+import { AskBeforeLeaving, Button, Modal, useToast } from "@/components/ui";
 import { getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
@@ -89,8 +89,6 @@ export function MemoryEditor({ memory, before }: { memory?: Memory; before?: Mem
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState<"save" | "draft" | "delete" | null>(null);
   const [asking, setAsking] = useState(false);
-  // A link or "Back" pressed with changes not yet saved: it waits here until the member says to leave.
-  const [leaving, setLeaving] = useState<HTMLElement | null>(null);
   const changed = useRef(false);
   // Set once the memory is saved, kept as a draft or deleted: the page then starts afresh next time.
   const finished = useRef(false);
@@ -130,47 +128,6 @@ export function MemoryEditor({ memory, before }: { memory?: Memory; before?: Mem
     const part = window.location.hash.slice(1);
     if (part) document.getElementById(part)?.scrollIntoView({ block: "start" });
   }, []);
-
-  // Leaving with words not yet saved asks first.
-  useEffect(() => {
-    function onLeave(event: BeforeUnloadEvent) {
-      if (changed.current) event.preventDefault();
-    }
-    window.addEventListener("beforeunload", onLeave);
-    return () => window.removeEventListener("beforeunload", onLeave);
-  }, []);
-
-  // Going to another page with changes not yet saved asks first, inside the app as well. Only while this page is
-  // shown: a page left behind stays mounted but hidden, and its effects are stopped.
-  useEffect(() => {
-    function onClick(event: MouseEvent) {
-      if (!changed.current || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-        return;
-      const target = event.target as Element;
-      const link = target.closest<HTMLAnchorElement>("a[href]");
-      const back = target.closest<HTMLElement>("[data-leaves]");
-      const away =
-        link &&
-        link.target !== "_blank" &&
-        link.origin === window.location.origin &&
-        link.pathname + link.search !== window.location.pathname + window.location.search;
-      if (!away && !back) return;
-      event.preventDefault();
-      event.stopPropagation();
-      setLeaving(back ?? link);
-    }
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
-  }, []);
-
-  function leave() {
-    const to = leaving;
-    // The changes are let go: the page starts afresh next time, and the link is followed as it was pressed.
-    changed.current = false;
-    finished.current = true;
-    setLeaving(null);
-    to?.click();
-  }
 
   const problems = tried ? problemsOf(draft, today, before) : {};
 
@@ -356,19 +313,13 @@ export function MemoryEditor({ memory, before }: { memory?: Memory; before?: Mem
         </div>
       </div>
 
-      <Modal
-        open={leaving !== null}
-        onClose={() => setLeaving(null)}
-        title="Leave without saving?"
-        description="What you changed here will be lost."
-        actions={
-          <>
-            <Button variant="outline" onClick={() => setLeaving(null)}>
-              Keep editing
-            </Button>
-            <Button onClick={leave}>Leave</Button>
-          </>
-        }
+      <AskBeforeLeaving
+        unsaved={() => changed.current}
+        onLeave={() => {
+          // The changes are let go: the page starts afresh next time.
+          changed.current = false;
+          finished.current = true;
+        }}
       />
 
       {memory && (

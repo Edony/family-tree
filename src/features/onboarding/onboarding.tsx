@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState, type FormEvent } from "react";
 import { RingMark, Wordmark } from "@/components/brand/wordmark";
+import { useAskOnReload } from "@/components/ui";
 import { platform } from "@/config/platform";
 import { useOneStep } from "@/lib/use-one-step";
 import { FirstMemory } from "./first-memory";
@@ -38,15 +39,18 @@ export function Onboarding() {
 }
 
 function Welcome() {
-  const invited = useSearchParams().get("invited") === "1";
+  const params = useSearchParams();
+  const invited = params.get("invited") === "1";
   const router = useRouter();
   const member = whoIsNew(invited);
   const screens: Screen[] = invited ? ["you", "memory"] : ["family", "you", "memory"];
   const steps: Step[] = screens.map((screen) => ({ label: stepOf[screen] }));
 
-  const [at, setAt] = useState(0);
+  // The step is in the address, so the browser's Back goes to the step before, with what was typed still there.
+  const at = Math.min(Math.max(Number(params.get("step")) || 1, 1), screens.length) - 1;
   const [moved, setMoved] = useState(false);
-  const [tried, setTried] = useState(false);
+  const [tried, setTried] = useState<Screen | null>(null);
+  const typed = useRef(false);
   const [saving, setSaving] = useState(false);
   const [finished, setFinished] = useState(false);
   const [family, setFamily] = useState<Family>({
@@ -76,12 +80,15 @@ function Welcome() {
   const screen = screens[at];
   const last = at === screens.length - 1;
   const found = problemsOf(screen, family, profile, memory);
-  const problems = tried ? found : {};
+  const problems = tried === screen ? found : {};
+  useAskOnReload(() => typed.current && !finished);
 
-  function go(to: number) {
-    setTried(false);
+  function next() {
+    const address = new URLSearchParams(params);
+    address.set("step", String(at + 2));
+    setTried(null);
     setMoved(true);
-    setAt(to);
+    window.history.pushState(null, "", `?${address}`);
     window.scrollTo({ top: 0 });
   }
 
@@ -90,7 +97,7 @@ function Welcome() {
     if (saving || !oneStep()) return;
     const first = Object.keys(found)[0];
     if (first) {
-      setTried(true);
+      setTried(screen);
       // A photo has no name of its own, and the year may be asked as a whole day.
       const field = [`[name=${first}]:not([type=hidden])`, "[name=day]:not([type=hidden])", "input[type=file]"]
         .map((selector) => form.current?.querySelector<HTMLInputElement>(selector))
@@ -98,7 +105,7 @@ function Welcome() {
       field?.focus();
       return;
     }
-    if (!last) return go(at + 1);
+    if (!last) return next();
     setSaving(true);
     await saveMemory({ ...memory, title: memory.title.trim() });
     setFinished(true);
@@ -117,7 +124,7 @@ function Welcome() {
         lastName: profile.lastName.trim() || member.lastName,
       });
     }
-    go(at + 1);
+    next();
   }
 
   const header = (
@@ -145,7 +152,13 @@ function Welcome() {
     <>
       {header}
       <main className="flex flex-1 justify-center px-5 pt-6 pb-44 sm:px-8 sm:pt-10 sm:pb-16 lg:items-center lg:pt-6 lg:pb-20">
-        <form ref={form} noValidate onSubmit={onContinue} className="w-full max-w-[36rem] lg:max-w-[62rem]">
+        <form
+          ref={form}
+          noValidate
+          onSubmit={onContinue}
+          onChange={() => (typed.current = true)}
+          className="w-full max-w-[36rem] lg:max-w-[62rem]"
+        >
           {/* Only the screen eases in; on a phone it only fades, so the buttons fixed to its bottom edge stay put. */}
           <div key={screen} className="ob-enter">
             <Together
@@ -161,7 +174,7 @@ function Welcome() {
               announce={moved}
               actions={
                 <StepButtons
-                  onBack={at > 0 ? () => oneStep() && go(at - 1) : undefined}
+                  onBack={at > 0 ? () => oneStep() && window.history.back() : undefined}
                   onSkip={onSkip}
                   next={last ? (saving ? "Saving" : "Save my memory") : "Continue"}
                   busy={saving}
