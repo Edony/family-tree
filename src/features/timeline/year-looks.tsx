@@ -370,8 +370,9 @@ function Meta({ memory, when, whenOnPhone }: { memory: Memory; when?: string; wh
         </span>
       )}
       {when && (
-        <span className={cn(whenOnPhone && "sm:hidden")}>
-          <span aria-hidden="true">· </span>
+        <span className={cn("inline-flex items-center gap-2", whenOnPhone && "sm:hidden")}>
+          {/* Drawn, not written: the font's own dot stands too high and too close to the date. */}
+          <span aria-hidden="true" className="size-[0.2em] -translate-y-[0.09em] rounded-full bg-current" />
           {when}
         </span>
       )}
