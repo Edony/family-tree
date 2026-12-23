@@ -2,9 +2,12 @@
 
 import { Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Button, PasswordInput, TextInput } from "@/components/ui";
+import { Button, Modal, PasswordInput, TextInput } from "@/components/ui";
+import { textLink } from "@/features/account/account-parts";
+import { sendResetLink } from "@/features/account/account-service";
 import { PasswordStrength } from "@/features/account/password-strength";
 import { emailError, newPasswordError, passwordError, repeatError } from "@/features/account/rules";
+import { cn } from "@/lib/cn";
 import { Section } from "./section";
 import { isPassword, setEmail, setPassword, useSave, useSettings } from "./settings-store";
 
@@ -24,18 +27,40 @@ export interface Account {
 export function EmailPassword({ account }: { account?: Account }) {
   const { email } = useSettings();
   const own = account ?? { email, isPassword, setEmail, setPassword };
+  const [forgot, setForgot] = useState(false);
+  // A fresh popup each time it opens.
+  const [round, setRound] = useState(0);
+  const onForgot = () => {
+    setRound((now) => now + 1);
+    setForgot(true);
+  };
   return (
     <Section id="email-password" title="Email and password">
       <div className="mt-6 grid max-w-2xl gap-10">
-        <EmailForm account={own} />
+        <EmailForm account={own} onForgot={onForgot} />
         <hr className="border-line" />
-        <PasswordForm account={own} />
+        <PasswordForm account={own} onForgot={onForgot} />
       </div>
+      <ForgotPassword key={round} open={forgot} onClose={() => setForgot(false)} email={own.email} />
     </Section>
   );
 }
 
-function EmailForm({ account }: { account: Account }) {
+interface FormProps {
+  account: Account;
+  onForgot: () => void;
+}
+
+/** Under the password in use, on the right. */
+function ForgotLink({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className={cn(textLink, "-mb-3 cursor-pointer justify-self-end text-sm")}>
+      Forgot password?
+    </button>
+  );
+}
+
+function EmailForm({ account, onForgot }: FormProps) {
   const { email } = account;
   const [next, setNext] = useState("");
   const [password, setTyped] = useState("");
@@ -83,17 +108,20 @@ function EmailForm({ account }: { account: Account }) {
         }}
         error={problems.next}
       />
-      <PasswordInput
-        label="Your password"
-        placeholder="The one you log in with"
-        autoComplete="current-password"
-        value={password}
-        onChange={(event) => {
-          setTyped(event.target.value);
-          setProblems((now) => ({ ...now, password: undefined }));
-        }}
-        error={problems.password}
-      />
+      <div className="grid">
+        <PasswordInput
+          label="Your password"
+          placeholder="The one you log in with"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => {
+            setTyped(event.target.value);
+            setProblems((now) => ({ ...now, password: undefined }));
+          }}
+          error={problems.password}
+        />
+        <ForgotLink onClick={onForgot} />
+      </div>
       <Button type="submit" loading={busy} disabled={!next && !password} className="max-sm:w-full sm:justify-self-end">
         Change email
       </Button>
@@ -101,7 +129,7 @@ function EmailForm({ account }: { account: Account }) {
   );
 }
 
-function PasswordForm({ account }: { account: Account }) {
+function PasswordForm({ account, onForgot }: FormProps) {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [repeat, setRepeat] = useState("");
@@ -133,17 +161,20 @@ function PasswordForm({ account }: { account: Account }) {
   return (
     <form noValidate onSubmit={submit} className="grid gap-5">
       <h3 className="text-xl text-ink">Password</h3>
-      <PasswordInput
-        label="Current password"
-        placeholder="The one you log in with"
-        autoComplete="current-password"
-        value={current}
-        onChange={(event) => {
-          setCurrent(event.target.value);
-          forget("current");
-        }}
-        error={problems.current}
-      />
+      <div className="grid">
+        <PasswordInput
+          label="Current password"
+          placeholder="The one you log in with"
+          autoComplete="current-password"
+          value={current}
+          onChange={(event) => {
+            setCurrent(event.target.value);
+            forget("current");
+          }}
+          error={problems.current}
+        />
+        <ForgotLink onClick={onForgot} />
+      </div>
       <PasswordInput
         label="New password"
         placeholder="8 characters or more"
@@ -176,5 +207,56 @@ function PasswordForm({ account }: { account: Account }) {
         Change password
       </Button>
     </form>
+  );
+}
+
+/** Sends a link to choose a new password. Their email is there already, and they can write another. */
+function ForgotPassword({ open, onClose, email }: { open: boolean; onClose: () => void; email: string }) {
+  const [to, setTo] = useState(email);
+  const [problem, setProblem] = useState<string>();
+  const { busy, save } = useSave();
+
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    const found = emailError(to);
+    setProblem(found);
+    if (found || busy) return;
+    if (await save(() => sendResetLink(to.trim()), `Check ${to.trim()} for a link to choose a new password.`))
+      onClose();
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Forgot your password?"
+      description="We’ll send you a link to choose a new one."
+      actions={
+        <>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form="forgot-form" loading={busy}>
+            Send link
+          </Button>
+        </>
+      }
+    >
+      <form id="forgot-form" noValidate onSubmit={send}>
+        <TextInput
+          label="Your email"
+          type="email"
+          placeholder="name@example.com"
+          autoComplete="email"
+          value={to}
+          readOnly={busy}
+          onChange={(event) => {
+            setTo(event.target.value);
+            setProblem(undefined);
+          }}
+          error={problem}
+        />
+      </form>
+    </Modal>
   );
 }
