@@ -47,8 +47,9 @@ const placeOf: Record<keyof Problems, string> = {
  * The page where a memory is written, or changed. The photos on a sheet of paper on the left, and beside them
  * the title and the story, then when, where and who, then who can see it. On a phone they follow one another.
  * Save as draft and Save memory stay in reach at the bottom of the screen.
+ * `before` is the memory as the family has it, which can be older than the draft of it shown here.
  */
-export function MemoryEditor({ memory }: { memory?: Memory }) {
+export function MemoryEditor({ memory, before }: { memory?: Memory; before?: Memory }) {
   const today = useToday();
   const params = useSearchParams();
   const asked = params.get("title")?.trim().slice(0, 120) ?? "";
@@ -171,11 +172,11 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     to?.click();
   }
 
-  const problems = tried ? problemsOf(draft, today) : {};
+  const problems = tried ? problemsOf(draft, today, before) : {};
 
   async function save() {
     setTried(true);
-    const found = problemsOf(draft, today);
+    const found = problemsOf(draft, today, before);
     const first = (Object.keys(placeOf) as (keyof Problems)[]).find((key) => found[key]);
     if (first) {
       // A recipe or a diary page is missing its words on the right, not a photo on the left.
@@ -191,7 +192,7 @@ export function MemoryEditor({ memory }: { memory?: Memory }) {
     setBusy("save");
     try {
       const id = await saveMemory(draft, memory?.id);
-      keepMemory(memoryOf(draft, id, today, memory));
+      keepMemory(memoryOf(draft, id, today, before ?? memory));
       forgetDraft(id);
       changed.current = false;
       finished.current = true;
@@ -501,5 +502,5 @@ export function EditMemory({ id, memory }: { id: string; memory?: Memory }) {
       </div>
     );
   }
-  return <MemoryEditor key={draft ? "draft" : saved ? "saved" : "family"} memory={shown} />;
+  return <MemoryEditor key={draft ? "draft" : saved ? "saved" : "family"} memory={shown} before={saved ?? memory} />;
 }

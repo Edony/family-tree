@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { formatWhen } from "@/lib/dates";
 import { useMe } from "@/features/members/members-store";
 import { WaitingLine } from "@/features/letters/waiting-line";
-import { ComingUp, OnThisDay, PartOfDay, StoryPrompt } from "./dashboard-today";
+import { ComingUp, ComingUpWaiting, OnThisDay, PartOfDay, StoryPrompt } from "./dashboard-today";
 import { SectionHead } from "./section-head";
 import { WelcomeTour } from "./welcome-tour";
 import { familyFigures, recentlyAdded, type WallMemory } from "./dashboard-data";
@@ -61,7 +61,7 @@ export function Dashboard() {
         )}
       >
         <div className="max-sm:order-2 sm:max-[88rem]:col-span-2 min-[88rem]:col-span-4 min-[88rem]:col-start-9">
-          <Suspense>
+          <Suspense fallback={<ComingUpWaiting />}>
             <ComingUp />
           </Suspense>
         </div>

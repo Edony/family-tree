@@ -86,6 +86,8 @@ export interface Recipe {
 export interface Memory {
   id: string;
   kind: MemoryKind;
+  /** What a sealed memory was written as, when not a photo or a story: its kind is then "letter" */
+  writtenAs?: "recipe" | "diary" | "voice";
   title: string;
   /** When it happened, YYYY-MM-DD. Not when it was added. An unknown month or day is written 01. */
   eventDate: string;

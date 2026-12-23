@@ -127,6 +127,23 @@ export function ComingUp() {
   );
 }
 
+/** Holds the place of "Coming up" until the day is known, so nothing under it moves. */
+export function ComingUpWaiting() {
+  return (
+    <div aria-hidden="true">
+      <SectionHead id="coming-up-waiting" title="Coming up" />
+      <ul className="border-t border-ink">
+        {[1, 2, 3].map((row) => (
+          <li key={row} className="border-b border-line py-4">
+            <span className="block text-[1.3125rem] leading-[1.15]">&nbsp;</span>
+            <span className="mt-0.5 block">&nbsp;</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /**
  * One question a day, to help someone start writing. It opens Add memory with the question as the title, or goes to
  * someone else in the family to answer.

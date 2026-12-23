@@ -102,7 +102,7 @@ export function emptyDraft(title = "", about?: string, letter = false, voice = f
 export function draftOf(memory: Memory): Draft {
   const photos = memory.photo ? [memory.photo, ...(memory.photos ?? [])] : [];
   const reveal = memory.reveal;
-  const kept = memory.kind;
+  const kept = memory.writtenAs ?? memory.kind;
   return {
     keeping: kept === "recipe" || kept === "diary" || kept === "voice" ? kept : "memory",
     title: memory.title,
@@ -169,8 +169,11 @@ export function isEmpty(draft: Draft): boolean {
   );
 }
 
-/** What has to be put right before a memory can be saved. A draft can be kept with any of these. */
-export function problemsOf(draft: Draft, today: string): Problems {
+/**
+ * What has to be put right before a memory can be saved. A draft can be kept with any of these.
+ * `before` is the memory as the family has it, when it is being changed.
+ */
+export function problemsOf(draft: Draft, today: string, before?: Memory): Problems {
   const problems: Problems = {};
   const thisYear = Number(today.slice(0, 4));
   if (!draft.title.trim()) problems.title = "Give the memory a title.";
@@ -198,8 +201,11 @@ export function problemsOf(draft: Draft, today: string): Problems {
       problems.year = `Write the year ${what}, between 1800 and ${thisYear}.`;
     }
     if (draft.dateKnown === "month" && !draft.month) problems.month = `Choose the month ${what}.`;
+    else if (draft.dateKnown === "month" && eventDateOf(draft) > today) problems.month = "This month hasn’t come yet.";
   }
-  if (draft.privacy === "on-date" && (!draft.opensOn || draft.opensOn <= today)) {
+  // A letter that has opened can still be corrected, as long as its day stays the same.
+  const sameDay = before?.privacy === "on-date" && before.reveal?.opensOn === draft.opensOn;
+  if (draft.privacy === "on-date" && !sameDay && (!draft.opensOn || draft.opensOn <= today)) {
     problems.opensOn = "Choose a day in the future for it to open.";
   }
   const sealed = draft.privacy === "on-date" || draft.privacy === "after-passing";
@@ -241,6 +247,7 @@ export function memoryOf(draft: Draft, id: string, today: string, before?: Memor
             : draft.voice && !draft.text.trim()
               ? "voice"
               : "story",
+    writtenAs: sealed && keeping !== "memory" ? keeping : undefined,
     title: draft.title.trim() || "A memory still being written",
     eventDate: eventDateOf(draft) || today,
     dateKnown: eventDateOf(draft) ? draft.dateKnown : "day",
@@ -250,6 +257,7 @@ export function memoryOf(draft: Draft, id: string, today: string, before?: Memor
           opensOn: draft.privacy === "on-date" ? draft.opensOn : undefined,
           to: draft.to === "family" ? "family" : draft.recipients,
           tell: draft.privacy === "on-date" && draft.tell,
+          readBy: before?.reveal?.opensOn === draft.opensOn ? before.reveal.readBy : undefined,
         }
       : undefined,
     place: draft.place.trim() || undefined,
