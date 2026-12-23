@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Crown, Lock, LockOpen, PencilLine, Trash2 } from "lucide-react";
+import { ChevronRight, Crown, Lock, LockOpen, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,15 +11,11 @@ import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
 import { plain } from "@/lib/plain";
 import { BackLink } from "@/features/app-shell/back-link";
-import { keepablePhoto } from "@/features/members/members-data";
-import type { Picked } from "@/features/onboarding/onboarding-service";
-import { PhotoPicker } from "@/features/onboarding/photo-picker";
 import { ActionsMenu, type Action } from "./actions-menu";
 import { ADMIN, AdminTitle, REQUESTS } from "./admin-shell";
 import {
   daysAgoWords,
   deleteFamily,
-  editFamily,
   lockFamily,
   makeFounder,
   nameOf,
@@ -41,8 +37,6 @@ import { ClearFilters, Pager, SortHeader, td, tr, usePages, useRowOpen, useSort 
 export const FAMILIES = `${ADMIN}/families`;
 
 const size = (gb: number) => `${gb.toLocaleString("en-GB", { maximumFractionDigits: 1 })} GB`;
-/** A cover chosen in this tab is kept as a picture in the page itself, which the image service can't resize. */
-const local = (cover: string) => !cover.startsWith("/");
 
 /** Locked: what the team should notice about a family at a glance, beside its name. */
 function FamilyBadges({ family }: { family: Family }) {
@@ -137,14 +131,7 @@ export function AdminFamilies() {
                       className="flex items-center gap-3 rounded-md font-medium whitespace-nowrap text-ink hover:text-forest"
                     >
                       <span className="relative size-10 shrink-0 overflow-hidden rounded-md">
-                        <Image
-                          src={family.cover}
-                          alt=""
-                          fill
-                          sizes="80px"
-                          unoptimized={local(family.cover)}
-                          className="object-cover"
-                        />
+                        <Image src={family.cover} alt="" fill sizes="80px" className="object-cover" />
                       </span>
                       {family.name}
                     </Link>
@@ -178,7 +165,7 @@ export function AdminFamilies() {
   );
 }
 
-type Asking = "edit" | "founder" | "lock" | "unlock" | "delete";
+type Asking = "founder" | "lock" | "unlock" | "delete";
 
 /** One family space and the people in it, and what the team can do about it. Its memories are counted, never shown. */
 export function AdminFamily({ id }: { id: string }) {
@@ -237,14 +224,7 @@ export function AdminFamily({ id }: { id: string }) {
 
       <header className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
         <span className="relative h-24 w-40 shrink-0 overflow-hidden rounded-xl ring-1 ring-gold/40">
-          <Image
-            src={family.cover}
-            alt=""
-            fill
-            sizes="320px"
-            unoptimized={local(family.cover)}
-            className="object-cover"
-          />
+          <Image src={family.cover} alt="" fill sizes="320px" className="object-cover" />
         </span>
         <div className="grid min-w-0 flex-1 basis-72 gap-1">
           <h1 className="text-[clamp(2rem,4vw,2.75rem)] leading-tight font-light text-forest">{family.name}</h1>
@@ -432,7 +412,6 @@ export function FamilyActions({ family, inRow = false }: { family: Family; inRow
   const close = () => setAsking(null);
 
   const actions: Action[] = [
-    { label: "Edit", Icon: PencilLine, onSelect: () => ask("edit") },
     family.lockedFor
       ? { label: "Unlock", Icon: LockOpen, onSelect: () => ask("unlock") }
       : { label: "Lock", Icon: Lock, onSelect: () => ask("lock") },
@@ -449,7 +428,6 @@ export function FamilyActions({ family, inRow = false }: { family: Family; inRow
     <>
       <ActionsMenu inRow={inRow} label={`What to do with ${family.name}`} actions={actions} />
 
-      {asking === "edit" && <EditFamilyDialog key={round} family={family} onClose={close} />}
       {asking === "founder" && <FounderDialog key={round} family={family} users={users} onClose={close} />}
       {asking === "lock" && <LockDialog key={round} family={family} onClose={close} />}
       {asking === "unlock" && (
@@ -465,58 +443,6 @@ export function FamilyActions({ family, inRow = false }: { family: Family; inRow
       )}
       {asking === "delete" && <DeleteFamilyDialog key={round} family={family} people={users.length} onClose={close} />}
     </>
-  );
-}
-
-function EditFamilyDialog({ family, onClose }: { family: Family; onClose: () => void }) {
-  const [name, setName] = useState(family.name);
-  const [cover, setCover] = useState<Picked | null>(null);
-  const [problem, setProblem] = useState<string>();
-  const [kept, setKept] = useState(family.cover);
-
-  return (
-    <AskDialog
-      title={`Edit ${family.name}`}
-      description="The family sees the new name and cover at the top of every page. The Founder is told by email."
-      action="Save"
-      done="Saved."
-      check={() => {
-        if (!name.trim()) {
-          setProblem("Write the family’s name");
-          return false;
-        }
-        if (name.trim() === family.name && kept === family.cover) {
-          onClose();
-          return false;
-        }
-        return true;
-      }}
-      act={() => editFamily(family, { name: name.trim(), cover: kept })}
-      onClose={onClose}
-    >
-      <TextInput
-        label="Family name"
-        value={name}
-        onChange={(event) => {
-          setName(event.target.value);
-          setProblem(undefined);
-        }}
-        error={problem}
-        autoComplete="off"
-      />
-      <div className="grid gap-2">
-        <span className="font-medium text-ink">Cover photo</span>
-        <PhotoPicker
-          label="Choose a cover photo"
-          photo={cover ?? { url: family.cover, name: "The family’s cover" }}
-          onPick={async (picked) => {
-            setCover(picked);
-            setKept(await keepablePhoto(picked.url, 1200));
-          }}
-          shape="wide"
-        />
-      </div>
-    </AskDialog>
   );
 }
 

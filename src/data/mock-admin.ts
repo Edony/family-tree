@@ -775,11 +775,12 @@ export const pastActivity: Activity[] = [
     daysAgo: 34,
   },
   {
-    id: "past-cover",
+    id: "past-founder",
     kind: "family",
     by: "Jonas Weber",
-    text: "The Lindqvists: changed its cover, at Anna’s request",
+    text: "Made Ruth Lindqvist the Founder of The Lindqvists",
     href: "/admin/families/lindqvist",
+    about: "ruth",
     daysAgo: 47,
   },
   {

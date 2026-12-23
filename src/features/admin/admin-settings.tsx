@@ -27,7 +27,7 @@ export function AdminSettings() {
 
 /* Short labels and no hints, so the three fields stand on one line. */
 const fields: { key: keyof PlatformRules; label: string; unit: string; least: number; most: number }[] = [
-  { key: "waitingDays", label: "Days before a reveal", unit: "days", least: 7, most: 60 },
+  { key: "waitingDays", label: "Wait after a passing (days)", unit: "days", least: 7, most: 60 },
   { key: "familyStorage", label: "Storage per family (GB)", unit: "GB", least: 5, most: 1024 },
   { key: "videoMinutes", label: "Longest video (minutes)", unit: "minutes", least: 1, most: 60 },
 ];

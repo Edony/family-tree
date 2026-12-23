@@ -3,7 +3,7 @@
 import { Badge } from "@/components/ui";
 import { dayFrom, useRules, useToday, type RevealStatus } from "./admin-store";
 
-/** How far into the 14 days a request is, as a bar and in words. */
+/** How far into the waiting days a request is, as a bar and in words. */
 export function WaitingBar({ daysAgo, wide = false }: { daysAgo: number; wide?: boolean }) {
   const today = useToday();
   const days = useRules().waitingDays;

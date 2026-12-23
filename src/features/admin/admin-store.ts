@@ -49,8 +49,6 @@ interface Decisions {
   outOfFamily: string[];
   /** Family id → the person who now looks after it */
   founders: Record<string, string>;
-  /** Family id → a new name or cover */
-  looks: Record<string, { name?: string; cover?: string }>;
   /** Family id → why it is locked */
   locked: Record<string, string>;
   deletedFamilies: string[];
@@ -72,7 +70,6 @@ const start: Decisions = {
   people: {},
   outOfFamily: [],
   founders: {},
-  looks: {},
   locked: {},
   deletedFamilies: [],
   reveals: {},
@@ -175,7 +172,6 @@ function build(d: Decisions) {
     .filter((family) => !gone.has(family.id))
     .map((family) => ({
       ...family,
-      ...d.looks[family.id],
       founder: d.founders[family.id] ?? family.founder,
       limit: d.rules.familyStorage,
       lockedFor: d.locked[family.id],
@@ -295,21 +291,6 @@ export function removeFromFamily(user: User, family: Family) {
 }
 
 /* ------------------------------------------------------------------ What can be done with a family */
-
-export function editFamily(family: Family, look: { name: string; cover: string }) {
-  const what = [
-    look.name !== family.name && `renamed it ${look.name}`,
-    look.cover !== family.cover && "changed its cover",
-  ];
-  write(
-    { looks: { ...read().looks, [family.id]: look } },
-    {
-      kind: "family",
-      text: `${family.name}: ${what.filter(Boolean).join(" and ")}`,
-      href: `${FAMILIES_HREF}/${family.id}`,
-    },
-  );
-}
 
 export function lockFamily(family: Family, reason: string) {
   write(

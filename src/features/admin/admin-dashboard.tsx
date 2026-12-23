@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { memoriesByMonth, memoriesBySight, storageLimit } from "@/data/mock-admin";
 import { formatShortDate } from "@/lib/dates";
 import { ADMIN, AdminTitle, REQUESTS } from "./admin-shell";
-import { nameOf, useAdmin, useToday, useWaiting } from "./admin-store";
+import { nameOf, useAdmin, useRules, useToday, useWaiting } from "./admin-store";
 import { BarList, ColumnChart, LineChart, type Point } from "./charts";
 
 const gb = (value: number) => (value >= 1000 ? `${Number((value / 1024).toFixed(2))} TB` : `${Math.round(value)} GB`);
@@ -21,6 +21,7 @@ const monthName = (month: string, style: "short" | "long") =>
 export function AdminDashboard() {
   const { users, families: adminFamilies, userOf } = useAdmin();
   const waiting = useWaiting();
+  const days = useRules().waitingDays;
   const today = useToday();
   const thisMonth = today === null ? null : new Date(today).toISOString().slice(0, 7);
   const year = memoriesByMonth[0]?.month.slice(0, 4) ?? "";
@@ -66,7 +67,7 @@ export function AdminDashboard() {
 
   const attention = [
     { href: REQUESTS, Icon: Hourglass, count: waiting.ready, text: "Reveals to confirm" },
-    { href: REQUESTS, Icon: Hourglass, count: waiting.waiting, text: "Reveals in the 14 days" },
+    { href: REQUESTS, Icon: Hourglass, count: waiting.waiting, text: `Reveals in the ${days} days` },
     { href: `${REQUESTS}?tab=reports`, Icon: Flag, count: waiting.reports, text: "Reports to look at" },
   ].filter((item) => item.count > 0);
 
