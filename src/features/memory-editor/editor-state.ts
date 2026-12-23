@@ -174,8 +174,9 @@ export function problemsOf(draft: Draft, today: string): Problems {
   const problems: Problems = {};
   const thisYear = Number(today.slice(0, 4));
   if (!draft.title.trim()) problems.title = "Give the memory a title.";
-  if (draft.keeping === "voice" && !draft.voice) {
-    problems.content = "Choose the recording.";
+  // A question can be answered in a voice, or in a few words.
+  if (draft.keeping === "voice" && !draft.voice && !draft.text.trim()) {
+    problems.content = "Record it, choose a recording, or write a few words.";
   } else if (draft.keeping === "recipe" && !linesOf(draft.ingredients).length && !linesOf(draft.steps).length) {
     problems.content = "Write what goes in it, or how it is made.";
   } else if (!draft.photos.length && !draft.video && !draft.voice && !draft.text.trim() && draft.keeping === "memory") {
@@ -224,12 +225,14 @@ export function memoryOf(draft: Draft, id: string, today: string, before?: Memor
     height: item.height ?? 900,
   }));
   const sealed = draft.privacy === "on-date" || draft.privacy === "after-passing";
+  // Meant as a voice, and told in words only: it is a story.
+  const keeping = draft.keeping === "voice" && !draft.voice && draft.text.trim() ? "memory" : draft.keeping;
   return {
     id,
     kind: sealed
       ? "letter"
-      : draft.keeping !== "memory"
-        ? draft.keeping
+      : keeping !== "memory"
+        ? keeping
         : photos.length
           ? "photo"
           : draft.video

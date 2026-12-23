@@ -38,14 +38,14 @@ export function PersonMenu({ person }: { person: Person | null }) {
   }, [open]);
 
   return (
-    <div ref={holder} className="relative shrink-0">
+    <div ref={holder} className="relative shrink-0 grow">
       <button
         ref={opener}
         type="button"
         aria-expanded={open}
         aria-controls={`${id}-list`}
         onClick={() => setOpen(!open)}
-        className={cn(menuButton, pickState(Boolean(person)))}
+        className={cn(menuButton, "w-full", pickState(Boolean(person)))}
       >
         {person ? (
           <Avatar name={`${person.firstName} ${person.lastName}`} photo={person.photo} size="xs" decorative />
@@ -58,7 +58,7 @@ export function PersonMenu({ person }: { person: Person | null }) {
           <span className="text-ink-soft">With </span>
           <span className="font-medium">{person ? person.firstName : "everyone"}</span>
         </span>
-        <ChevronDown aria-hidden="true" className={cn(menuArrow, open && "rotate-180")} />
+        <ChevronDown aria-hidden="true" className={cn(menuArrow, "ml-auto", open && "rotate-180")} />
       </button>
       <div id={`${id}-list`} hidden={!open} className={cn(menuPanel, "top-full right-0 w-72")}>
         <ul>

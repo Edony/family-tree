@@ -125,9 +125,15 @@ export function Timeline({ person, look = "list" }: { person: Person | null; loo
             ? `Born ${formatDate(person.birthDate)} in ${person.birthPlace}.`
             : "Every memory in the year it happened."}
         </p>
-        {/* Search and the person on one row; the years in the bar below. */}
-        <div className="mt-6 flex items-center gap-3">
-          <SearchBox label="Search memories" hint="Search" value={query} onChange={setQuery} className="flex-1" />
+        {/* Search and the person on one row, or under each other when big words leave no room; the years in the bar below. */}
+        <div className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-3 sm:gap-x-3">
+          <SearchBox
+            label="Search memories"
+            hint="Search"
+            value={query}
+            onChange={setQuery}
+            className="grow-999 basis-30"
+          />
           <PersonMenu person={person} />
         </div>
       </header>

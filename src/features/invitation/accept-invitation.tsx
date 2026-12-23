@@ -21,7 +21,10 @@ export function AcceptInvitation() {
         alt=""
         className="pointer-events-none absolute top-1/2 left-1/2 w-[max(110vw,110vh)] max-w-none -translate-1/2 opacity-60"
       />
-      <Link href="/" className="absolute top-2 left-5 z-10 inline-flex min-h-tap items-center rounded-sm sm:left-8 lg:top-4">
+      <Link
+        href="/"
+        className="absolute top-2 left-5 z-10 inline-flex min-h-tap items-center rounded-sm sm:left-8 lg:top-4"
+      >
         <Wordmark className="max-sm:gap-2" />
       </Link>
       <Suspense>
@@ -35,7 +38,7 @@ function FromTheLink() {
   const invitation = findInvitation(useSearchParams().get("token"));
   if (!invitation) return <NotFound />;
   return (
-    <main className="relative z-1 mx-auto grid w-full max-w-[74rem] items-center gap-10 px-5 pt-20 pb-8 sm:px-8 sm:pt-24 sm:pb-12 lg:min-h-dvh lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-16 lg:py-14">
+    <main className="relative z-1 mx-auto grid w-full max-w-[74rem] grid-cols-[minmax(0,1fr)] items-center gap-10 px-5 pt-20 pb-8 sm:px-8 sm:pt-24 sm:pb-12 lg:min-h-dvh lg:grid-cols-[minmax(0,1fr)_31rem] lg:gap-16 lg:py-14">
       <div className="mx-auto w-full max-w-xl lg:max-w-none">
         <InvitationLetter invitation={invitation} />
       </div>
@@ -116,7 +119,9 @@ function RunOut({ invitation }: { invitation: Invitation }) {
           </span>
         )}
         {answer === "failed" && (
-          <span className="font-medium text-danger">We couldn’t reach {from.firstName} just now. Please try again in a moment.</span>
+          <span className="font-medium text-danger">
+            We couldn’t reach {from.firstName} just now. Please try again in a moment.
+          </span>
         )}
       </p>
     </>
@@ -155,8 +160,9 @@ function SomeoneElse({ invitation, onLoggedOut }: { invitation: Invitation; onLo
     <>
       <CardHeading as="h2">You’re logged in as someone else</CardHeading>
       <p className={said}>
-        This browser is logged in as <strong className="font-medium break-words text-ink">{invitation.signedInAs}</strong>. The
-        invitation is for <strong className="font-medium break-words text-ink">{invitation.you.email}</strong>.
+        This browser is logged in as{" "}
+        <strong className="font-medium break-words text-ink">{invitation.signedInAs}</strong>. The invitation is for{" "}
+        <strong className="font-medium break-words text-ink">{invitation.you.email}</strong>.
       </p>
       <div className="mt-7 grid gap-3">
         <Button onClick={leave} loading={leaving} className="w-full cursor-pointer">
@@ -176,7 +182,8 @@ function NotFound() {
       <Card>
         <CardHeading>We can’t find this invitation</CardHeading>
         <p className={said}>
-          Open the link in your email once more. If it still doesn’t work, ask the person who invited you to send a new one.
+          Open the link in your email once more. If it still doesn’t work, ask the person who invited you to send a new
+          one.
         </p>
         <p className="mt-6">
           <Link href="/" className={textLink}>

@@ -23,7 +23,11 @@ const statusLook = {
 export function StatusBadge({ status }: { status: Relative["status"] }) {
   const { Icon, words, tone } = statusLook[status];
   return (
-    <Badge tone={tone} icon={<Icon aria-hidden="true" strokeWidth={1.75} />} className="max-sm:gap-1.5 max-sm:px-2.5">
+    <Badge
+      tone={tone}
+      icon={<Icon aria-hidden="true" strokeWidth={1.75} />}
+      className="max-sm:gap-1.5 max-sm:px-2.5 max-sm:whitespace-normal"
+    >
       {words}
     </Badge>
   );

@@ -92,12 +92,12 @@ export function AdminActivity() {
       </AdminTitle>
 
       <div className="mt-8 grid gap-8">
-        {groups.map(({ title, has }) => {
+        {groups.map(({ title, has }, i) => {
           const entries = shown.filter((entry) => has(daysSince(entry)));
           if (!entries.length) return null;
           return (
-            <section key={title} aria-labelledby={`group-${title}`}>
-              <h2 id={`group-${title}`} className="text-xl text-ink">
+            <section key={title} aria-labelledby={`group-${i}`}>
+              <h2 id={`group-${i}`} className="text-xl text-ink">
                 {title}
               </h2>
               <ul className="mt-3 grid gap-0.5 rounded-xl bg-paper p-1.5 ring-1 ring-line">
