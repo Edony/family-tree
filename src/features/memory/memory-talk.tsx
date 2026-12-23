@@ -75,7 +75,7 @@ export function Conversation({ memory }: { memory: Memory }) {
     // Its own panel, so what the family says is never read as part of the story above it.
     <section
       aria-labelledby="remembered"
-      className="grid gap-8 rounded-2xl bg-linen/55 px-5 py-8 ring-1 ring-line sm:px-10 sm:py-10"
+      className="grid gap-8 rounded-2xl bg-linen/55 px-5 py-8 ring-1 ring-line sm:px-10 sm:py-10 print:hidden"
     >
       <h2 id="remembered" className="flex flex-wrap items-baseline gap-x-3 text-[1.75rem] text-ink">
         Remembered together

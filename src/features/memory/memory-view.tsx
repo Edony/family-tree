@@ -294,8 +294,13 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
         {cover ? (
           <>
             {back}
-            <div className="relative h-[26rem] overflow-hidden rounded-2xl bg-forest-deep shadow-lifted sm:h-[min(68vh,42rem)] sm:min-h-80">
-              <button type="button" data-at={0} onClick={open} className="group absolute inset-0 cursor-zoom-in">
+            <div className="relative h-[26rem] overflow-hidden rounded-2xl bg-forest-deep shadow-lifted sm:h-[min(68vh,42rem)] sm:min-h-80 print:h-auto print:min-h-0 print:overflow-visible print:rounded-none print:bg-transparent print:shadow-none">
+              <button
+                type="button"
+                data-at={0}
+                onClick={open}
+                className="group absolute inset-0 cursor-zoom-in print:static"
+              >
                 <Image
                   src={cover.src}
                   alt={cover.alt}
@@ -305,22 +310,28 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                   unoptimized={cover.src.startsWith("blob:")}
                   className={cn(
                     "object-cover transition duration-700 group-hover:scale-[1.02] motion-reduce:transition-none",
+                    // The whole photo on paper, not only the part that fits across the screen.
+                    "print:static! print:h-auto! print:max-h-[14cm] print:w-auto!",
+                    // People stand in the upper part of a photo taken upright.
+                    cover.height > cover.width && "object-[50%_25%]",
                     old && "contrast-95 sepia-35",
                   )}
                 />
                 <span className="sr-only">See the photo large</span>
               </button>
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 grid gap-3 bg-linear-to-t from-forest-deep/90 via-forest-deep/40 to-transparent p-6 pt-24 text-on-forest sm:p-10 sm:pt-32">
-                <p className="text-lg text-on-forest/80 lining-nums">{when}</p>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 grid gap-3 bg-linear-to-t from-forest-deep/90 via-forest-deep/40 to-transparent p-6 pt-24 text-on-forest sm:p-10 sm:pt-32 print:static print:bg-none print:p-0 print:pt-6 print:text-ink">
+                <p className="text-lg text-on-forest/80 lining-nums print:text-ink-soft">{when}</p>
                 {title}
               </div>
-              {mine && <ForTheAuthor memory={memory} className="absolute top-4 right-4" />}
-              {reportable && <ForOthers memory={memory} className="absolute top-2 right-2 sm:top-4 sm:right-4" />}
+              {mine && <ForTheAuthor memory={memory} className="absolute top-4 right-4 print:hidden" />}
+              {reportable && (
+                <ForOthers memory={memory} className="absolute top-2 right-2 sm:top-4 sm:right-4 print:hidden" />
+              )}
             </div>
           </>
         ) : (
           <>
-            <div className="flex min-h-11 items-center justify-between gap-4">
+            <div className="flex min-h-11 items-center justify-between gap-4 print:hidden">
               {back}
               {mine && <ForTheAuthor memory={memory} className="ml-auto" />}
               {reportable && <ForOthers memory={memory} className="relative ml-auto max-sm:-mr-1.5" />}
@@ -328,7 +339,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             {/* A memory that is only a voice: the voice takes the photo's place, with the title on it. */}
             {memory.voice && !memory.video ? (
               <VoicePlayer memory={memory}>
-                <p className="text-lg text-on-forest/80 lining-nums">{when}</p>
+                <p className="text-lg text-on-forest/80 lining-nums print:text-ink-soft">{when}</p>
                 {title}
               </VoicePlayer>
             ) : (
@@ -344,7 +355,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                 controls
                 preload="metadata"
                 aria-label="The video of this memory"
-                className="mt-4 aspect-video max-h-[68vh] w-full rounded-2xl bg-forest-deep shadow-lifted"
+                className="mt-4 aspect-video max-h-[68vh] w-full rounded-2xl bg-forest-deep shadow-lifted print:hidden"
               />
             )}
             {memory.voice && memory.video && <VoicePlayer memory={memory} />}
@@ -380,7 +391,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                 </li>
               ))}
               {cover && memory.video && (
-                <li>
+                <li className="print:hidden">
                   <button
                     type="button"
                     data-at={photos.length}
@@ -411,7 +422,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
           )}
           {memory.text && (
             // Side by side on a phone too, each taking half the row; under each other when bigger words need the room.
-            <div className="-mb-5 grid grid-cols-[repeat(auto-fit,minmax(10.75rem,1fr))] gap-2.5 whitespace-nowrap sm:flex sm:flex-wrap">
+            <div className="-mb-5 grid grid-cols-[repeat(auto-fit,minmax(10.75rem,1fr))] gap-2.5 whitespace-nowrap sm:flex sm:flex-wrap print:hidden">
               <ReadAloud title={memory.title} text={memory.text} by={by?.firstName} className="max-sm:px-3" />
               <MagnifierButton on={magnifier} onChange={setMagnifier} className="max-sm:px-3" />
             </div>
@@ -420,7 +431,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             <Magnified
               on={magnifier}
               className={cn(
-                "grid max-w-read gap-4 wrap-anywhere",
+                "grid max-w-read gap-4 wrap-anywhere print:rotate-0 print:bg-none print:bg-transparent print:p-0 print:shadow-none",
                 letter && "-rotate-[0.4deg] bg-[#eeeae0] px-7 py-9 shadow-soft sm:px-12 sm:py-12",
                 diary && "ruled bg-ivory py-9 pr-7 pl-12 shadow-soft sm:pr-12 sm:pl-16",
               )}
@@ -440,7 +451,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
           {cover && memory.voice && <VoicePlayer memory={memory} />}
         </div>
 
-        <aside className="grid content-start gap-5 self-start rounded-xl bg-paper p-6 shadow-soft ring-1 ring-line lg:sticky lg:top-8">
+        <aside className="grid content-start gap-5 self-start rounded-xl bg-paper p-6 shadow-soft ring-1 ring-line lg:sticky lg:top-8 print:hidden">
           <p className="flex items-center gap-3 text-ink-soft">
             {by && <Avatar name={fullName(by)} photo={by.photo} size="sm" decorative />}
             <span>
@@ -523,11 +534,13 @@ function VoicePlayer({ memory, children }: { memory: Memory; children?: ReactNod
       aria-label="The recording"
       className={cn(
         "grid grid-cols-[minmax(0,1fr)] gap-6 rounded-2xl bg-forest-deep text-on-forest shadow-lifted",
-        large ? "min-h-[22rem] content-between p-6 pt-8 sm:p-10" : "max-w-3xl p-5 sm:p-6",
+        large
+          ? "min-h-[22rem] content-between p-6 pt-8 sm:p-10 print:min-h-0 print:bg-transparent print:p-0 print:text-ink print:shadow-none"
+          : "max-w-3xl p-5 sm:p-6 print:hidden",
       )}
     >
       {large && <div className="grid gap-3">{children}</div>}
-      <div className="flex items-center gap-4 sm:gap-6">
+      <div className="flex items-center gap-4 sm:gap-6 print:hidden">
         <button
           type="button"
           onClick={() => (playing ? sound.current?.pause() : void sound.current?.play())}
@@ -597,7 +610,7 @@ function RecipeCard({ memory }: { memory: Memory }) {
   return (
     <section
       aria-label="The recipe"
-      className="grid max-w-read gap-8 wrap-anywhere border-t-4 border-gold/60 bg-paper p-7 shadow-soft ring-1 ring-line sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-9"
+      className="grid max-w-read gap-8 wrap-anywhere border-t-4 border-gold/60 bg-paper p-7 shadow-soft ring-1 ring-line sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-9 print:break-inside-avoid print:shadow-none print:ring-0"
     >
       <div className="grid content-start gap-3">
         <h2 className="text-2xl">Ingredients</h2>

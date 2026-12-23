@@ -319,6 +319,23 @@
     color: var(--color-forest-deep);
   }
 
+  /* On paper a page is only what it says: no menus, on white. */
+  @media print {
+    body,
+    [data-app-shell] {
+      min-height: 0 !important;
+      padding: 0 !important;
+      background: white !important;
+    }
+    [data-app-shell] > :not(main) {
+      display: none !important;
+    }
+    [data-app-shell] > main,
+    [data-app-shell] > main > article {
+      padding: 0 !important;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;

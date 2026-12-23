@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { HOME } from "./places";
 
 const look =
-  "-ml-2 inline-flex min-h-tap cursor-pointer items-center gap-2 justify-self-start rounded-full px-2 text-lg text-ink-soft transition-colors hover:text-forest";
+  "-ml-2 inline-flex min-h-tap cursor-pointer items-center gap-2 justify-self-start rounded-full px-2 text-lg text-ink-soft transition-colors hover:text-forest print:hidden";
 
 /** The way back to the page a member came from, above the page's title: "← Letters for you", "← Memory vault". */
 export function BackLink({ href, children }: { href: string; children: ReactNode }) {
