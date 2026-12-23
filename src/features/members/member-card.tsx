@@ -83,7 +83,7 @@ export function MemberCard({ person, founderView }: { person: Relative; founderV
       <span className="flex min-w-0 flex-1 flex-col items-start gap-2.5 sm:mt-4 sm:items-center sm:self-stretch">
         {/* On a phone, room beside the name for the "…" above it. */}
         <span className="grid gap-0.5 max-sm:pr-10">
-          <span className="font-display text-[1.375rem] leading-snug text-ink group-hover:text-forest">
+          <span className="font-display text-[1.375rem] leading-snug wrap-anywhere text-ink group-hover:text-forest">
             {name}
             {person.you && <span className="sr-only"> (you)</span>}
           </span>

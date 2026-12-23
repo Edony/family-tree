@@ -264,6 +264,7 @@ export function AddRelativeDialog({
             <div className="grid gap-4">
               <TextInput
                 label="Full name"
+                maxLength={120}
                 placeholder="For example, Sofia Bennett"
                 autoComplete="off"
                 value={form.name}
@@ -320,6 +321,7 @@ export function AddRelativeDialog({
             />
             <TextInput
               label="Surname at birth"
+              maxLength={60}
               optional
               placeholder="If it changed with marriage"
               autoComplete="off"

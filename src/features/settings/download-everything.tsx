@@ -6,6 +6,7 @@ import { Button } from "@/components/ui";
 import { family } from "@/data/mock-family";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
+import { todayHere } from "@/features/members/members-data";
 import { downloadZip } from "./family-copy";
 import { Section } from "./section";
 import { askForDownload, useSave, useSettings } from "./settings-store";
@@ -79,7 +80,7 @@ export function DownloadEverything() {
         <Status
           ready
           title="Your copy is ready"
-          text={`The link works until ${formatShortDate(new Date(download + LINK_DAYS * 864e5).toISOString().slice(0, 10))}.`}
+          text={`The link works until ${formatShortDate(todayHere(new Date(download + LINK_DAYS * 864e5)))}.`}
         >
           <Button icon={<FolderDown aria-hidden="true" />} loading={making} onClick={make} className="max-sm:w-full">
             Download ZIP

@@ -12,6 +12,7 @@ import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatWhen } from "@/lib/dates";
 import { isSealed } from "@/lib/memories";
+import { OpensOn } from "@/features/reveal/opens-on";
 import { minutes } from "@/lib/memory-kinds";
 import { deleteMemory } from "@/features/memory-editor/editor-state";
 import { Wave } from "@/features/timeline/memory-card";
@@ -47,7 +48,7 @@ function SeenBy({ memory }: { memory: Memory }) {
       : privacy === "after-passing"
         ? [Hourglass, "After passing"]
         : privacy === "on-date" && reveal && isSealed(memory)
-          ? [Mail, `Opens ${formatDate(reveal.opensOn!)}`]
+          ? [Mail, <OpensOn key="opens" day={reveal.opensOn!} />]
           : privacy === "on-date" && reveal && reveal.to !== "family"
             ? [Mail, `For ${namesOf(reveal.to)}`]
             : [Users, "The family"];

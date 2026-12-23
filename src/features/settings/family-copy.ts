@@ -2,6 +2,7 @@
 
 import { family, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
+import { todayHere } from "@/features/members/members-data";
 import { formatDate, formatWhen, yearOf } from "@/lib/dates";
 import { makeZip, type ZipEntry } from "@/lib/zip";
 
@@ -114,7 +115,7 @@ function page(): string {
     <title>${escape(family.name)}</title><style>${style}</style><main>
     <header class="cover"><h1>${escape(family.name)}</h1>
       <p>${memories.length} memories, ${Math.min(...years)} to ${Math.max(...years)}</p>
-      <p>A copy made on ${formatDate(new Date().toISOString().slice(0, 10))}</p></header>
+      <p>A copy made on ${formatDate(todayHere())}</p></header>
     <section class="contents"><h2>Contents</h2><table>
       <thead><tr><th>When</th><th>Memory</th><th>Place</th><th>Added by</th><th>Photos</th></tr></thead>
       <tbody>${contents}</tbody></table></section>

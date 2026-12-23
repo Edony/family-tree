@@ -8,9 +8,10 @@ import { useStopOnLeave } from "@/lib/use-stop-on-leave";
 import { getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
-import { formatDate, formatWhen } from "@/lib/dates";
+import { formatWhen } from "@/lib/dates";
 import { isSealed } from "@/lib/memories";
 import { memoryKinds, minutes } from "@/lib/memory-kinds";
+import { OpensOn } from "@/features/reveal/opens-on";
 import { PhotoViewer } from "./photo-viewer";
 
 /** Photos from before 1990 keep the warmth of an old print, as in the concept. */
@@ -29,7 +30,7 @@ export function privacyBadge(memory: Memory) {
   if (privacy === "after-passing") return { Icon: Hourglass, words: "After passing" };
   if (privacy !== "on-date" || !reveal) return null;
   const Icon = memory.kind === "letter" ? null : Mail;
-  if (isSealed(memory)) return { Icon, words: `Opens ${formatDate(reveal.opensOn!)}` };
+  if (isSealed(memory)) return { Icon, words: <OpensOn day={reveal.opensOn!} /> };
   if (reveal.to === "family") return null;
   const names = reveal.to.map((id) => getPerson(id)?.firstName).filter(Boolean);
   return { Icon, words: `For ${names.join(" and ")}` };

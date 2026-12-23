@@ -54,8 +54,8 @@ export function NotificationsPage() {
               const those = rest.filter((notice) => periodOf(notice.ago, now) === period);
               if (!those.length) return null;
               return (
-                <section key={period} aria-labelledby={`period-${period}`}>
-                  <h2 id={`period-${period}`} className="font-display text-lg text-walnut">
+                <section key={period} aria-labelledby={`period-${period.replace(" ", "-")}`}>
+                  <h2 id={`period-${period.replace(" ", "-")}`} className="font-display text-lg text-walnut">
                     {period}
                   </h2>
                   <ul className="mt-2 grid gap-0.5 rounded-xl bg-paper p-1 ring-1 ring-line">

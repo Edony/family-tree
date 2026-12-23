@@ -106,6 +106,7 @@ export function InviteDialog({
       <form id="invite-form" noValidate onSubmit={send} className="grid gap-5">
         <TextInput
           label="Their name"
+          maxLength={120}
           placeholder="e.g. Margaret Clarke"
           autoComplete="off"
           value={form.name}

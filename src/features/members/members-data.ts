@@ -130,8 +130,7 @@ export async function keepablePhoto(url: string, longest: number): Promise<strin
 
 /** While there is no back end: waits like sending would. */
 
-/** Today on this device, "YYYY-MM-DD", for what is done with a tap. */
-export function todayHere(): string {
-  const now = new Date();
+/** Today on this device, or the day of another moment, "YYYY-MM-DD", for what is done with a tap. */
+export function todayHere(now = new Date()): string {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 }
