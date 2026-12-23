@@ -11,7 +11,9 @@ import { useSave } from "./settings-store";
 export const phoneRow =
   "max-lg:flex max-lg:min-h-15 max-lg:items-center max-lg:justify-between max-lg:rounded-xl max-lg:border max-lg:border-line max-lg:bg-paper max-lg:px-5 max-lg:text-lg max-lg:active:bg-linen";
 
-const link = `${phoneRow} max-lg:text-ink lg:inline-flex lg:min-h-tap lg:items-center lg:text-forest lg:underline lg:decoration-gold lg:underline-offset-6 lg:hover:decoration-forest`;
+/** On a computer, a row like the choices above it. */
+const row = `${phoneRow} lg:flex lg:min-h-13 lg:w-full lg:items-center lg:rounded-md lg:px-4 lg:transition-colors lg:hover:bg-linen`;
+const link = `${row} max-lg:text-ink lg:text-ink-soft lg:hover:text-ink`;
 const arrow = <ChevronRight aria-hidden="true" className="size-5 text-ink-soft lg:hidden" />;
 
 const whatHappens = [
@@ -20,13 +22,13 @@ const whatHappens = [
   "This can’t be undone.",
 ];
 
-/** At the foot of Account settings: the rules, and leaving for good. Logging out is in the profile menu. */
+/** Under the list of Account settings: the rules, and leaving for good. Logging out is in the profile menu. */
 export function Leaving() {
   const [asking, setAsking] = useState(false);
   const [round, setRound] = useState(0);
 
   return (
-    <footer className="mt-10 grid gap-2.5 border-t-2 border-line pt-6 lg:flex lg:flex-wrap lg:items-center lg:gap-x-8 lg:gap-y-2">
+    <footer className="mt-10 grid gap-2.5 border-t-2 border-line pt-6 lg:mt-4 lg:gap-1 lg:border-t lg:pt-4">
       <Link href="/privacy?from=settings" className={link}>
         Privacy policy
         {arrow}
@@ -41,7 +43,7 @@ export function Leaving() {
           setRound((now) => now + 1);
           setAsking(true);
         }}
-        className={`${phoneRow} cursor-pointer text-danger max-lg:mt-4 max-lg:border-danger/30 lg:ml-auto lg:inline-flex lg:min-h-tap lg:items-center lg:underline lg:decoration-danger/40 lg:underline-offset-6 lg:hover:decoration-danger`}
+        className={`${row} cursor-pointer text-danger max-lg:mt-4 max-lg:border-danger/30`}
       >
         Delete my account
       </button>

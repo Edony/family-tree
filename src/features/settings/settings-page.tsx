@@ -74,43 +74,42 @@ export function SettingsPage() {
         Account settings
       </h1>
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:mt-10 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
-        <nav aria-label="Settings" className={cn(chosen && "max-lg:hidden")}>
-          <ul className="grid gap-2.5 lg:sticky lg:top-24 lg:gap-1">
-            {parts.map((part) => {
-              const here = part === shown;
-              return (
-                <li key={part.id}>
-                  <a
-                    href={`#${part.id}`}
-                    aria-current={here ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-13 items-center transition-colors",
-                      phoneRow,
-                      "max-lg:text-ink lg:rounded-md lg:px-4",
-                      here
-                        ? "lg:bg-sage-light lg:font-semibold lg:text-forest"
-                        : "lg:text-ink-soft lg:hover:bg-linen lg:hover:text-ink",
-                    )}
-                  >
-                    {part.label}
-                    <ChevronRight aria-hidden="true" className="size-5 text-ink-soft lg:hidden" />
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        <div className="min-w-0">
-          {/* Read on each visit: the date of birth can't be later than today. */}
-          <Suspense fallback={null}>
-            <div key={shown.id} className={cn(!chosen && "max-lg:hidden")}>
-              {shown.content}
-            </div>
-          </Suspense>
-          {/* On a phone, only under the list: an open part ends with its own Save. */}
-          <div className={cn(chosen && "max-lg:hidden")}>
+        <div className={cn(chosen && "max-lg:hidden")}>
+          <div className="lg:sticky lg:top-24">
+            <nav aria-label="Settings">
+              <ul className="grid gap-2.5 lg:gap-1">
+                {parts.map((part) => {
+                  const here = part === shown;
+                  return (
+                    <li key={part.id}>
+                      <a
+                        href={`#${part.id}`}
+                        aria-current={here ? "page" : undefined}
+                        className={cn(
+                          "flex min-h-13 items-center transition-colors",
+                          phoneRow,
+                          "max-lg:text-ink lg:rounded-md lg:px-4",
+                          here
+                            ? "lg:bg-sage-light lg:font-semibold lg:text-forest"
+                            : "lg:text-ink-soft lg:hover:bg-linen lg:hover:text-ink",
+                        )}
+                      >
+                        {part.label}
+                        <ChevronRight aria-hidden="true" className="size-5 text-ink-soft lg:hidden" />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
             <Leaving />
           </div>
+        </div>
+        <div className={cn("min-w-0", !chosen && "max-lg:hidden")}>
+          {/* Read on each visit: the date of birth can't be later than today. */}
+          <Suspense fallback={null}>
+            <div key={shown.id}>{shown.content}</div>
+          </Suspense>
         </div>
       </div>
     </AppPage>
