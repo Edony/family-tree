@@ -385,9 +385,10 @@ $('ft-dim').addEventListener('click', () => shutBox(true));
 (function () {
   const q = $('ft-q'), ul = $('ft-hits'); let hits = [], on = 0;
   const close = () => { ul.hidden = true; q.setAttribute('aria-expanded', 'false'); };
+  const plain = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   const list = () => {
-    const v = q.value.trim().toLowerCase(); if (!v) return close();
-    hits = Object.keys(fam.people).filter(id => { const p = fam.people[id]; return (p.n + ' ' + (p.full || '') + ' ' + (p.nee || '')).toLowerCase().includes(v); }).slice(0, 8); on = 0; paintHits();
+    const v = plain(q.value.trim()); if (!v) return close();
+    hits = Object.keys(fam.people).filter(id => { const p = fam.people[id]; return plain(p.n + ' ' + (p.full || '') + ' ' + (p.nee || '')).includes(v); }).slice(0, 8); on = 0; paintHits();
   };
   const paintHits = () => { ul.innerHTML = hits.length ? hits.map((id, i) => `<li role="option" data-id="${esc(id)}" aria-selected="${i === on}">${esc(fam.people[id].n)}<small>${esc(fam.people[id].d)}</small></li>`).join('') : '<li class="none">No one by that name yet</li>'; ul.hidden = false; q.setAttribute('aria-expanded', 'true'); };
   const pick = id => { q.value = ''; close(); choose(id, 'find'); };

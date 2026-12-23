@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { currentPersonId, getPerson } from "@/data/mock-family";
 import { invitations, type Invitation } from "@/data/mock-members";
 import type { Relationship } from "@/data/types";
 import { session } from "@/features/app-shell/places";
@@ -127,6 +128,15 @@ export function useMembersStore(): Members {
 
 export function useInvitations(): Invitation[] {
   return useMembersStore().invites ?? invitations;
+}
+
+/** The signed-in member's name and photo, as they last set them on their profile. */
+export function useMe(): { firstName: string; name: string; photo?: string } {
+  const { firstName, lastName, photo } = {
+    ...getPerson(currentPersonId)!,
+    ...useMembersStore().edits[currentPersonId],
+  };
+  return { firstName, name: `${firstName} ${lastName}`, photo };
 }
 
 /** The family's name and cover, as the Founder last set them. */

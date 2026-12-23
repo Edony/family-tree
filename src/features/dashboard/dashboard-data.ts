@@ -116,5 +116,4 @@ export function comingUp(today: string, count = 3): (Upcoming & { inDays: number
     .slice(0, count);
 }
 
-export const me = getPerson(currentPersonId)!;
 export const coming = comingForYou && { ...comingForYou, by: getPerson(comingForYou.from)! };

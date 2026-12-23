@@ -1,6 +1,7 @@
 import { givenToYou } from "@/data/mock-activity";
 import { family, getPerson } from "@/data/mock-family";
 import type { Memory, Person } from "@/data/types";
+import { plain } from "@/lib/plain";
 
 /** A year on the timeline, with its memories. Years without any are left out. */
 export type Row = { year: number; memories: Memory[] };
@@ -31,16 +32,14 @@ export function memoriesOf(person: Person | null): Memory[] {
 
 /** The memories that have every word searched for in their title, story, place, year or people. */
 export function matching(memories: Memory[], query: string): Memory[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = plain(query).split(/\s+/).filter(Boolean);
   if (!words.length) return memories;
   return memories.filter((memory) => {
     const people = memory.people.map((id) => {
       const person = getPerson(id);
       return person ? `${person.firstName} ${person.lastName}` : "";
     });
-    const said = [memory.title, memory.text, memory.place, memory.eventDate.slice(0, 4), ...people]
-      .join(" ")
-      .toLowerCase();
+    const said = plain([memory.title, memory.text, memory.place, memory.eventDate.slice(0, 4), ...people].join(" "));
     return words.every((word) => said.includes(word));
   });
 }

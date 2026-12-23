@@ -8,11 +8,12 @@ import { boxHover, ButtonLink } from "@/components/ui";
 import { ADD_MEMORY } from "@/features/app-shell/places";
 import { cn } from "@/lib/cn";
 import { formatWhen } from "@/lib/dates";
+import { useMe } from "@/features/members/members-store";
 import { WaitingLine } from "@/features/letters/waiting-line";
 import { ComingUp, OnThisDay, PartOfDay, StoryPrompt } from "./dashboard-today";
 import { SectionHead } from "./section-head";
 import { WelcomeTour } from "./welcome-tour";
-import { familyFigures, me, recentlyAdded, type WallMemory } from "./dashboard-data";
+import { familyFigures, recentlyAdded, type WallMemory } from "./dashboard-data";
 
 export const memoryHref = (id: string) => `/memories/${id}`;
 
@@ -23,6 +24,7 @@ const page = "mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-14";
 
 /** Home, as it looks when the family has memories. */
 export function Dashboard() {
+  const me = useMe();
   return (
     <>
       <Greet

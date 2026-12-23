@@ -5,6 +5,7 @@ import { Avatar, DateInput, SearchBox, Select, TextInput, pickState } from "@/co
 import { currentPersonId, family, fullName } from "@/data/mock-family";
 import type { DateKnown, Person } from "@/data/types";
 import { cn } from "@/lib/cn";
+import { plain } from "@/lib/plain";
 import type { Draft, Problems } from "./editor-state";
 
 interface FieldsProps {
@@ -198,7 +199,7 @@ export function PeoplePicker({
 }) {
   const id = useId();
   const [query, setQuery] = useState("");
-  const shown = people.filter((person) => fullName(person).toLowerCase().includes(query.trim().toLowerCase()));
+  const shown = people.filter((person) => plain(fullName(person)).includes(plain(query.trim())));
   return (
     <fieldset className="grid gap-3" aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}>
       <legend className={cn("mb-1 text-ink", big ? "font-display text-2xl" : "font-medium")}>{label}</legend>

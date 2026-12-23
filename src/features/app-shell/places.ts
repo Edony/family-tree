@@ -1,5 +1,5 @@
 import { Archive, GitCommitVertical, House, Network, Users, type LucideIcon } from "lucide-react";
-import { currentPersonId, family, fullName, getPerson } from "@/data/mock-family";
+import { family } from "@/data/mock-family";
 
 export interface Place {
   href: string;
@@ -35,13 +35,8 @@ export function isHere(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const me = getPerson(currentPersonId)!;
-
-/** Who is signed in and in which family, while there is no back end. */
+/** The family the member is signed in to, while there is no back end. */
 export const session = {
-  name: fullName(me),
-  firstName: me.firstName,
-  photo: me.photo,
   family: family.name,
   cover: "/photos/porch-family.jpg",
 };

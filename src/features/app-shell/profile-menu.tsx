@@ -8,7 +8,8 @@ import { Avatar, menuPanel, menuRow } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { signOut } from "@/data/signed-in";
 import { showTourAgain } from "@/features/dashboard/welcome-tour";
-import { HOME, LOG_OUT, isHere, session, yours } from "./places";
+import { useMe } from "@/features/members/members-store";
+import { HOME, LOG_OUT, isHere, yours } from "./places";
 import { sideTip } from "./sidebar-fold";
 
 const icons = { "/profile": UserRound, "/settings": Settings } as Record<string, typeof UserRound>;
@@ -20,6 +21,7 @@ const icons = { "/profile": UserRound, "/settings": Settings } as Record<string,
 export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
   const id = useId();
   const pathname = usePathname();
+  const me = useMe();
   const [open, setOpen] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -54,7 +56,7 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
         type="button"
         aria-expanded={open}
         aria-controls={`${id}-menu`}
-        aria-label={inSidebar ? undefined : `${session.name}: your profile and settings`}
+        aria-label={inSidebar ? undefined : `${me.name}: your profile and settings`}
         onClick={() => setOpen(!open)}
         className={cn(
           "flex cursor-pointer items-center rounded-full",
@@ -67,15 +69,15 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
         )}
       >
         <Avatar
-          name={session.name}
-          photo={session.photo}
+          name={me.name}
+          photo={me.photo}
           size="sm"
           decorative
           className={cn(!inSidebar && here && "ring-3 ring-gold")}
         />
         {inSidebar && (
           <>
-            <span className={cn("min-w-0 flex-1 truncate font-medium", sideTip)}>{session.name}</span>
+            <span className={cn("min-w-0 flex-1 truncate font-medium", sideTip)}>{me.name}</span>
             <ChevronDown
               aria-hidden="true"
               className={cn(
@@ -91,7 +93,7 @@ export function ProfileMenu({ inSidebar = false }: { inSidebar?: boolean }) {
         hidden={!open}
         className={cn(menuPanel, "w-64", inSidebar ? "bottom-full left-0 mt-0 mb-2" : "top-full right-0")}
       >
-        {!inSidebar && <p className="truncate px-3 pt-2 pb-3 font-display text-xl text-forest">{session.name}</p>}
+        {!inSidebar && <p className="truncate px-3 pt-2 pb-3 font-display text-xl text-forest">{me.name}</p>}
         <ul>
           {yours.map(({ href, label }) => {
             const Icon = icons[href];

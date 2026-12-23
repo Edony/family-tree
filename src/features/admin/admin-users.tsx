@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Avatar, Badge, SearchBox } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
+import { plain } from "@/lib/plain";
 import { FilterButton } from "@/features/vault/filter-button";
 import { ADMIN, AdminTitle } from "./admin-shell";
 import { nameOf, useAdmin, type UserStatus } from "./admin-store";
@@ -39,12 +40,12 @@ export function AdminUsers() {
   const [status, setStatus] = useState("all");
   const [family, setFamily] = useState("all");
   const filtering = status !== "all" || family !== "all";
-  const words = query.trim().toLowerCase();
+  const words = plain(query.trim());
   const shown = users.filter(
     (user) =>
       (status === "all" || user.status === status) &&
       (family === "all" || user.family === family) &&
-      (!words || `${nameOf(user)} ${user.email}`.toLowerCase().includes(words)),
+      (!words || plain(`${nameOf(user)} ${user.email}`).includes(words)),
   );
   const open = useRowOpen();
   const { sorted, sort, choose } = useSort(shown, {

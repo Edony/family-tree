@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { RingMark, Wordmark } from "@/components/brand/wordmark";
 import { platform } from "@/config/platform";
 import { cn } from "@/lib/cn";
+import { useOneSound } from "@/lib/one-sound";
 import { LETTERS } from "@/features/letters/letters";
 import { WaitingCount } from "@/features/letters/waiting-count";
 import { NotificationBell, UnreadCount } from "@/features/notifications/notification-bell";
@@ -25,6 +26,7 @@ import { sideTip, tip, toggleSidebar } from "./sidebar-fold";
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  useOneSound();
   return (
     <div
       data-app-shell

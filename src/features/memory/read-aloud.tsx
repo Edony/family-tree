@@ -3,6 +3,7 @@
 import { Square, Volume2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
+import { pauseOthers } from "@/lib/one-sound";
 
 const noChange = () => () => {};
 
@@ -87,6 +88,7 @@ export function ReadAloud({
       mine.current = false;
       setReading(false);
     };
+    pauseOthers();
     speech.speak(words);
     mine.current = true;
     setReading(true);

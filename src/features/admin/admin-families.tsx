@@ -9,6 +9,7 @@ import { Avatar, Badge, SearchBox, Select, TextArea, TextInput } from "@/compone
 import { adminInvitations } from "@/data/mock-admin";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
+import { plain } from "@/lib/plain";
 import { BackLink } from "@/features/app-shell/back-link";
 import { keepablePhoto } from "@/features/members/members-data";
 import type { Picked } from "@/features/onboarding/onboarding-service";
@@ -72,12 +73,12 @@ export function AdminFamilies() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const open = useRowOpen();
-  const words = query.trim().toLowerCase();
+  const words = plain(query.trim());
   const membersOf = (family: Family) => users.filter((user) => user.family === family.id).length;
   const shown = families.filter(
     (family) =>
       (status === "all" || (status === "locked") === Boolean(family.lockedFor)) &&
-      (!words || `${family.name} ${nameOf(userOf(family.founder))}`.toLowerCase().includes(words)),
+      (!words || plain(`${family.name} ${nameOf(userOf(family.founder))}`).includes(words)),
   );
   const { sorted, sort, choose } = useSort(shown, {
     family: (family) => family.name.replace(/^The /, ""),

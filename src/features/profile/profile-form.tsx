@@ -9,11 +9,12 @@ import { editProfile, type ProfileEdit } from "@/features/members/members-store"
 import type { Profile } from "./profile-data";
 import { aMoment } from "@/lib/a-moment";
 
+/** The hobbies typed, one by one; the same one twice, in any letters, counts once. */
 const listed = (text: string) =>
   text
     .split(",")
     .map((hobby) => hobby.trim())
-    .filter(Boolean);
+    .filter((hobby, i, all) => hobby && all.findIndex((one) => one.toLowerCase() === hobby.toLowerCase()) === i);
 
 type Problems = Partial<Record<"firstName" | "lastName" | "birthDate", string>>;
 
@@ -64,6 +65,7 @@ export function useProfileForm(profile: Profile, own = false) {
     };
     if (own) Object.assign(edit, { firstName: firstName.trim(), lastName: lastName.trim(), birthDate });
     editProfile(profile.id, edit);
+    setHobbies(listed(hobbies).join(", "));
     setPhoto(null);
   }
 
