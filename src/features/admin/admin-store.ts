@@ -30,7 +30,6 @@ import {
 const KEY = "admin";
 
 export type Outcome = { outcome: "confirmed" } | { outcome: "rejected"; reason: string };
-type PersonEdit = Partial<Pick<AdminUser, "firstName" | "lastName" | "email">>;
 
 export interface Me {
   firstName: string;
@@ -43,8 +42,8 @@ interface Decisions {
   /** User id → the reason given, or "" */
   suspended: Record<string, string>;
   deleted: string[];
-  /** Changes to a person's name or email */
-  people: Record<string, PersonEdit>;
+  /** User id → their new email */
+  emails: Record<string, string>;
   /** Taken out of their family, with their account kept */
   outOfFamily: string[];
   /** Family id → the person who now looks after it */
@@ -67,7 +66,7 @@ interface Decisions {
 const start: Decisions = {
   suspended: {},
   deleted: [],
-  people: {},
+  emails: {},
   outOfFamily: [],
   founders: {},
   locked: {},
@@ -159,7 +158,7 @@ function build(d: Decisions) {
   const gone = new Set(d.deletedFamilies);
   const everyone: User[] = adminUsers.map((user) => ({
     ...user,
-    ...d.people[user.id],
+    email: d.emails[user.id] ?? user.email,
     family: d.outOfFamily.includes(user.id) || gone.has(user.family) ? "" : user.family,
     status:
       user.remembered || d.reveals[`reveal-${user.id}`]?.outcome === "confirmed"
@@ -238,17 +237,13 @@ export function deleteUser(user: User) {
   );
 }
 
-export function editUser(user: User, change: Required<PersonEdit>) {
-  const what = [
-    (change.firstName !== user.firstName || change.lastName !== user.lastName) && "name",
-    change.email !== user.email && "email",
-  ].filter(Boolean);
+export function changeEmail(user: User, email: string) {
   write(
-    { people: { ...read().people, [user.id]: change } },
+    { emails: { ...read().emails, [user.id]: email } },
     {
       kind: "user",
       about: user.id,
-      text: `Changed ${nameOf(user)}’s ${what.join(" and ")}${what.includes("name") ? ` to ${nameOf(change)}` : ""}`,
+      text: `Changed ${nameOf(user)}’s email`,
       href: `${USERS_HREF}/${user.id}`,
     },
   );

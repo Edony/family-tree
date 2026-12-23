@@ -18,6 +18,7 @@ import {
   useToday,
 } from "./admin-store";
 import { REQUESTS } from "./admin-shell";
+import { FAMILIES } from "./admin-families";
 import { USERS } from "./admin-users";
 import { RevealBadge, WaitingBar } from "./reveal-status";
 import { aMoment } from "@/lib/a-moment";
@@ -192,7 +193,18 @@ export function RevealRequestPage({ id }: { id: string }) {
             </p>
           )}
           {decided?.outcome === "confirmed" && (
-            <p className="text-ink">The sealed memories were given to the people {member?.firstName} chose.</p>
+            <p className="text-ink">
+              The sealed memories were given to the people {member?.firstName} chose.
+              {family?.founder === request.member && (
+                <>
+                  {" "}
+                  <Link href={`${FAMILIES}/${family.id}`} className={link}>
+                    {family.name} need a new Founder
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
           )}
 
           {(status === "waiting" || status === "ready") && (

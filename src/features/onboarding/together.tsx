@@ -98,7 +98,7 @@ function Layout({
   children: ReactNode;
 }) {
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-16">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-16">
       <div className="lg:col-start-1 lg:row-start-1">
         {question}
         <Lead>{lead}</Lead>

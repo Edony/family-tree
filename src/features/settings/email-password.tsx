@@ -36,7 +36,7 @@ export function EmailPassword({ account }: { account?: Account }) {
   };
   return (
     <Section id="email-password" title="Email and password">
-      <div className="mt-6 grid max-w-2xl gap-10">
+      <div className="mt-6 grid max-w-2xl grid-cols-[minmax(0,1fr)] gap-10">
         <EmailForm account={own} onForgot={onForgot} />
         <hr className="border-line" />
         <PasswordForm account={own} onForgot={onForgot} />
@@ -89,7 +89,7 @@ function EmailForm({ account, onForgot }: FormProps) {
   }
 
   return (
-    <form method="post" noValidate onSubmit={submit} className="grid gap-5">
+    <form method="post" noValidate onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <h3 className="text-xl text-ink">Email</h3>
       <p className="-mt-1 flex min-h-field items-center gap-3 rounded-md bg-linen px-4 text-ink">
         <Mail aria-hidden="true" className="size-5 shrink-0 text-walnut" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { Ban, ChevronRight, Crown, KeyRound, LogOut, PencilLine, Trash2, Undo2 } from "lucide-react";
+import { Ban, ChevronRight, Crown, KeyRound, LogOut, Mail, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
@@ -15,9 +15,9 @@ import { ADMIN, REQUESTS } from "./admin-shell";
 import { BarList } from "./charts";
 import { RevealBadge } from "./reveal-status";
 import {
+  changeEmail,
   daysAgoWords,
   deleteUser,
-  editUser,
   liftSuspension,
   makeFounder,
   nameOf,
@@ -35,7 +35,7 @@ import {
 import { USERS, UserStatusBadge } from "./admin-users";
 import { AskDialog } from "./ask-dialog";
 
-type Asking = "edit" | "suspend" | "lift" | "reset" | "founder" | "remove" | "delete";
+type Asking = "email" | "suspend" | "lift" | "reset" | "founder" | "remove" | "delete";
 
 const link = "text-forest underline decoration-gold underline-offset-4 hover:decoration-forest";
 
@@ -158,7 +158,7 @@ export function UserActions({ user, inRow = false }: { user: User; inRow?: boole
   const suspended = user.status === "suspended";
 
   const actions: Action[] = [
-    { label: "Edit", Icon: PencilLine, onSelect: () => ask("edit") },
+    { label: "Change email", Icon: Mail, onSelect: () => ask("email") },
     suspended
       ? { label: "Lift suspension", Icon: Undo2, onSelect: () => ask("lift") }
       : { label: "Suspend", Icon: Ban, onSelect: () => ask("suspend") },
@@ -190,7 +190,7 @@ export function UserActions({ user, inRow = false }: { user: User; inRow?: boole
     <>
       <ActionsMenu inRow={inRow} label={`What to do with ${name}`} actions={actions} />
 
-      {asking === "edit" && <EditDialog key={round} user={user} onClose={close} />}
+      {asking === "email" && <ChangeEmailDialog key={round} user={user} onClose={close} />}
       {asking === "suspend" && <SuspendDialog key={round} user={user} onClose={close} />}
       {asking === "lift" && (
         <AskDialog
@@ -373,14 +373,17 @@ function AboutThem({ user }: { user: User }) {
 /** How they log in: whether their email is confirmed, and from where they last came in. */
 function Account({ user }: { user: User }) {
   const details = userDetails[user.id];
+  // A new email the team wrote is not confirmed until they answer it.
+  const changed = user.id in useDecisions().emails;
   const rows = [
     {
       term: "Email",
-      detail: details?.emailConfirmed ? (
-        <Badge tone="sage">Confirmed</Badge>
-      ) : (
-        <Badge tone="gold">Not confirmed yet</Badge>
-      ),
+      detail:
+        details?.emailConfirmed && !changed ? (
+          <Badge tone="sage">Confirmed</Badge>
+        ) : (
+          <Badge tone="gold">Not confirmed yet</Badge>
+        ),
     },
     { term: "Last logged in", detail: daysAgoWords(user.lastSeen) },
     { term: "From", detail: details?.device ?? "—" },
@@ -422,76 +425,46 @@ export function TeamActions({ entries }: { entries: Activity[] }) {
 
 const looksLikeEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-function EditDialog({ user, onClose }: { user: User; onClose: () => void }) {
+/** For someone who has lost their old email, and so can't log in or ask for a new password. */
+function ChangeEmailDialog({ user, onClose }: { user: User; onClose: () => void }) {
   const { users } = useAdmin();
-  const [firstName, setFirstName] = useState(user.firstName);
-  const [lastName, setLastName] = useState(user.lastName);
   const [email, setEmail] = useState(user.email);
-  const [problems, setProblems] = useState<{ firstName?: string; lastName?: string; email?: string }>({});
+  const [problem, setProblem] = useState<string>();
+  const mail = email.trim().toLowerCase();
 
   function check() {
-    const mail = email.trim().toLowerCase();
-    const found = {
-      firstName: firstName.trim() ? undefined : "Write their first name",
-      lastName: lastName.trim() ? undefined : "Write their family name",
-      email: !looksLikeEmail(mail)
-        ? "Write an email such as name@example.com"
-        : users.some((one) => one.id !== user.id && one.email.toLowerCase() === mail)
-          ? "Someone else already uses this email"
-          : undefined,
-    };
-    setProblems(found);
-    if (Object.values(found).some(Boolean)) return false;
-    if (firstName.trim() === user.firstName && lastName.trim() === user.lastName && mail === user.email) {
+    if (mail === user.email) {
       onClose();
       return false;
     }
-    return true;
+    const found = !looksLikeEmail(mail)
+      ? "Write an email such as name@example.com"
+      : users.some((one) => one.id !== user.id && one.email.toLowerCase() === mail)
+        ? "Someone else already uses this email"
+        : undefined;
+    setProblem(found);
+    return !found;
   }
 
   return (
     <AskDialog
-      title={`Edit ${nameOf(user)}`}
-      description="If the email changes, they confirm the new one before they log in with it."
-      action="Save"
-      done="Saved."
+      title={`Change ${nameOf(user)}’s email`}
+      description="They confirm the new email before they log in with it. We write to the old one too, in case they didn’t ask for this."
+      action="Change email"
+      done="The email is changed."
       check={check}
-      act={() =>
-        editUser(user, { firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim().toLowerCase() })
-      }
+      act={() => changeEmail(user, mail)}
       onClose={onClose}
     >
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextInput
-          label="First name"
-          value={firstName}
-          onChange={(event) => {
-            setFirstName(event.target.value);
-            setProblems((now) => ({ ...now, firstName: undefined }));
-          }}
-          error={problems.firstName}
-          autoComplete="off"
-        />
-        <TextInput
-          label="Family name"
-          value={lastName}
-          onChange={(event) => {
-            setLastName(event.target.value);
-            setProblems((now) => ({ ...now, lastName: undefined }));
-          }}
-          error={problems.lastName}
-          autoComplete="off"
-        />
-      </div>
       <TextInput
         label="Email"
         type="email"
         value={email}
         onChange={(event) => {
           setEmail(event.target.value);
-          setProblems((now) => ({ ...now, email: undefined }));
+          setProblem(undefined);
         }}
-        error={problems.email}
+        error={problem}
         autoComplete="off"
       />
     </AskDialog>

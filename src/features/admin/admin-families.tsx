@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Avatar, Badge, SearchBox, Select, TextArea, TextInput } from "@/components/ui";
+import { Avatar, Badge, Button, SearchBox, Select, TextArea, TextInput } from "@/components/ui";
 import { adminInvitations } from "@/data/mock-admin";
 import { cn } from "@/lib/cn";
 import { formatShortDate } from "@/lib/dates";
@@ -165,6 +165,10 @@ export function AdminFamilies() {
   );
 }
 
+/** Whether someone looks after the family: its Founder may have passed away, or have no account any more. */
+const hasFounder = (family: Family, users: User[]) =>
+  users.some((user) => user.id === family.founder && user.status !== "remembered");
+
 type Asking = "founder" | "lock" | "unlock" | "delete";
 
 /** One family space and the people in it, and what the team can do about it. Its memories are counted, never shown. */
@@ -173,6 +177,7 @@ export function AdminFamily({ id }: { id: string }) {
   const family = familyOf(id);
   const users = everyone.filter((user) => user.family === id);
   const open = useRowOpen();
+  const [choosing, setChoosing] = useState(false);
 
   if (!family) {
     return (
@@ -251,6 +256,21 @@ export function AdminFamily({ id }: { id: string }) {
           in it is deleted. Reason: {family.lockedFor}
         </p>
       )}
+
+      {!hasFounder(family, users) && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg bg-gold-soft px-5 py-4">
+          <p className="text-ink">
+            <span className="font-semibold">This family needs a new Founder.</span> Until then nobody can invite, or
+            change its name and cover.
+          </p>
+          {users.some((user) => user.status === "active") && (
+            <Button variant="outline" onClick={() => setChoosing(true)} className="max-sm:w-full">
+              Change Founder
+            </Button>
+          )}
+        </div>
+      )}
+      {choosing && <FounderDialog family={family} users={users} onClose={() => setChoosing(false)} />}
 
       <dl className="mt-8 grid gap-px overflow-hidden rounded-xl bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-4">
         {facts.map(({ term, detail }) => (
@@ -436,7 +456,7 @@ export function FamilyActions({ family, inRow = false }: { family: Family; inRow
           title={`Unlock ${family.name}?`}
           description="Everyone in the family can open it again. The Founder is told by email."
           action="Unlock"
-          done={`${family.name} is open again.`}
+          done={`The family space of ${family.name} is open again.`}
           act={() => unlockFamily(family)}
           onClose={close}
         />
@@ -451,6 +471,9 @@ function FounderDialog({ family, users, onClose }: { family: Family; users: User
   const [chosen, setChosen] = useState("");
   const [problem, setProblem] = useState<string>();
   const before = userOf(family.founder);
+  const told = hasFounder(family, users)
+    ? `${nameOf(before)} stays in ${family.name} as a member. Both are told by email.`
+    : "They are told by email.";
   const options = users
     .filter((user) => user.id !== family.founder && user.status === "active")
     .map((user) => ({ value: user.id, label: nameOf(user) }));
@@ -459,7 +482,7 @@ function FounderDialog({ family, users, onClose }: { family: Family; users: User
   return (
     <AskDialog
       title="Change Founder"
-      description={`The Founder looks after the family: invites, removes people, and changes its name and cover. ${nameOf(before)} stays in ${family.name} as a member. Both are told by email.`}
+      description={`The Founder looks after the family: invites, removes people, and changes its name and cover. ${told}`}
       action="Make Founder"
       done={next ? `${nameOf(next)} is now the Founder of ${family.name}.` : "Done."}
       check={() => {
@@ -493,7 +516,7 @@ function LockDialog({ family, onClose }: { family: Family; onClose: () => void }
       description="Nobody in the family can open it until it is unlocked. Nothing in it is deleted. The Founder is told why."
       action="Lock"
       danger
-      done={`${family.name} is locked.`}
+      done={`The family space of ${family.name} is locked.`}
       check={() => {
         if (!reason.trim()) setProblem("Say why, so we can tell the Founder");
         return Boolean(reason.trim());

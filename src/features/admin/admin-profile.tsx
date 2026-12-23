@@ -17,7 +17,7 @@ export function AdminProfile() {
   return (
     <>
       <AdminTitle>My profile</AdminTitle>
-      <div className="mt-8 grid gap-6">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6">
         {/* Keyed on the profile, so the fields show what was saved and not what the page was first drawn with. */}
         <ProfileForm key={`${me.firstName}-${me.lastName}-${me.photo?.length}`} me={me} />
         <EmailPassword

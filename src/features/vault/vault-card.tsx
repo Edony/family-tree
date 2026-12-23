@@ -42,7 +42,7 @@ function PrivacyBadge({ memory, draft, today }: { memory: Memory; draft?: boolea
             : [Mail, `Opened ${formatDate(reveal.opensOn)}`, "sage" as const]
           : [Users, "The family", "sage" as const];
   return (
-    <Badge tone={tone} icon={<Icon aria-hidden="true" strokeWidth={1.75} />}>
+    <Badge tone={tone} icon={<Icon aria-hidden="true" strokeWidth={1.75} />} className="whitespace-normal!">
       <span className="sr-only">Who can see it: </span>
       {words}
     </Badge>
