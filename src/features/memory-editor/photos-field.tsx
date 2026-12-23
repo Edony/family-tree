@@ -115,8 +115,36 @@ function Picture({ item, sizes, small }: { item: PhotoItem; sizes: string; small
   return <Image src={item.src} alt="" fill sizes={sizes} onError={() => setLost(true)} className="object-cover" />;
 }
 
-function Progress({ item, onRetry, label }: { item: PhotoItem | VideoItem; onRetry: () => void; label: string }) {
+function Progress({
+  item,
+  onRetry,
+  label,
+  small,
+}: {
+  item: PhotoItem | VideoItem;
+  onRetry: () => void;
+  label: string;
+  small?: boolean;
+}) {
   if (item.state === "done") return null;
+  if (item.state === "failed" && small) {
+    // Only a mark and the button: the rest of the photo can still be tapped, to take it away.
+    return (
+      <>
+        <span className="pointer-events-none absolute top-1.5 left-1.5 grid size-7 place-items-center rounded-full bg-danger-soft text-danger">
+          <CircleAlert aria-hidden="true" className="size-4.5" />
+          <span className="sr-only">Did not upload</span>
+        </span>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="absolute inset-x-0 bottom-0 min-h-11 cursor-pointer bg-danger-soft/95 text-sm font-medium whitespace-nowrap text-danger hover:bg-danger-soft"
+        >
+          Try again<span className="sr-only">: {label}</span>
+        </button>
+      </>
+    );
+  }
   if (item.state === "failed") {
     return (
       <span className="absolute inset-x-0 bottom-0 grid gap-1.5 bg-danger-soft/95 p-2.5 text-sm text-danger">
@@ -356,7 +384,7 @@ export function PhotosField({ draft, setDraft, error }: { draft: Draft; setDraft
                       Cover
                     </span>
                   )}
-                  <Progress item={photo} onRetry={() => retry(photo)} label={label} />
+                  <Progress item={photo} onRetry={() => retry(photo)} label={label} small={i > 0} />
                 </li>
               );
             })}

@@ -141,6 +141,7 @@ export function SignUpForm({ details, onChange, focusEmail, onDone }: SignUpForm
 
       <form
         ref={form}
+        method="post"
         noValidate
         onSubmit={onSubmit}
         className="mt-4 grid gap-5 max-sm:short:mt-3 max-sm:short:gap-3 short:sm:mt-3"

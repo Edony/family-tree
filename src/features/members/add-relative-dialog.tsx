@@ -69,7 +69,12 @@ const blank = (of: string, kind: Kind): Form => ({
   about: "",
 });
 
-const isYear = (year: string) => /^\d{4}$/.test(year);
+/** What is wrong with a year, if anything. It can be left out. */
+function yearProblem(year: string) {
+  if (!year) return undefined;
+  if (!/^\d{4}$/.test(year)) return "Write the year with four digits, like 1984.";
+  if (Number(year) > new Date().getFullYear()) return "This year hasn’t come yet.";
+}
 
 /**
  * Add a relative: someone without an account of their own, such as a child, a grandparent who isn't online, or
@@ -130,8 +135,9 @@ export function AddRelativeDialog({
       if (!people.some((person) => person.id === form.of)) found.of = "Please choose who they are related to.";
     }
     if (step === 1) {
-      if (form.born && !isYear(form.born)) found.born = "Write the year with four digits, like 1984.";
-      if (form.died && !isYear(form.died)) found.died = "Write the year with four digits, like 1984.";
+      const [born, died] = [yearProblem(form.born), yearProblem(form.died)];
+      if (born) found.born = born;
+      if (died) found.died = died;
       else if (form.born && form.died && form.died < form.born) found.died = "This is before the year they were born.";
     }
     return found;

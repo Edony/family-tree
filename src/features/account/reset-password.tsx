@@ -73,11 +73,20 @@ function ChooseNew({ token, onDone }: { token: string; onDone: (stage: Stage) =>
   return (
     <>
       <CardHeading>Choose a new password</CardHeading>
-      <p className="mt-3 text-lg text-pretty text-ink-soft">Pick one you’ll remember. Then you’re back with your family.</p>
+      <p className="mt-3 text-lg text-pretty text-ink-soft">
+        Pick one you’ll remember. Then you’re back with your family.
+      </p>
 
-      <form ref={form} noValidate onSubmit={onSubmit} className="mt-6 grid gap-5 max-sm:short:mt-4 max-sm:short:gap-3 sm:mt-7">
+      <form
+        ref={form}
+        method="post"
+        noValidate
+        onSubmit={onSubmit}
+        className="mt-6 grid gap-5 max-sm:short:mt-4 max-sm:short:gap-3 sm:mt-7"
+      >
         <PasswordInput
-          label="New password" placeholder="At least 8 characters"
+          label="New password"
+          placeholder="At least 8 characters"
           name="password"
           autoComplete="new-password"
           maxLength={128}
@@ -92,7 +101,8 @@ function ChooseNew({ token, onDone }: { token: string; onDone: (stage: Stage) =>
           onBlur={() => password && setShown((now) => ({ ...now, password: true }))}
         />
         <PasswordInput
-          label="Type it again" placeholder="The same password again"
+          label="Type it again"
+          placeholder="The same password again"
           name="repeat"
           autoComplete="new-password"
           maxLength={128}
@@ -129,7 +139,9 @@ function Saved() {
   return (
     <>
       <CardHeading announce>Your new password is saved</CardHeading>
-      <p className="mt-4 text-lg text-pretty text-ink-soft">From now on, use it to log in. Your family is waiting for you.</p>
+      <p className="mt-4 text-lg text-pretty text-ink-soft">
+        From now on, use it to log in. Your family is waiting for you.
+      </p>
       <ButtonLink href="/login" className="mt-7 w-full">
         Log in
       </ButtonLink>
@@ -142,7 +154,8 @@ function NoLongerWorks({ announce }: { announce: boolean }) {
     <>
       <CardHeading announce={announce}>This link no longer works</CardHeading>
       <p className="mt-4 text-lg text-pretty text-ink-soft">
-        For your safety, each link works only once and only for a short time. Ask for a new one and we’ll send it right away.
+        For your safety, each link works only once and only for a short time. Ask for a new one and we’ll send it right
+        away.
       </p>
       <ButtonLink href="/forgot-password" className="mt-7 w-full">
         Send me a new link

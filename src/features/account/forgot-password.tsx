@@ -97,7 +97,7 @@ function AskForLink({ start, again, onSent }: AskForLinkProps) {
         It happens to all of us. Type your email and we’ll send you a link to choose a new one.
       </p>
 
-      <form noValidate onSubmit={onSubmit} className="mt-6 grid gap-5 max-sm:short:mt-4 sm:mt-7">
+      <form method="post" noValidate onSubmit={onSubmit} className="mt-6 grid gap-5 max-sm:short:mt-4 sm:mt-7">
         <TextInput
           ref={field}
           label="Email"

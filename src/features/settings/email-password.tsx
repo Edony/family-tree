@@ -89,7 +89,7 @@ function EmailForm({ account, onForgot }: FormProps) {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="grid gap-5">
+    <form method="post" noValidate onSubmit={submit} className="grid gap-5">
       <h3 className="text-xl text-ink">Email</h3>
       <p className="-mt-1 flex min-h-field items-center gap-3 rounded-md bg-linen px-4 text-ink">
         <Mail aria-hidden="true" className="size-5 shrink-0 text-walnut" />
@@ -159,7 +159,7 @@ function PasswordForm({ account, onForgot }: FormProps) {
   }
 
   return (
-    <form noValidate onSubmit={submit} className="grid gap-5">
+    <form method="post" noValidate onSubmit={submit} className="grid gap-5">
       <h3 className="text-xl text-ink">Password</h3>
       <div className="grid">
         <PasswordInput

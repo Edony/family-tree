@@ -81,8 +81,10 @@ export function LogIn({ drawings }: { drawings: BranchDrawings }) {
     >
       <CardHeading className="text-center">Welcome back to your family</CardHeading>
 
+      {/* post: pressed before the page is ready, the browser sends the form itself, and a password must not end up in the address. */}
       <form
         ref={form}
+        method="post"
         noValidate
         onSubmit={onSubmit}
         className="mt-5 grid gap-5 max-sm:short:mt-3 max-sm:short:gap-3 sm:mt-7"
