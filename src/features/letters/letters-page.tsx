@@ -207,8 +207,6 @@ function Pile({ title, children }: { title: string; children: ReactNode }) {
 /* One letter is one slim row: the envelope, who it is from, and, when it is time, the button to open it. */
 const row =
   "group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 rounded-sm p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-6 sm:p-5";
-const openIt =
-  "col-span-2 inline-flex min-h-tap items-center justify-center rounded-full px-8 font-medium transition-colors sm:col-span-1";
 
 /** Who it is from, a line about when, and the words they wrote on the outside, in their hand. */
 function About({ letter, line }: { letter: Letter; line: string }) {
@@ -292,14 +290,7 @@ function Waiting({ letter }: { letter: Letter }) {
             : `Written on ${formatDate(letter.memory.addedOn)}`
         }
       />
-      <span
-        className={cn(
-          openIt,
-          passed
-            ? "border-2 border-line-strong bg-paper text-forest group-hover:border-forest"
-            : "bg-forest text-on-forest group-hover:bg-forest-deep",
-        )}
-      >
+      <span className="col-span-2 inline-flex min-h-tap items-center justify-center rounded-full bg-forest px-8 font-medium text-on-forest transition-colors group-hover:bg-forest-deep sm:col-span-1">
         Open it
       </span>
     </Link>

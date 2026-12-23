@@ -152,7 +152,7 @@ export function WelcomeTour() {
 
 const WIDTH = 320;
 const GAP = 14;
-const EDGE = 12;
+const EDGE = 16;
 
 /** The place on this screen a bubble points at. */
 const spotOf = (name: string) =>
@@ -180,18 +180,22 @@ function Tip({
   const [view, setView] = useState<{ box: DOMRect; round: string; width: number; height: number } | null>(null);
 
   useEffect(() => {
-    const spot = spotOf(tip.at);
-    if (!spot) {
-      onMissing();
-      return;
-    }
-    spot.scrollIntoView({ block: "nearest" });
-    // The ring takes the place's own shape; on a phone's bottom bar, the round pill around the icon.
-    const shape = spot.querySelector<HTMLElement>("[data-tour-shape]") ?? spot;
-    const round = getComputedStyle(shape).borderRadius;
-    const measure = () =>
-      setView({ box: shape.getBoundingClientRect(), round, width: innerWidth, height: innerHeight });
+    // Looked for each time: a turned tablet can go from the bottom bar to the menu, where the place is another one.
+    const measure = () => {
+      const spot = spotOf(tip.at);
+      if (!spot) return onMissing();
+      // The ring takes the place's own shape; on a phone's bottom bar, the round pill around the icon.
+      const shape = spot.querySelector<HTMLElement>("[data-tour-shape]") ?? spot;
+      setView({
+        box: shape.getBoundingClientRect(),
+        round: getComputedStyle(shape).borderRadius,
+        // Without the scroll bar, so the bubble keeps clear of it too.
+        width: document.documentElement.clientWidth,
+        height: innerHeight,
+      });
+    };
     const escape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    spotOf(tip.at)?.scrollIntoView({ block: "nearest" });
     measure();
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
