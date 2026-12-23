@@ -126,6 +126,9 @@
 /* Screens too low for a whole form: spacing closes up before anything has to scroll. */
 @custom-variant short (@media (max-height: 43.75rem));
 
+/* A phone held sideways: so low that what sticks to the top would leave little room for the page. */
+@custom-variant sideways (@media (max-height: 30rem) and (orientation: landscape));
+
 /* The side bar made narrow by the member (see features/app-shell/sidebar-fold.ts). */
 @custom-variant folded (&:where([data-sidebar="folded"] *));
 
@@ -265,6 +268,8 @@
     font-family: var(--font-sans);
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
+    /* A word too long for its line, such as a pasted link, goes on to the next one. */
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
   }
   h1,

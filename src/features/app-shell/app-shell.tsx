@@ -180,7 +180,7 @@ function TopBar({ pathname }: { pathname: string }) {
   const atBell = isHere(pathname, NOTIFICATIONS);
   const { name } = useFamilyLook();
   return (
-    <header className="sticky top-0 z-20 flex h-17 items-center gap-2 border-b border-line bg-ivory/95 pr-3 pl-4 backdrop-blur-sm sm:pr-5 sm:pl-6 lg:hidden">
+    <header className="sticky top-0 z-20 flex h-17 sideways:static items-center gap-2 border-b border-line bg-ivory/95 pr-3 pl-4 backdrop-blur-sm sm:pr-5 sm:pl-6 lg:hidden">
       <Link href={HOME} className="flex min-w-0 flex-1 items-center gap-3 rounded-md py-1">
         <RingMark className="text-forest" />
         <span className="sr-only">{platform.name}: Home. </span>

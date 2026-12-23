@@ -151,7 +151,9 @@ function Said({ comment }: { comment: Comment }) {
             />
           )}
         </div>
-        <p className="mt-1.5 max-w-read text-lg leading-relaxed whitespace-pre-line text-ink">{comment.text}</p>
+        <p className="mt-1.5 max-w-read text-lg leading-relaxed wrap-anywhere whitespace-pre-line text-ink">
+          {comment.text}
+        </p>
       </div>
       <Modal
         open={asking}

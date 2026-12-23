@@ -38,6 +38,7 @@ const placeOf: Record<keyof Problems, string> = {
   title: "editor-title",
   day: "editor-when",
   year: "editor-when",
+  month: "editor-when",
   opensOn: "editor-who",
   recipients: "editor-who",
 };

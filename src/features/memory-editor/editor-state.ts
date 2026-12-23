@@ -66,7 +66,7 @@ export interface Draft {
 }
 
 export type Problems = Partial<
-  Record<"title" | "content" | "year" | "day" | "opensOn" | "recipients" | "uploads", string>
+  Record<"title" | "content" | "year" | "month" | "day" | "opensOn" | "recipients" | "uploads", string>
 >;
 
 /**
@@ -196,7 +196,8 @@ export function problemsOf(draft: Draft, today: string): Problems {
     const year = Number(draft.year);
     if (!/^\d{4}$/.test(draft.year) || year < 1800 || year > thisYear) {
       problems.year = `Write the year ${what}, between 1800 and ${thisYear}.`;
-    } else if (draft.dateKnown === "month" && !draft.month) problems.year = `Choose the month ${what}.`;
+    }
+    if (draft.dateKnown === "month" && !draft.month) problems.month = `Choose the month ${what}.`;
   }
   if (draft.privacy === "on-date" && (!draft.opensOn || draft.opensOn <= today)) {
     problems.opensOn = "Choose a day in the future for it to open.";

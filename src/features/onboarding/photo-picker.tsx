@@ -104,7 +104,7 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         className={cn(
-          "group relative grid cursor-pointer place-items-center overflow-hidden transition-colors peer-focus-visible:[&>[data-change]]:opacity-100 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-forest",
+          "group relative grid cursor-pointer place-items-center transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-forest",
           box,
           shown ? "bg-linen shadow-lifted" : "border-2 border-dashed bg-paper hover:border-forest hover:bg-ivory",
           !shown && (problem ? "border-danger" : over ? "border-forest bg-sage-light" : "border-line-strong"),
@@ -116,7 +116,10 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
             <img
               src={shown.url}
               alt=""
-              className={cn("absolute inset-0 size-full object-cover", sending && "opacity-50 grayscale-[0.4]")}
+              className={cn(
+                "absolute inset-0 size-full rounded-[inherit] object-cover",
+                sending && "opacity-50 grayscale-[0.4]",
+              )}
             />
             {sending && !sending.failed && (
               <span className="relative grid size-11 place-items-center rounded-full bg-paper/90 text-forest shadow-sm">
@@ -124,16 +127,16 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
                 <span className="sr-only">Uploading…</span>
               </span>
             )}
-            {/* A camera over the photo, to change it, when the pointer is over it. */}
+            {/* A camera on the photo's corner, always there, so it is clear the photo can be changed. */}
             {!sending && (
               <span
                 aria-hidden="true"
-                data-change
-                className="absolute inset-0 grid place-items-center bg-forest-deep/35 opacity-0 transition-opacity group-hover:opacity-100"
+                className={cn(
+                  "absolute grid size-11 place-items-center rounded-full bg-paper text-forest shadow-soft ring-1 ring-line transition-colors group-hover:bg-forest group-hover:text-on-forest",
+                  shape === "round" ? "right-0 bottom-0" : "right-3 bottom-3",
+                )}
               >
-                <span className="grid size-11 place-items-center rounded-full bg-paper/90 text-forest shadow-sm">
-                  <Camera className="size-5" />
-                </span>
+                <Camera className="size-5" />
               </span>
             )}
             <span className="sr-only">{label}: chosen. Choose another photo</span>

@@ -40,8 +40,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback<ShowToast>((toast) => {
     const id = nextId.current++;
     // Done is done: a success takes away the warnings before it, such as "a few things are missing".
+    // The same warning again takes the place of the first one.
     setToasts((all) =>
-      [...all.filter((shown) => toast.tone !== "success" || shown.tone !== "error"), { ...toast, id }].slice(-3),
+      [
+        ...all.filter(
+          (shown) => shown.tone !== "error" || (toast.tone !== "success" && shown.message !== toast.message),
+        ),
+        { ...toast, id },
+      ].slice(-3),
     );
   }, []);
 

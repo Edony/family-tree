@@ -290,7 +290,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
       )}
     >
       {/* The photo across the page with the title on it; the author's buttons sit on its corner. */}
-      <header className="grid gap-4">
+      <header className="grid gap-4 wrap-anywhere">
         {cover ? (
           <>
             {back}
@@ -420,7 +420,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             <Magnified
               on={magnifier}
               className={cn(
-                "grid max-w-read gap-4",
+                "grid max-w-read gap-4 wrap-anywhere",
                 letter && "-rotate-[0.4deg] bg-[#eeeae0] px-7 py-9 shadow-soft sm:px-12 sm:py-12",
                 diary && "ruled bg-ivory py-9 pr-7 pl-12 shadow-soft sm:pr-12 sm:pl-16",
               )}
@@ -597,7 +597,7 @@ function RecipeCard({ memory }: { memory: Memory }) {
   return (
     <section
       aria-label="The recipe"
-      className="grid max-w-read gap-8 border-t-4 border-gold/60 bg-paper p-7 shadow-soft ring-1 ring-line sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-9"
+      className="grid max-w-read gap-8 wrap-anywhere border-t-4 border-gold/60 bg-paper p-7 shadow-soft ring-1 ring-line sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:p-9"
     >
       <div className="grid content-start gap-3">
         <h2 className="text-2xl">Ingredients</h2>

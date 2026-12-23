@@ -142,7 +142,7 @@ export function Timeline({ person, look = "list" }: { person: Person | null; loo
         ref={bar}
         data-timeline-bar
         className={cn(
-          "sticky top-17 z-10 border-y border-line bg-ivory/95 backdrop-blur-sm lg:top-0",
+          "sticky top-17 z-10 border-y border-line bg-ivory/95 backdrop-blur-sm sideways:top-0 lg:top-0",
           first === null && "hidden",
         )}
       >

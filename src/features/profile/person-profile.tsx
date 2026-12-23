@@ -114,7 +114,7 @@ function Portrait({ profile }: { profile: Profile }) {
             )}
           </span>
           <div className="grid min-w-0 justify-items-center gap-2 sm:self-end sm:justify-items-start sm:pt-4 @5xl:pt-0 @5xl:pb-1">
-            <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.05] font-light text-ink">
+            <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.25rem)] leading-[1.05] font-light wrap-anywhere text-ink">
               {name}
             </h1>
             <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-ink-soft sm:justify-start">
@@ -132,7 +132,7 @@ function Portrait({ profile }: { profile: Profile }) {
 
       {/* Their story and their memories on the left; the facts and their people in a card beside them. */}
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
-        <div className="grid gap-12">
+        <div className="grid min-w-0 gap-12 wrap-anywhere">
           {profile.story ? (
             <section aria-labelledby="about">
               <h2 id="about" className="text-[1.75rem] text-ink">
@@ -151,9 +151,9 @@ function Portrait({ profile }: { profile: Profile }) {
           {profile.hobbies.length > 0 && (
             <div className="grid gap-3 border-t border-line pt-5">
               <h2 className="text-sm font-medium text-ink-soft">Loves</h2>
-              <ul aria-label="Hobbies and interests" className="flex flex-wrap gap-2">
+              <ul aria-label="Hobbies and interests" className="flex flex-wrap gap-2 wrap-anywhere">
                 {profile.hobbies.map((hobby) => (
-                  <li key={hobby} className="rounded-full bg-sage-light px-3 py-0.5 text-sm text-forest">
+                  <li key={hobby} className="rounded-2xl bg-sage-light px-3 py-0.5 text-sm text-forest">
                     {hobby}
                   </li>
                 ))}
@@ -221,7 +221,7 @@ function Facts({ profile }: { profile: Profile }) {
       {rows.map(([label, value]) => (
         <div key={label} className="flex items-baseline justify-between gap-4">
           <dt className="text-sm text-ink-soft">{label}</dt>
-          <dd className="text-right text-ink lining-nums">{value}</dd>
+          <dd className="text-right wrap-anywhere text-ink lining-nums">{value}</dd>
         </div>
       ))}
     </dl>

@@ -133,6 +133,7 @@ export function WhenField({ label, draft, change, problems, today }: FieldsProps
               options={months}
               className="w-full max-w-64"
               value={draft.month}
+              error={problems.month}
               onChange={(month) => change({ month })}
             />
             {year("Year")}
