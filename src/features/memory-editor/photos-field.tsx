@@ -26,7 +26,7 @@ const small =
   "inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3 text-sm font-medium text-forest transition-colors hover:border-forest disabled:cursor-default disabled:opacity-40 disabled:hover:border-line-strong [&_svg]:size-4 [&_svg]:shrink-0";
 
 /**
- * While there is no back end, an upload is played out: the bar fills over a few seconds.
+ * While there is no back end, an upload is played out: the bar fills in under a second.
  * A file with "fail" in its name stops halfway the first time, to show what a failed upload looks like.
  * The progress is worked out here, outside React's state updates, which React may run twice.
  * A page left behind is kept but paused: each upload remembers how far it got and carries on when the
@@ -47,7 +47,7 @@ function useUploads(setDraft: SetDraft) {
     (key: string, upload: Running) => {
       clearInterval(upload.timer);
       upload.timer = window.setInterval(() => {
-        let progress = Math.min(1, upload.progress + (upload.video ? 0.035 : 0.25) * (0.6 + Math.random() * 0.8));
+        let progress = Math.min(1, upload.progress + 0.25 * (0.6 + Math.random() * 0.8));
         let state: Upload = progress >= 1 ? "done" : "uploading";
         if (upload.fail && progress > 0.55) {
           failedOnce.current.add(key);
