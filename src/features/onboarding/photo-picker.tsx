@@ -4,6 +4,7 @@ import { Camera, CircleAlert, ImagePlus, RotateCcw } from "lucide-react";
 import { useId, useRef, useState, type DragEvent } from "react";
 import { Spinner } from "@/components/ui/loading";
 import { cn } from "@/lib/cn";
+import { isPhoto } from "@/lib/photo-files";
 import type { Picked } from "./onboarding-service";
 
 interface PhotoPickerProps {
@@ -31,7 +32,7 @@ interface Sending extends Picked {
 export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFrame }: PhotoPickerProps) {
   const id = useId();
   const [over, setOver] = useState(false);
-  const [wrong, setWrong] = useState(false);
+  const [wrong, setWrong] = useState("");
   const [sending, setSending] = useState<Sending | null>(null);
   const failedOnce = useRef(new Set<string>());
 
@@ -53,13 +54,23 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
 
   function take(file: File | undefined) {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setWrong(true);
+    if (!isPhoto(file)) {
+      setWrong("That isn’t a photo. Please choose a picture.");
       return;
     }
-    setWrong(false);
-    if (sending) URL.revokeObjectURL(sending.url);
-    send({ url: URL.createObjectURL(file), name: file.name });
+    // Opened first, so a photo this browser can't show is never taken for one that was added.
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      setWrong("");
+      if (sending) URL.revokeObjectURL(sending.url);
+      send({ url, name: file.name });
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      setWrong("This photo cannot be opened here. Try one saved as JPG or PNG.");
+    };
+    image.src = url;
   }
 
   function onDrop(event: DragEvent) {
@@ -68,11 +79,7 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
     take(event.dataTransfer.files[0]);
   }
 
-  const problem = wrong
-    ? "That isn’t a photo. Please choose a picture."
-    : sending?.failed
-      ? "The photo didn’t upload. Check your internet and try again."
-      : error;
+  const problem = wrong || (sending?.failed ? "The photo didn’t upload. Check your internet and try again." : error);
   const shown = sending ?? photo;
   const frame = {
     round: "mx-auto size-44 rounded-full sm:size-52",
@@ -151,7 +158,12 @@ export function PhotoPicker({ label, photo, onPick, shape, error, frame: ownFram
         )}
       </label>
       {problem && (
-        <p id={`${id}-error`} role="alert" className="flex justify-center gap-2 text-sm font-medium text-danger">
+        // As wide as the photo at most: a long message goes under it, and never pushes what is beside it.
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="flex w-0 min-w-full justify-center gap-2 text-sm font-medium text-danger"
+        >
           <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
           {problem}
         </p>

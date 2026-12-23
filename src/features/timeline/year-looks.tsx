@@ -356,8 +356,9 @@ function Title({ memory, className }: { memory: Memory; className?: string }) {
 function Meta({ memory, when, whenOnPhone }: { memory: Memory; when?: string; whenOnPhone?: boolean }) {
   const { label, Icon } = memoryKinds[memory.kind];
   const privacy = privacyBadge(memory);
+  // The letters stand a little above the middle of their line, so the icons are lifted to stand level with them.
   return (
-    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft lining-nums">
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft lining-nums [&_svg]:-translate-y-[0.09em]">
       <span className="inline-flex items-center gap-1.5">
         <Icon aria-hidden="true" className="size-4 text-walnut" strokeWidth={2} />
         {label}
@@ -376,7 +377,7 @@ function Meta({ memory, when, whenOnPhone }: { memory: Memory; when?: string; wh
       )}
       {privacy && (
         <span className="inline-flex items-center gap-1 text-walnut">
-          <privacy.Icon aria-hidden="true" className="size-4" strokeWidth={2} />
+          {privacy.Icon && <privacy.Icon aria-hidden="true" className="size-4" strokeWidth={2} />}
           {privacy.words}
         </span>
       )}

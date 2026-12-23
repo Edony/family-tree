@@ -150,7 +150,7 @@ function useRecorder(onDone: (voice: VoiceItem) => void) {
     start,
     stop: () => live.current?.recorder.stop(),
     problem,
-    clear: () => setProblem(""),
+    say: setProblem,
   };
 }
 
@@ -178,13 +178,16 @@ export function VoiceField({
 
   function choose(file: File) {
     // A recording chosen from a file answers the microphone's problem: it is not shown any more.
-    recorder.clear();
+    recorder.say("");
     const src = URL.createObjectURL(file);
     const sound = new Audio();
     sound.preload = "metadata";
     sound.onloadedmetadata = () =>
       change({ voice: { src, name: file.name, seconds: Math.floor(sound.duration) || 0, local: true } });
-    sound.onerror = () => change({ voice: { src, name: file.name, seconds: 0, local: true } });
+    sound.onerror = () => {
+      URL.revokeObjectURL(src);
+      recorder.say("This recording cannot be read. Try one saved as MP3.");
+    };
     sound.src = src;
   }
 

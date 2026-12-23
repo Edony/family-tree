@@ -19,16 +19,20 @@ export const OLD = 1990;
 /** One of the prints under the top one, when a memory has several photos. */
 const print = "absolute inset-0 -z-10 bg-paper shadow-soft ring-1 ring-gold/25";
 
-/** Said on a memory the whole family cannot see, or could not until a day came. */
+/**
+ * Said on a memory the whole family cannot see, or could not until a day came.
+ * A letter already has its envelope beside the word "Letter", so it gets no second one.
+ */
 export function privacyBadge(memory: Memory) {
   const { privacy, reveal } = memory;
   if (privacy === "me") return { Icon: Lock, words: "Only me" };
   if (privacy === "after-passing") return { Icon: Hourglass, words: "After passing" };
   if (privacy !== "on-date" || !reveal) return null;
-  if (isSealed(memory)) return { Icon: Mail, words: `Opens ${formatDate(reveal.opensOn!)}` };
+  const Icon = memory.kind === "letter" ? null : Mail;
+  if (isSealed(memory)) return { Icon, words: `Opens ${formatDate(reveal.opensOn!)}` };
   if (reveal.to === "family") return null;
   const names = reveal.to.map((id) => getPerson(id)?.firstName).filter(Boolean);
-  return { Icon: Mail, words: `For ${names.join(" and ")}` };
+  return { Icon, words: `For ${names.join(" and ")}` };
 }
 
 /**
@@ -94,7 +98,7 @@ export function MemoryCard({ memory, wide }: { memory: Memory; wide?: boolean })
             <span className="lining-nums">{formatWhen(memory.eventDate, memory.dateKnown)}</span>
             {privacy && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-linen px-2.5 py-0.5 text-sm font-medium text-walnut">
-                <privacy.Icon aria-hidden="true" className="size-4" strokeWidth={2} />
+                {privacy.Icon && <privacy.Icon aria-hidden="true" className="size-4" strokeWidth={2} />}
                 {privacy.words}
               </span>
             )}

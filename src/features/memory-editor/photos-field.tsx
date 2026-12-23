@@ -17,6 +17,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { useStopOnLeave } from "@/lib/use-stop-on-leave";
 import { memoryLimits } from "@/config/memory";
 import { cn } from "@/lib/cn";
+import { isPhoto } from "@/lib/photo-files";
 import { VoiceField } from "./kind-fields";
 import { minutes, videoLimitWords, type Draft, type PhotoItem, type Upload, type VideoItem } from "./editor-state";
 
@@ -210,7 +211,7 @@ export function PhotosField({ draft, setDraft, error }: { draft: Draft; setDraft
   function add(files: FileList | File[]) {
     const room = memoryLimits.photos - photos.length;
     const all = [...files];
-    const images = all.filter((file) => file.type.startsWith("image/"));
+    const images = all.filter(isPhoto);
     const fitting = images.filter((file) => file.size <= memoryLimits.photoMegabytes * 1024 * 1024);
     const taken = fitting.slice(0, Math.max(0, room));
     const messages = [

@@ -366,7 +366,7 @@ function MemoryRow({ memory }: { memory: Memory }) {
         </span>
         {privacy && (
           <span className="inline-flex items-center gap-1.5 justify-self-start rounded-full bg-linen px-2.5 py-0.5 text-sm font-medium text-walnut">
-            <privacy.Icon aria-hidden="true" className="size-4" strokeWidth={2} />
+            {privacy.Icon && <privacy.Icon aria-hidden="true" className="size-4" strokeWidth={2} />}
             {privacy.words}
           </span>
         )}
