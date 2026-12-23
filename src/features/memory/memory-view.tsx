@@ -1,12 +1,12 @@
 "use client";
 
-import { Eye, Hourglass, Lock, Mail, Mic, Pause, Pencil, Play, Trash2, Users } from "lucide-react";
+import { Ellipsis, Eye, Flag, Hourglass, Lock, Mail, Mic, Pause, Pencil, Play, Trash2, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useStopOnLeave } from "@/lib/use-stop-on-leave";
-import { Avatar, Badge, Button, ButtonLink, Loading, Modal, useToast } from "@/components/ui";
+import { Avatar, Badge, Button, ButtonLink, Loading, Modal, menuPanel, menuRow, useToast } from "@/components/ui";
 import { currentPersonId, family, fullName, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
 import { cn } from "@/lib/cn";
@@ -16,7 +16,7 @@ import { minutes } from "@/lib/memory-kinds";
 import { deleteMemory } from "@/features/memory-editor/editor-state";
 import { Wave } from "@/features/timeline/memory-card";
 import { PhotoViewer } from "@/features/timeline/photo-viewer";
-import { ReportButton } from "@/features/report/report-button";
+import { ReportDialog, useReported } from "@/features/report/report-button";
 import { Conversation, Hearts, personHref } from "./memory-talk";
 import { Magnified, MagnifierButton } from "./magnifier";
 import { ReadAloud } from "./read-aloud";
@@ -62,6 +62,81 @@ function SeenBy({ memory }: { memory: Memory }) {
 /** A round button on the photo: light paper, readable over any picture. */
 const onPhoto =
   "grid size-11 cursor-pointer place-items-center rounded-full bg-paper/90 text-forest shadow-soft ring-1 ring-line/60 backdrop-blur-sm transition-colors hover:bg-paper [&_svg]:size-5";
+
+/** Behind "…" on a memory someone else added, where the author has their buttons: telling the team about it. */
+function ForOthers({ memory, className }: { memory: Memory; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const reported = useReported(memory.id);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  return (
+    <div ref={root} className={cn(open && "z-30", className)}>
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-label="Options for this memory"
+        onClick={() => setOpen((now) => !now)}
+        className="group/dots grid size-12 cursor-pointer place-items-center sm:size-11"
+      >
+        {/* Solid, to stand out on any photo. On a phone the circle is drawn smaller than what can be tapped. */}
+        <span className="grid size-9 place-items-center rounded-full bg-paper text-ink shadow-lifted transition-colors group-hover/dots:text-forest sm:size-11">
+          <Ellipsis aria-hidden="true" strokeWidth={2.5} className="size-5 sm:size-6" />
+        </span>
+      </button>
+      {open && (
+        <div className={cn(menuPanel, "top-full right-0 mt-1! w-max p-1!")}>
+          {reported ? (
+            <p className="flex min-h-10 items-center gap-2 px-3 text-sm text-ink-soft [&_svg]:size-4">
+              <Flag aria-hidden="true" />
+              You reported this
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setReporting(true);
+              }}
+              className={cn(menuRow, "min-h-10! gap-2! text-sm! max-sm:min-h-12! [&_svg]:size-4")}
+            >
+              <Flag aria-hidden="true" />
+              Report this memory
+            </button>
+          )}
+        </div>
+      )}
+      <ReportDialog
+        kind="memory"
+        about={memory.id}
+        excerpt={memory.title}
+        author={memory.addedBy}
+        open={reporting}
+        onClose={() => setReporting(false)}
+      />
+    </div>
+  );
+}
 
 /** Only the member who added a memory can change it, choose who sees it, or delete it. */
 function ForTheAuthor({ memory, className }: { memory: Memory; className?: string }) {
@@ -189,6 +264,8 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
   const mine = memory.addedBy === currentPersonId;
   // Hearts and comments belong to what the family shares. A letter left for one person stays between the two of them.
   const talk = memory.privacy === "family" || memory.reveal?.to === "family";
+  // Something someone else shared with the family can be reported to the team.
+  const reportable = talk && !mine;
 
   function open(event: MouseEvent<HTMLButtonElement>) {
     opener.current = event.currentTarget;
@@ -238,6 +315,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
                 {title}
               </div>
               {mine && <ForTheAuthor memory={memory} className="absolute top-4 right-4" />}
+              {reportable && <ForOthers memory={memory} className="absolute top-2 right-2 sm:top-4 sm:right-4" />}
             </div>
           </>
         ) : (
@@ -245,6 +323,7 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             <div className="flex min-h-11 items-center justify-between gap-4">
               {back}
               {mine && <ForTheAuthor memory={memory} className="ml-auto" />}
+              {reportable && <ForOthers memory={memory} className="relative ml-auto max-sm:-mr-1.5" />}
             </div>
             {/* A memory that is only a voice: the voice takes the photo's place, with the title on it. */}
             {memory.voice && !memory.video ? (
@@ -404,16 +483,6 @@ export function MemoryView({ id, memory: kept }: { id: string; memory?: Memory }
             <div className="border-t border-line pt-5">
               <Hearts memoryId={memory.id} />
             </div>
-          )}
-          {/* Something someone else shared with the family can be reported to the team. */}
-          {talk && !mine && (
-            <ReportButton
-              kind="memory"
-              about={memory.id}
-              excerpt={memory.title}
-              author={memory.addedBy}
-              className="justify-self-start"
-            />
           )}
         </aside>
       </div>

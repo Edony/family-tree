@@ -92,7 +92,7 @@ export function SortHeader<K extends string>({
         type="button"
         onClick={() => onSort(column)}
         className={cn(
-          "-mx-1.5 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md px-1.5 transition-colors hover:text-ink",
+          "-mx-1.5 inline-flex min-h-8 max-sm:-my-2 max-sm:min-h-12 cursor-pointer items-center gap-1.5 rounded-md px-1.5 transition-colors hover:text-ink",
           here && "text-forest",
         )}
       >
