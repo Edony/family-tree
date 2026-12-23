@@ -21,7 +21,7 @@ import { memoryKinds } from "@/lib/memory-kinds";
 import { memoriesOf } from "@/features/timeline/timeline-data";
 import { familyOf, sixteenOn, useProfile, type Profile } from "./profile-data";
 import { EditProfileDialog } from "./profile-form";
-import { LetUsKnow } from "./let-us-know";
+import { TrustedNote } from "./let-us-know";
 import { AskSomeone, useAskable } from "@/features/dashboard/ask-someone";
 
 /** Added to a link from Family members, so the profile can lead back there. */
@@ -128,6 +128,8 @@ function Portrait({ profile }: { profile: Profile }) {
         </div>
       </header>
 
+      {!remembered && trustedBy.includes(profile.id) && <TrustedNote id={profile.id} firstName={profile.firstName} />}
+
       {/* Their story and their memories on the left; the facts and their people in a card beside them. */}
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-12">
         <div className="grid gap-12">
@@ -189,7 +191,6 @@ function Portrait({ profile }: { profile: Profile }) {
             </ButtonLink>
           )}
           {askable && <AskSomeone to={askable} className="w-full" />}
-          {!remembered && trustedBy.includes(profile.id) && <LetUsKnow id={profile.id} firstName={profile.firstName} />}
         </aside>
       </div>
 

@@ -1,13 +1,15 @@
 "use client";
 
+import { Check, ShieldCheck } from "lucide-react";
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { Button, Modal, TextArea, useToast } from "@/components/ui";
 import { WAITING_DAYS } from "@/data/mock-admin";
 import { aMoment } from "@/lib/a-moment";
 
 /*
- * For a trusted contact, on the profile of the member who chose them: the one way to tell us that member has passed
- * away. While there is no back end, what they sent is kept in this browser tab.
+ * For a trusted contact: the one way to tell us that a member who chose them has passed away. It is on that member's
+ * profile, and beside each of them on Family members. While there is no back end, what they sent is kept in this
+ * browser tab.
  */
 
 const KEY = "told-us";
@@ -37,6 +39,29 @@ function useTold(id: string) {
   );
 }
 
+/** Under the top of the profile of a member who chose the one signed in. */
+export function TrustedNote({ id, firstName }: { id: string; firstName: string }) {
+  const done = useTold(id);
+  return (
+    <section
+      aria-label="Trusted contact"
+      className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl bg-gold-soft/60 px-5 py-5 ring-1 ring-gold/40 sm:px-8"
+    >
+      <ShieldCheck aria-hidden="true" className="size-7 shrink-0 text-walnut max-sm:hidden" strokeWidth={1.75} />
+      <div className="min-w-0 flex-1 max-sm:basis-full">
+        <p className="text-lg font-medium text-ink">{firstName} chose you as their trusted contact</p>
+        <p className="text-pretty text-ink-soft">
+          {done
+            ? "Thank you. We’re looking into it with care."
+            : `If ${firstName} has passed away, please let us know.`}
+        </p>
+      </div>
+      <LetUsKnow id={id} firstName={firstName} />
+    </section>
+  );
+}
+
+/** The button and the form it opens; once sent, a line saying so in its place. */
 export function LetUsKnow({ id, firstName }: { id: string; firstName: string }) {
   const done = useTold(id);
   const [open, setOpen] = useState(false);
@@ -56,22 +81,18 @@ export function LetUsKnow({ id, firstName }: { id: string; firstName: string }) 
 
   if (done) {
     return (
-      <p className="border-t border-line pt-5 text-[0.9375rem] text-ink-soft">
-        You let us know about {firstName}. We’re looking into it with care.
+      <p className="flex items-center gap-2 text-forest">
+        <Check aria-hidden="true" className="size-5 shrink-0" />
+        You let us know
       </p>
     );
   }
 
   return (
-    <div className="border-t border-line pt-5">
-      <p className="text-[0.9375rem] text-ink-soft">{firstName} chose you as their trusted contact.</p>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="mt-1 min-h-tap cursor-pointer text-left text-[0.9375rem] text-forest underline decoration-gold underline-offset-4 hover:decoration-forest"
-      >
-        Let us know if {firstName} has passed away
-      </button>
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)} className="max-sm:w-full">
+        Let us know<span className="sr-only"> if {firstName} has passed away</span>
+      </Button>
 
       <Modal
         open={open}
@@ -83,13 +104,13 @@ export function LetUsKnow({ id, firstName }: { id: string; firstName: string }) 
             <Button variant="outline" onClick={() => setOpen(false)}>
               Not now
             </Button>
-            <Button type="submit" form="let-us-know" loading={busy}>
+            <Button type="submit" form={`let-us-know-${id}`} loading={busy}>
               Let us know
             </Button>
           </>
         }
       >
-        <form id="let-us-know" onSubmit={send}>
+        <form id={`let-us-know-${id}`} onSubmit={send}>
           <TextArea
             label="A few words for our team"
             optional
@@ -100,6 +121,6 @@ export function LetUsKnow({ id, firstName }: { id: string; firstName: string }) 
           />
         </form>
       </Modal>
-    </div>
+    </>
   );
 }
