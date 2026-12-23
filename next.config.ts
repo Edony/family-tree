@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   // forbidden(): a memory kept for someone else shows "This isn't shared with you".
   experimental: {
     authInterrupts: true,
+    // While developing, Next checks that every page opens at once. Hannah's pages are drawn in the browser (AfterLoad),
+    // where it can't look, so it warned on each of them. Only pages that ask for the check get it; goes with AfterLoad.
+    instantInsights: { validationLevel: "manual-warning" },
   },
   // Addresses from earlier rounds of the concept lead to the front page.
   async redirects() {
