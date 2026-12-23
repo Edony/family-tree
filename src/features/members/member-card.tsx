@@ -132,7 +132,8 @@ function CardMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [asking, setAsking] = useState(false);
-  const [question, setQuestion] = useState(0);
+  // Undefined until the first time, so a closed form isn't drawn on every card.
+  const [question, setQuestion] = useState<boolean>();
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   const root = useRef<HTMLDivElement>(null);
@@ -194,7 +195,7 @@ function CardMenu({
               type="button"
               onClick={() => {
                 setOpen(false);
-                setQuestion((round) => round + 1);
+                setQuestion(true);
               }}
               className={cn(menuRow, "[&_svg]:size-5")}
             >
@@ -217,7 +218,9 @@ function CardMenu({
           )}
         </div>
       )}
-      {askable && question > 0 && <AskDialog key={question} open onClose={() => setQuestion(0)} to={askable} />}
+      {askable && question !== undefined && (
+        <AskDialog open={question} onClose={() => setQuestion(false)} to={askable} />
+      )}
       <Modal
         open={asking}
         onClose={() => !busy && setAsking(false)}

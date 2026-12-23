@@ -18,17 +18,21 @@ interface ModalProps {
 
 /**
  * Asks one thing at a time. In the middle of the screen on a computer, rising from the bottom on a phone.
- * Closes with its button, the Escape key, or a click outside it.
+ * Closes with its button, the Escape key, or a click outside it, unless something was written in it.
  */
 export function Modal({ open, onClose, title, description, children, actions, size = "md" }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
+  const written = useRef(false);
   const id = useId();
 
   useEffect(() => {
     const node = dialog.current;
     if (!node) return;
-    if (open && !node.open) node.showModal();
+    if (open && !node.open) {
+      written.current = false;
+      node.showModal();
+    }
     if (!open && node.open) node.close();
   }, [open]);
 
@@ -37,12 +41,18 @@ export function Modal({ open, onClose, title, description, children, actions, si
       ref={dialog}
       aria-labelledby={`${id}-title`}
       aria-describedby={description ? `${id}-text` : undefined}
-      onClose={onClose}
+      onClose={(event) => {
+        // The browser can say it closed a moment late, when it is already open again.
+        if (!event.currentTarget.open) onClose();
+      }}
+      onInput={() => {
+        written.current = true;
+      }}
       onPointerDown={(event) => {
         pressedOutside.current = event.target === event.currentTarget;
       }}
       onClick={(event) => {
-        if (event.target === event.currentTarget && pressedOutside.current) onClose();
+        if (event.target === event.currentTarget && pressedOutside.current && !written.current) onClose();
       }}
       className={cn(
         "m-auto w-[min(100%-2.5rem,var(--w))] max-h-[88dvh] overflow-hidden rounded-xl bg-paper text-ink shadow-over open:animate-rise",

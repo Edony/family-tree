@@ -32,9 +32,8 @@ export function InviteDialog({
   /** Someone whose profile the family keeps, invited to take it over */
   start?: { name: string; relationship?: Relationship };
 }) {
-  const [form, setForm] = useState<Form>(() =>
-    start ? { ...blank, name: start.name, relationship: start.relationship ?? "" } : blank,
-  );
+  const fresh: Form = start ? { ...blank, name: start.name, relationship: start.relationship ?? "" } : blank;
+  const [form, setForm] = useState(fresh);
   const [problems, setProblems] = useState<Partial<Form>>({});
   const [busy, setBusy] = useState(false);
   const invites = useInvitations();
@@ -46,11 +45,16 @@ export function InviteDialog({
     setProblems((now) => ({ ...now, [key]: undefined }));
   };
 
+  /** Closed with the X or Escape: what was written waits here until the next time. */
   function close() {
     if (busy) return;
-    setForm(blank);
     setProblems({});
     onClose();
+  }
+
+  function cancel() {
+    setForm(fresh);
+    close();
   }
 
   async function send(event: FormEvent) {
@@ -77,7 +81,7 @@ export function InviteDialog({
     });
     setBusy(false);
     const first = form.name.trim().split(" ")[0];
-    setForm(blank);
+    setForm(fresh);
     onClose();
     toast({ tone: "success", message: `The invitation is on its way to ${first}.` });
   }
@@ -90,7 +94,7 @@ export function InviteDialog({
       description={`They’ll get a note from you and a way to join ${familyName}.`}
       actions={
         <>
-          <Button variant="outline" onClick={close} disabled={busy}>
+          <Button variant="outline" onClick={cancel} disabled={busy}>
             Cancel
           </Button>
           <Button type="submit" form="invite-form" loading={busy}>

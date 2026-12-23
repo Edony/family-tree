@@ -37,7 +37,7 @@ function Concepts() {
     };
   }, [sheet]);
   // "Add a relative" on the tree opens the app's form, joined to the person chosen there.
-  const [adding, setAdding] = useState<{ of: string; kind: Kind; people: Joinable[]; round: number } | null>(null);
+  const [adding, setAdding] = useState<{ of: string; kind: Kind; people: Joinable[]; open: boolean } | null>(null);
   const { added, removed, edits } = useMembersStore();
 
   useEffect(() => {
@@ -47,7 +47,7 @@ function Concepts() {
       if (event.data?.type === "tree-sheet") setSheet(event.data.open === true);
       if (event.data?.type === "tree-add") {
         const { of, rel, people } = event.data as { of: string; rel: Kind; people: { id: string; name: string }[] };
-        setAdding((now) => ({ of, kind: rel, people, round: (now?.round ?? 0) + 1 }));
+        setAdding({ of, kind: rel, people, open: true });
       }
       if (event.data?.type !== "tree-go") return;
       if (typeof event.data.href === "string" && event.data.href.startsWith("/")) router.push(event.data.href);
@@ -71,8 +71,9 @@ function Concepts() {
       />
       {adding && (
         <AddRelativeDialog
-          key={adding.round}
-          open
+          // Closed and opened again at the same place, it still has what was written.
+          key={`${adding.of}-${adding.kind}`}
+          open={adding.open}
           of={adding.of}
           kind={adding.kind}
           // The tree knows more of the family than the list; each keeps the row the app gives them.
@@ -80,7 +81,7 @@ function Concepts() {
             ...person,
             generation: relativesOf(added, removed, edits).find((each) => each.id === person.id)?.generation,
           }))}
-          onClose={() => setAdding(null)}
+          onClose={() => setAdding((now) => now && { ...now, open: false })}
           onAdded={(id) => frame.current?.contentWindow?.postMessage({ type: "tree-refresh", id }, location.origin)}
         />
       )}

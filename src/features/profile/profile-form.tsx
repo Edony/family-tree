@@ -160,10 +160,14 @@ export function EditProfileDialog({
   profile,
   open,
   onClose,
+  onDone,
 }: {
   profile: Profile;
   open: boolean;
+  /** Closed with the X or Escape: what was written waits here until the next time */
   onClose: () => void;
+  /** Saved or cancelled */
+  onDone: () => void;
 }) {
   const { fields, apply } = useProfileForm(profile);
   const [busy, setBusy] = useState(false);
@@ -174,7 +178,7 @@ export function EditProfileDialog({
     setBusy(true);
     await Promise.all([apply(), aMoment()]);
     setBusy(false);
-    onClose();
+    onDone();
     toast({ tone: "success", message: `${profile.firstName}’s profile is saved.` });
   }
 
@@ -185,7 +189,7 @@ export function EditProfileDialog({
       title={`${profile.firstName}’s profile`}
       actions={
         <>
-          <Button variant="outline" onClick={onClose} disabled={busy}>
+          <Button variant="outline" onClick={onDone} disabled={busy}>
             Cancel
           </Button>
           <Button type="submit" form="profile-edit" loading={busy}>

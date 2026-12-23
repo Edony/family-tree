@@ -50,15 +50,22 @@ export function AskDialog({
 }) {
   const askable = useAskable();
   const [words, setWords] = useState(question);
-  const [chosen, setChosen] = useState<string[]>(to ? [to.id] : []);
+  const [chosen, setChosen] = useState(to ? [to.id] : []);
   const toast = useToast();
   const asked = askable.filter((person) => chosen.includes(person.id));
   const ready = words.trim() !== "" && asked.length > 0;
 
+  /** Sent or cancelled. Closed with the X or Escape, what was written waits here until the next time. */
+  function finish() {
+    setWords(question);
+    setChosen(to ? [to.id] : []);
+    onClose();
+  }
+
   function send(event: FormEvent) {
     event.preventDefault();
     if (!ready) return;
-    onClose();
+    finish();
     toast({
       tone: "success",
       message: `Your question is on its way. ${together(asked.map((person) => person.firstName))} will find it in ${whose(asked)} notifications.`,
@@ -73,7 +80,7 @@ export function AskDialog({
       description={`${to ? to.firstName : "They"} can answer in ${to ? whose([to]) : "their"} own voice, or in a few words.`}
       actions={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={finish}>
             Cancel
           </Button>
           <Button type="submit" form="ask-form" disabled={!ready}>
@@ -102,22 +109,18 @@ export function AskDialog({
 /** The button that opens Ask: on Home with the question of the day, on a profile already aimed at them. */
 export function AskSomeone({ question, to, className }: { question?: string; to?: Person; className?: string }) {
   const [open, setOpen] = useState(false);
-  const [round, setRound] = useState(0);
   return (
     <>
       <Button
         variant="outline"
         icon={to ? <MessageCircleQuestion aria-hidden="true" /> : undefined}
         className={className}
-        onClick={() => {
-          setRound((now) => now + 1);
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         {to ? `Ask ${to.firstName} a question` : "Ask someone"}
       </Button>
-      {/* A fresh form each time it opens. */}
-      <AskDialog key={round} open={open} onClose={() => setOpen(false)} question={question} to={to} />
+      {/* A fresh form for each day's question. */}
+      <AskDialog key={question} open={open} onClose={() => setOpen(false)} question={question} to={to} />
     </>
   );
 }

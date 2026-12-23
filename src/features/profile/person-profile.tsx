@@ -55,7 +55,8 @@ export function PersonProfile({ id }: { id: string }) {
 
 function Portrait({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState<"edit" | "invite" | null>(null);
-  const [round, setRound] = useState(0);
+  // The edit form is there from its first opening until it is saved or cancelled.
+  const [editing, setEditing] = useState(false);
   const remembered = profile.status === "remembered";
   const askable = useAskable().find((person) => person.id === profile.id);
   const kept = profile.status !== "member";
@@ -63,9 +64,9 @@ function Portrait({ profile }: { profile: Profile }) {
   const ties = profile.added ? [] : familyOf(profile.id);
   const name = `${profile.firstName} ${profile.lastName}`;
   const { cover } = useFamilyLook();
-  const opens = (what: "edit" | "invite") => {
-    setRound((now) => now + 1);
-    setOpen(what);
+  const edit = () => {
+    setEditing(true);
+    setOpen("edit");
   };
 
   return (
@@ -123,7 +124,7 @@ function Portrait({ profile }: { profile: Profile }) {
             </p>
           </div>
           <div className="empty:hidden sm:col-start-2 @5xl:col-start-3 @5xl:pb-1">
-            <Actions profile={profile} onEdit={() => opens("edit")} onInvite={() => opens("invite")} />
+            <Actions profile={profile} onEdit={edit} onInvite={() => setOpen("invite")} />
           </div>
         </div>
       </header>
@@ -194,10 +195,19 @@ function Portrait({ profile }: { profile: Profile }) {
         </aside>
       </div>
 
-      {open === "edit" && <EditProfileDialog key={round} profile={profile} open onClose={() => setOpen(null)} />}
+      {editing && (
+        <EditProfileDialog
+          profile={profile}
+          open={open === "edit"}
+          onClose={() => setOpen(null)}
+          onDone={() => {
+            setOpen(null);
+            setEditing(false);
+          }}
+        />
+      )}
       {kept && !remembered && (
         <InviteDialog
-          key={`invite-${round}`}
           open={open === "invite"}
           onClose={() => setOpen((now) => (now === "invite" ? null : now))}
           start={{ name, relationship: profile.kind }}

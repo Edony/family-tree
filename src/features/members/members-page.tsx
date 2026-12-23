@@ -39,7 +39,7 @@ export function MembersPage() {
   const { name: familyName } = useFamilyLook();
   const [open, setOpen] = useState<Open>(null);
   const [profileStart, setProfileStart] = useState<ProfileStart>();
-  // A fresh Add a relative form each time it opens, started from the Invite form when it comes from there.
+  // A fresh Add a relative form when it is started from the Invite form.
   const [round, setRound] = useState(0);
   // A dialog that closes as another opens in its place leaves the new one open.
   const shut = (which: Open) => setOpen((now) => (now === which ? null : now));
@@ -60,11 +60,7 @@ export function MembersPage() {
           <Button
             variant="outline"
             icon={<UserRoundPlus aria-hidden="true" />}
-            onClick={() => {
-              setProfileStart(undefined);
-              setRound((now) => now + 1);
-              setOpen("profile");
-            }}
+            onClick={() => setOpen("profile")}
             className="max-sm:px-3"
           >
             Add a relative

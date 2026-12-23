@@ -11,6 +11,7 @@ import { keepablePhoto } from "./members-data";
 import { addProfile, editProfile } from "./members-store";
 import { addToTree, type TreeAdd } from "./tree-store";
 import { aMoment } from "@/lib/a-moment";
+import { useOneStep } from "@/lib/use-one-step";
 
 /** What the Invite form already knew, when a child is added this way instead. The form starts from it. */
 export interface ProfileStart {
@@ -107,6 +108,7 @@ export function AddRelativeDialog({
   const [problems, setProblems] = useState<Problems>({});
   const [busy, setBusy] = useState(false);
   const toast = useToast();
+  const oneStep = useOneStep();
   const last = step === leads.length - 1;
 
   function set<K extends keyof Form>(key: K, value: Form[K]) {
@@ -115,14 +117,22 @@ export function AddRelativeDialog({
   }
 
   function reset() {
-    setForm(fresh());
+    setForm(blank(of, kind));
     setStep(0);
     setPhoto(null);
     setProblems({});
   }
 
+  /** Closed with the X or Escape: what was written waits here until the next time. */
   function close() {
     if (busy) return;
+    setProblems({});
+    onClose();
+  }
+
+  function back() {
+    if (!oneStep()) return;
+    if (step) return setStep(step - 1);
     reset();
     onClose();
   }
@@ -145,6 +155,7 @@ export function AddRelativeDialog({
 
   async function next(event: FormEvent) {
     event.preventDefault();
+    if (!oneStep()) return;
     const found = check();
     setProblems(found);
     if (Object.keys(found).length) return;
@@ -222,7 +233,7 @@ export function AddRelativeDialog({
       description={leads[step]}
       actions={
         <>
-          <Button variant="outline" onClick={step ? () => setStep(step - 1) : close} disabled={busy}>
+          <Button variant="outline" onClick={back} disabled={busy}>
             {step ? "Back" : "Cancel"}
           </Button>
           <Button type="submit" form="relative-form" loading={busy}>

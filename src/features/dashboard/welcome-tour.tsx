@@ -5,6 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button, ButtonLink, Modal } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { ADD_MEMORY } from "@/features/app-shell/places";
+import { useOneStep } from "@/lib/use-one-step";
 
 const KEY = "welcome-seen";
 
@@ -84,6 +85,7 @@ export const showTourAgain = () => setSeen(false);
 export function WelcomeTour() {
   const first = useSyncExternalStore(subscribe, notSeen, () => false);
   const [step, setStep] = useState(0);
+  const oneStep = useOneStep();
   // Which way the member is going, so a place not on this screen is passed over in the same direction.
   const [forward, setForward] = useState(true);
 
@@ -124,8 +126,8 @@ export function WelcomeTour() {
           key={tip.at}
           tip={tip}
           step={step}
-          onBack={() => go(step - 1)}
-          onNext={() => go(step + 1)}
+          onBack={() => oneStep() && go(step - 1)}
+          onNext={() => oneStep() && go(step + 1)}
           onMissing={() => go(forward ? step + 1 : step - 1)}
           onClose={finish}
         />

@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState, type FormEvent } from "react";
 import { RingMark, Wordmark } from "@/components/brand/wordmark";
 import { platform } from "@/config/platform";
+import { useOneStep } from "@/lib/use-one-step";
 import { FirstMemory } from "./first-memory";
 import { Progress, StepButtons, type Step } from "./onboarding-parts";
 import { saveMemory, whoIsNew, type Memory, type Profile } from "./onboarding-service";
@@ -70,6 +71,7 @@ function Welcome() {
     privacy: "family",
   });
   const form = useRef<HTMLFormElement>(null);
+  const oneStep = useOneStep();
 
   const screen = screens[at];
   const last = at === screens.length - 1;
@@ -85,7 +87,7 @@ function Welcome() {
 
   async function onContinue(event: FormEvent) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || !oneStep()) return;
     const first = Object.keys(found)[0];
     if (first) {
       setTried(true);
@@ -104,6 +106,7 @@ function Welcome() {
   }
 
   function onSkip() {
+    if (!oneStep()) return;
     if (last) return router.push(HOME);
     // A family and a person always have a name: skipping keeps the one they started with.
     if (screen === "family" && !family.name.trim()) setFamily({ ...family, name: `The ${member.familyName} family` });
@@ -158,7 +161,7 @@ function Welcome() {
               announce={moved}
               actions={
                 <StepButtons
-                  onBack={at > 0 ? () => go(at - 1) : undefined}
+                  onBack={at > 0 ? () => oneStep() && go(at - 1) : undefined}
                   onSkip={onSkip}
                   next={last ? (saving ? "Saving" : "Save my memory") : "Continue"}
                   busy={saving}

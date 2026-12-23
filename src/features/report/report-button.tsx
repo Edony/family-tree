@@ -75,12 +75,17 @@ export function ReportDialog({
   const [busy, setBusy] = useState(false);
   const name = getPerson(author)?.firstName ?? "They";
 
+  /** Closed with the X or Escape: what was written waits here until the next time. */
   function close() {
     if (busy) return;
+    setMissing(false);
     onClose();
+  }
+
+  function cancel() {
     setReason(null);
     setNote("");
-    setMissing(false);
+    close();
   }
 
   async function send() {
@@ -104,7 +109,7 @@ export function ReportDialog({
       description={`Only our team sees this. ${name} is not told who reported it.`}
       actions={
         <>
-          <Button variant="outline" onClick={close} disabled={busy}>
+          <Button variant="outline" onClick={cancel} disabled={busy}>
             Cancel
           </Button>
           <Button loading={busy} onClick={send}>
