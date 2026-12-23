@@ -61,3 +61,11 @@ export function addComment(comment: Comment) {
   const now = current();
   write({ ...now, comments: [...now.comments, comment] });
 }
+
+/** Takes a comment away. Gives back a way to undo it, which puts it where it was. */
+export function deleteComment(comment: Comment): () => void {
+  const now = current();
+  const at = now.comments.findIndex((each) => each.id === comment.id);
+  write({ ...now, comments: now.comments.filter((each) => each.id !== comment.id) });
+  return () => write({ ...current(), comments: current().comments.toSpliced(at, 0, comment) });
+}

@@ -5,6 +5,7 @@
  */
 
 import { adminAccount } from "@/config/demo-account";
+import { memoryLimits } from "@/config/memory";
 
 export interface AdminFamily {
   id: string;
@@ -711,7 +712,11 @@ export interface PlatformRules {
   videoMinutes: number;
 }
 
-export const startingRules: PlatformRules = { waitingDays: WAITING_DAYS, familyStorage: 50, videoMinutes: 10 };
+export const startingRules: PlatformRules = {
+  waitingDays: WAITING_DAYS,
+  familyStorage: 50,
+  videoMinutes: memoryLimits.videoMinutes,
+};
 
 export interface TeamMember {
   id: string;

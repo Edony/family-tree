@@ -1,16 +1,16 @@
 "use client";
 
-import { Heart } from "lucide-react";
+import { Heart, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
-import { Avatar, Button } from "@/components/ui";
+import { Avatar, Button, Modal, useToast } from "@/components/ui";
 import type { Comment } from "@/data/mock-activity";
 import { currentPersonId, fullName, getPerson } from "@/data/mock-family";
 import type { Memory } from "@/data/types";
-import { ReportButton } from "@/features/report/report-button";
+import { quietButton, ReportButton } from "@/features/report/report-button";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
-import { addComment, toggleHeart, useTalk } from "./family-talk";
+import { addComment, deleteComment, toggleHeart, useTalk } from "./family-talk";
 
 export const personHref = (id: string) => `/members/${id}`;
 
@@ -104,6 +104,14 @@ export function Conversation({ memory }: { memory: Memory }) {
 function Said({ comment }: { comment: Comment }) {
   const person = getPerson(comment.by);
   const mine = comment.by === currentPersonId;
+  const toast = useToast();
+  const [asking, setAsking] = useState(false);
+
+  function remove() {
+    const undo = deleteComment(comment);
+    toast({ tone: "success", message: "Your comment was deleted.", action: { label: "Undo", onClick: undo } });
+  }
+
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 py-6 first:pt-0 last:pb-0 sm:gap-x-5">
       {person ? (
@@ -114,30 +122,53 @@ function Said({ comment }: { comment: Comment }) {
         <span className="size-14" />
       )}
       <div className="min-w-0">
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          {person ? (
-            <Link
-              href={personHref(person.id)}
-              className="text-lg font-medium text-ink underline-offset-4 hover:underline"
-            >
-              {mine ? "You" : person.firstName}
-            </Link>
+        <div className="flex items-baseline gap-3">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+            {person ? (
+              <Link
+                href={personHref(person.id)}
+                className="text-lg font-medium text-ink underline-offset-4 hover:underline"
+              >
+                {mine ? "You" : person.firstName}
+              </Link>
+            ) : (
+              <span className="text-lg font-medium text-ink">Someone</span>
+            )}
+            <span className="text-ink-soft lining-nums">{formatDate(comment.on)}</span>
+          </div>
+          {mine ? (
+            <button type="button" onClick={() => setAsking(true)} className={cn(quietButton, "ml-auto shrink-0")}>
+              <Trash2 aria-hidden="true" />
+              Delete
+            </button>
           ) : (
-            <span className="text-lg font-medium text-ink">Someone</span>
-          )}
-          <span className="text-ink-soft lining-nums">{formatDate(comment.on)}</span>
-          {!mine && (
             <ReportButton
               kind="comment"
               about={comment.id}
               excerpt={comment.text}
               author={comment.by}
-              className="ml-auto"
+              className="ml-auto shrink-0"
             />
           )}
         </div>
         <p className="mt-1.5 max-w-read text-lg leading-relaxed whitespace-pre-line text-ink">{comment.text}</p>
       </div>
+      <Modal
+        open={asking}
+        onClose={() => setAsking(false)}
+        title="Delete your comment?"
+        description="It will be taken away for everyone in the family."
+        actions={
+          <>
+            <Button variant="outline" onClick={() => setAsking(false)}>
+              Keep it
+            </Button>
+            <Button variant="danger" onClick={remove}>
+              Delete comment
+            </Button>
+          </>
+        }
+      />
     </li>
   );
 }

@@ -3,7 +3,7 @@
 import { Archive, CalendarDays, Images, Lock, Plus, UserRound } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { ButtonLink, Loading, Pager, usePageInAddress } from "@/components/ui";
+import { ButtonLink, Loading, Pager, usePageInAddress, type Choice } from "@/components/ui";
 import { ADD_MEMORY } from "@/features/app-shell/places";
 import { FilterButton } from "./filter-button";
 import { VaultCard } from "./vault-card";
@@ -67,9 +67,13 @@ function Vault() {
   const asked = useSearchParams().get("show");
   const router = useRouter();
   const view: View = isView(asked) ? asked : "all";
-  const { today, memories, drafts, shown } = useVault();
-  const [filters, setFilters] = useState<Filters>(noFilters);
+  const { today, shown } = useVault();
+  const [chosen, setFilters] = useState<Filters>(noFilters);
   const inView = shown(view);
+  const { people, years } = choicesFrom(inView);
+  // Someone or a year chosen in another view, and not in this one, does not count here.
+  const offered = (choices: Choice[], value: string) => (choices.some((each) => each.value === value) ? value : "");
+  const filters = { ...chosen, person: offered(people, chosen.person), year: offered(years, chosen.year) };
   const list = filtered(inView, filters);
   // Nine at a time: three rows of three.
   const { shown: onPage, pager } = usePageInAddress(list, 9);
@@ -78,7 +82,6 @@ function Vault() {
     setFilters((now) => ({ ...now, ...part }));
     if (pager.page > 1) pager.go(1);
   };
-  const { people, years } = choicesFrom([...memories, ...drafts]);
   const filtering = Object.values(filters).some(Boolean);
   const query = new URLSearchParams();
   if (view !== "all") query.set("show", view);

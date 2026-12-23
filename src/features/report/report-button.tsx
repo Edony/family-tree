@@ -25,11 +25,15 @@ export function useReported(about: string): boolean {
   return Boolean(useSentReports()?.some((report) => report.about === about && report.reportedBy === currentPersonId));
 }
 
+const quiet = "inline-flex items-center gap-1.5 text-sm text-ink-soft [&_svg]:size-4 [&_svg]:shrink-0";
+
+/** The small button beside a comment. Tall enough for a finger on a phone, without moving what is around it. */
+export const quietButton = `${quiet} cursor-pointer transition-colors hover:text-danger max-sm:-my-3 max-sm:min-h-12`;
+
 /** A quiet way to tell the team about someone else's comment. Once sent, it says so in its place. */
 export function ReportButton({ className, ...reported }: Reported & { className?: string }) {
   const sent = useReported(reported.about);
   const [open, setOpen] = useState(false);
-  const quiet = "inline-flex items-center gap-1.5 text-sm text-ink-soft [&_svg]:size-4 [&_svg]:shrink-0";
 
   if (sent) {
     return (
@@ -42,16 +46,7 @@ export function ReportButton({ className, ...reported }: Reported & { className?
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className={cn(
-          quiet,
-          // Tall enough for a finger on a phone, without moving what is around it.
-          "cursor-pointer transition-colors hover:text-danger max-sm:-my-3 max-sm:min-h-12",
-          className,
-        )}
-      >
+      <button type="button" onClick={() => setOpen(true)} className={cn(quietButton, className)}>
         <Flag aria-hidden="true" />
         Report
       </button>
