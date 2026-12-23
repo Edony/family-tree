@@ -48,12 +48,16 @@ export function AdminUsers() {
       (!words || plain(`${nameOf(user)} ${user.email}`).includes(words)),
   );
   const open = useRowOpen();
-  const { sorted, sort, choose } = useSort(shown, {
-    name: (user) => nameOf(user),
-    family: (user) => familyOf(user.family)?.name ?? "",
-    joined: (user) => user.joinedOn,
-  });
-  const { shown: onPage, pager } = usePages(sorted, 10, [query, status, family, sort?.key, sort?.ascending].join("|"));
+  const { sorted, sort, choose } = useSort(
+    shown,
+    {
+      name: (user) => nameOf(user),
+      family: (user) => familyOf(user.family)?.name ?? "",
+      joined: (user) => Date.parse(user.joinedOn),
+    },
+    "joined",
+  );
+  const { shown: onPage, pager } = usePages(sorted, 10, [query, status, family, sort.key, sort.ascending].join("|"));
 
   return (
     <>

@@ -34,13 +34,11 @@ const inView: Record<Exclude<View, "drafts">, (memory: Memory, today: string) =>
     (memory.privacy === "on-date" && memory.reveal?.to === "family" && !isWaiting(memory, today)),
 };
 
-/** Waiting ones by the day they open, those for after passing last; the rest newest first. */
-function order(view: View) {
-  if (view === "waiting") {
-    return (a: Memory, b: Memory) => (a.reveal?.opensOn ?? "9999").localeCompare(b.reveal?.opensOn ?? "9999");
-  }
-  return (a: Memory, b: Memory) => b.addedOn.localeCompare(a.addedOn) || b.eventDate.localeCompare(a.eventDate);
-}
+/** The one added last on top. Those of the same day keep the order they come in, which is newest first too. */
+const newestFirst = (a: Memory, b: Memory) => b.addedOn.localeCompare(a.addedOn);
+
+/** By the day they open, the nearest first; those for after passing last. */
+const opensFirst = (a: Memory, b: Memory) => (a.reveal?.opensOn ?? "9999").localeCompare(b.reveal?.opensOn ?? "9999");
 
 /**
  * Everything this member has added, as it stands in this tab: the family's sample memories and drafts,
@@ -53,13 +51,16 @@ export function useVault() {
   const gone = (memory: Memory) => deleted.includes(memory.id) || memory.addedBy !== currentPersonId;
 
   const sample = family.memories.map((memory) => saved[memory.id] ?? memory);
-  const added = Object.values(saved).filter((memory) => !family.memories.some((each) => each.id === memory.id));
-  const draftIds = new Set([...sampleDrafts.map((draft) => draft.id), ...Object.keys(keptDrafts)]);
+  const added = Object.values(saved)
+    .filter((memory) => !family.memories.some((each) => each.id === memory.id))
+    .reverse();
+  const draftIds = new Set([...Object.keys(keptDrafts).reverse(), ...sampleDrafts.map((draft) => draft.id)]);
   // A draft that was then saved is a memory now, and leaves Drafts.
-  const memories = [...sample, ...added].filter((memory) => !gone(memory));
+  const memories = [...added, ...sample].filter((memory) => !gone(memory)).sort(newestFirst);
   const drafts = [...draftIds]
     .map((id) => keptDrafts[id] ?? (saved[id] ? undefined : sampleDrafts.find((draft) => draft.id === id)))
-    .filter((draft): draft is Memory => draft !== undefined && !gone(draft));
+    .filter((draft): draft is Memory => draft !== undefined && !gone(draft))
+    .sort(newestFirst);
 
   const counts = Object.fromEntries(
     views.map(({ id }) => [id, id === "drafts" ? drafts.length : memories.filter((m) => inView[id](m, today)).length]),
@@ -67,7 +68,7 @@ export function useVault() {
 
   function shown(view: View) {
     const list = view === "drafts" ? drafts : memories.filter((memory) => inView[view](memory, today));
-    return list.toSorted(order(view));
+    return view === "waiting" ? list.toSorted(opensFirst) : list;
   }
 
   return { today, memories, drafts, counts, shown };

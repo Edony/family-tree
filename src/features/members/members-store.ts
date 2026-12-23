@@ -126,8 +126,9 @@ export function useMembersStore(): Members {
   return useSyncExternalStore(subscribe, read, () => empty);
 }
 
+/** The invitations waiting for an answer, the one sent last on top. */
 export function useInvitations(): Invitation[] {
-  return useMembersStore().invites ?? invitations;
+  return (useMembersStore().invites ?? invitations).toSorted((a, b) => b.sentOn.localeCompare(a.sentOn));
 }
 
 /** The signed-in member's name and photo, as they last set them on their profile. */

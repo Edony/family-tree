@@ -74,15 +74,19 @@ export function AdminFamilies() {
       (status === "all" || (status === "locked") === Boolean(family.lockedFor)) &&
       (!words || plain(`${family.name} ${nameOf(userOf(family.founder))}`).includes(words)),
   );
-  const { sorted, sort, choose } = useSort(shown, {
-    family: (family) => family.name.replace(/^The /, ""),
-    founder: (family) => nameOf(userOf(family.founder)),
-    members: membersOf,
-    memories: (family) => family.memories,
-    storage: (family) => family.storage,
-    started: (family) => family.createdOn,
-  });
-  const { shown: onPage, pager } = usePages(sorted, 10, [query, status, sort?.key, sort?.ascending].join("|"));
+  const { sorted, sort, choose } = useSort(
+    shown,
+    {
+      family: (family) => family.name.replace(/^The /, ""),
+      founder: (family) => nameOf(userOf(family.founder)),
+      members: membersOf,
+      memories: (family) => family.memories,
+      storage: (family) => family.storage,
+      started: (family) => Date.parse(family.createdOn),
+    },
+    "started",
+  );
+  const { shown: onPage, pager } = usePages(sorted, 10, [query, status, sort.key, sort.ascending].join("|"));
 
   return (
     <>

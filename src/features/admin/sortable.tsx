@@ -45,24 +45,25 @@ export interface Sort<K extends string> {
 }
 
 /**
- * Puts a table's rows in the order of the column last chosen. The first click goes from small to large, or A to Z;
- * the second turns it round. Until a column is chosen, the rows keep the order they came in.
+ * Puts a table's rows in the order of the column last chosen: at first `newest`, a date, with the latest on top.
+ * The first click on a column goes from the largest or the latest down, or from A to Z; the second turns it round.
  */
-export function useSort<T, K extends string>(rows: T[], by: Record<K, (row: T) => Value>) {
-  const [sort, setSort] = useState<Sort<K> | null>(null);
-  const sorted = sort
-    ? [...rows].sort((a, b) => {
-        const x = by[sort.key](a);
-        const y = by[sort.key](b);
-        const order =
-          typeof x === "number" && typeof y === "number"
-            ? x - y
-            : String(x).localeCompare(String(y), "en-GB", { sensitivity: "base" });
-        return sort.ascending ? order : -order;
-      })
-    : rows;
+export function useSort<T, K extends string>(rows: T[], by: Record<K, (row: T) => Value>, newest: NoInfer<K>) {
+  const [sort, setSort] = useState<Sort<K>>({ key: newest, ascending: false });
+  const sorted = [...rows].sort((a, b) => {
+    const x = by[sort.key](a);
+    const y = by[sort.key](b);
+    const order =
+      typeof x === "number" && typeof y === "number"
+        ? x - y
+        : String(x).localeCompare(String(y), "en-GB", { sensitivity: "base" });
+    return sort.ascending ? order : -order;
+  });
   const choose = (key: K) =>
-    setSort((now) => (now?.key === key ? { key, ascending: !now.ascending } : { key, ascending: true }));
+    setSort((now) => ({
+      key,
+      ascending: now.key === key ? !now.ascending : rows.length > 0 && typeof by[key](rows[0]) === "string",
+    }));
   return { sorted, sort, choose };
 }
 
@@ -75,12 +76,12 @@ export function SortHeader<K extends string>({
   children,
 }: {
   column: K;
-  sort: Sort<K> | null;
+  sort: Sort<K>;
   onSort: (column: K) => void;
   className?: string;
   children: ReactNode;
 }) {
-  const here = sort?.key === column;
+  const here = sort.key === column;
   const Icon = !here ? ChevronsUpDown : sort.ascending ? ArrowUp : ArrowDown;
   return (
     <th

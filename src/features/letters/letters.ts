@@ -31,7 +31,7 @@ export function useLetters() {
   const opened = useOpenedIds() ?? [];
   const due = letters.filter((letter) => letter.opensOn <= today);
   return {
-    waiting: due.filter((letter) => !opened.includes(letter.id)),
+    waiting: due.filter((letter) => !opened.includes(letter.id)).toSorted((a, b) => b.opensOn.localeCompare(a.opensOn)),
     coming: letters
       .filter((letter) => letter.opensOn > today && letter.memory.reveal?.tell)
       .toSorted((a, b) => a.opensOn.localeCompare(b.opensOn)),
